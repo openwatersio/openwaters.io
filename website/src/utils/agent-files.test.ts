@@ -139,22 +139,20 @@ test(
   },
 );
 
-test(
-  "homepage metadata: og:image points at a real 1200x630 image",
-  { skip },
-  () => {
-    const html = read("index.html");
-    const src = html.match(/property="og:image" content="([^"]+)"/)?.[1];
-    assert.equal(src, "https://openwaters.io/og/openwaters.png");
-    assert.ok(existsSync(new URL("og/openwaters.png", dist)));
-    assert.match(html, /property="og:type" content="website"/);
-    assert.match(html, /<html lang="en">/);
-    assert.match(
-      html,
-      /<link rel="canonical" href="https:\/\/openwaters\.io\/">/,
-    );
-  },
-);
+test("homepage metadata: og:image uses the shared renderer", { skip }, () => {
+  const html = read("index.html");
+  const src = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  const card = new URL(src!.replaceAll("&amp;", "&"));
+  assert.equal(card.origin + card.pathname, "https://openwaters.io/share-card");
+  assert.ok(card.searchParams.get("title"));
+  assert.ok(card.searchParams.get("description"));
+  assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /<html lang="en">/);
+  assert.match(
+    html,
+    /<link rel="canonical" href="https:\/\/openwaters\.io\/">/,
+  );
+});
 
 test("sky metadata uses its own 1200x630 social image", { skip }, () => {
   const html = read("sky/index.html");

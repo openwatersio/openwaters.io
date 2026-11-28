@@ -11,9 +11,11 @@ type Env = Parameters<typeof handle>[1] & {
 // the asset store, so the negotiation runs for prerendered pages too.
 export default {
   fetch: (request: Request, env: Env, ctx: Parameters<typeof handle>[2]) =>
-    serve(
-      request,
-      (req) => handle(req, env, ctx),
-      (req) => env.ASSETS.fetch(req),
-    ),
+    new URL(request.url).pathname === "/share-card"
+      ? handle(request, env, ctx)
+      : serve(
+          request,
+          (req) => handle(req, env, ctx),
+          (req) => env.ASSETS.fetch(req),
+        ),
 };

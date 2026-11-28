@@ -30,3 +30,12 @@ Cloudflare Workers Builds creates pull request previews and deploys merges to `m
 ## License
 
 openwaters.io is © Open Water Software, LLC. The code is [MIT](LICENSE). The site's written content is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Data served by the APIs and shown on the site keeps its own license, listed at [openwaters.io/license](https://openwaters.io/license/). Neither license covers the Open Waters, Slackwater, and project names, logos, or icons.
+
+### Link preview cards
+
+`MainLayout` generates a 1200×630 PNG at `/share-card` using the page's
+`title` and `description`. Set `og={{ title: "Short title", description: "Short summary" }}`
+to customize the card text, or `image="/og/custom.png"` to supply a complete image.
+The renderer uses workers-og and bundled Inter fonts over the AIS map background.
+Text is bounded to the card; keep titles to two lines and descriptions to four.
+Fonts cover Latin and Latin Extended; other scripts need additional fonts.
