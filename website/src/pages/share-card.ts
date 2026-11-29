@@ -8,11 +8,15 @@ export const GET: APIRoute = async ({ url }) => {
   const description =
     url.searchParams.get("description") ??
     "Open source marine software and data";
+  const background = url.searchParams.get("background") ?? "bathymetry";
+  if (background !== "bathymetry" && background !== "ais") {
+    return new Response("Unknown card background", { status: 400 });
+  }
   if (title.length > 200 || description.length > 1000) {
     return new Response("Card text is too long", { status: 400 });
   }
   try {
-    const response = await shareCard({ title, description });
+    const response = await shareCard({ title, description, background });
     response.headers.set("Cache-Control", "public, max-age=86400");
     return response;
   } catch (error) {

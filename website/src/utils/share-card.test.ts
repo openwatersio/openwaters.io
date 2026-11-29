@@ -19,6 +19,18 @@ test(
     const png = Buffer.from(await response.arrayBuffer());
     assert.equal(png.toString("ascii", 1, 4), "PNG");
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+    url.searchParams.set("background", "ais");
+    const ais = await fetch(url);
+    assert.equal(ais.status, 200);
+    const aisPng = Buffer.from(await ais.arrayBuffer());
+    assert.deepEqual(
+      [aisPng.readUInt32BE(16), aisPng.readUInt32BE(20)],
+      [1200, 630],
+    );
+    assert.notDeepEqual(aisPng, png);
+    url.searchParams.set("background", "unknown");
+    assert.equal((await fetch(url)).status, 400);
+    url.searchParams.delete("background");
     url.searchParams.set("title", "x".repeat(201));
     assert.equal((await fetch(url)).status, 400);
   },
@@ -36,6 +48,7 @@ test(
     const url = new URL(image.replaceAll("&amp;", "&"));
     assert.equal(url.origin, new URL(site!).origin);
     assert.equal(url.pathname, "/share-card");
+    assert.equal(url.searchParams.get("background"), "ais");
     assert.equal(url.searchParams.get("title"), "Open Waters AIS API");
     assert.equal(
       html.match(/name="twitter:image" content="([^"]+)"/)?.[1],

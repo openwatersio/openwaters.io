@@ -36,6 +36,7 @@ openwaters.io is © Open Water Software, LLC. The code is [MIT](LICENSE). The si
 `MainLayout` generates a 1200×630 PNG at `/share-card` using the page's
 `title` and `description`. Set `og={{ title: "Short title", description: "Short summary" }}`
 to customize the card text, or `image="/og/custom.png"` to supply a complete image.
+Set `og={{ background: "ais" }}` to use the vessel map background; text overrides can be combined with it.
 The renderer uses workers-og and bundled Inter fonts over a Seascape bathymetric background.
 Text is bounded to the card; keep titles to two lines and descriptions to four.
 Fonts cover Latin and Latin Extended; other scripts need additional fonts.

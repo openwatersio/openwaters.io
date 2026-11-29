@@ -181,7 +181,12 @@ const schema = {
 
 <MainLayout
   title="Open Waters AIS: free, real-time vessel data"
-  image="/og/ais.png"
+  og={{
+    background: "ais",
+    title: "Open Waters AIS",
+    description:
+      "Live vessel positions from coastal authorities and volunteer receivers. Free, open, and ready to build on.",
+  }}
   description="Open Waters AIS is a free AIS network: live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT."
   schema={schema}
 >

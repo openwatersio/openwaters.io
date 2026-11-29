@@ -2,18 +2,25 @@ import interBold from "@fontsource/inter/files/inter-latin-700-normal.woff?inlin
 import interBoldExt from "@fontsource/inter/files/inter-latin-ext-700-normal.woff?inline";
 import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff?inline";
 import interRegularExt from "@fontsource/inter/files/inter-latin-ext-400-normal.woff?inline";
+import interSemibold from "@fontsource/inter/files/inter-latin-600-normal.woff?inline";
+import aisMap from "../assets/share-ais.jpg?inline";
 import shareMap from "../assets/share-bathymetry.png?inline";
 import logo from "../../public/favicon.svg?raw";
 
-const logoURL = `data:image/svg+xml;base64,${btoa(logo)}`;
+const logoURL = `data:image/svg+xml;base64,${btoa(logo.replaceAll("#38bdf8", "#7dd3fc").replaceAll("#0284c7", "#38bdf8"))}`;
 
 export interface ShareCardProps {
   title: string;
   description: string;
+  background?: "bathymetry" | "ais";
 }
 
 // Satori renders style objects rather than the site's Tailwind stylesheet.
-function ShareCard({ title, description }: ShareCardProps) {
+function ShareCard({
+  title,
+  description,
+  background = "bathymetry",
+}: ShareCardProps) {
   return (
     <div
       style={{
@@ -25,7 +32,7 @@ function ShareCard({ title, description }: ShareCardProps) {
       }}
     >
       <img
-        src={shareMap}
+        src={background === "ais" ? aisMap : shareMap}
         width={1200}
         height={630}
         style={{ position: "absolute" }}
@@ -39,29 +46,42 @@ function ShareCard({ title, description }: ShareCardProps) {
             "linear-gradient(135deg, #071421 5%, rgba(7,20,33,0.97) 35%, rgba(7,20,33,0.45) 60%, rgba(7,20,33,0) 90%)",
         }}
       />
+      {background === "ais" && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 12,
+            right: 16,
+            display: "flex",
+            color: "white",
+            background: "rgba(7,20,33,0.8)",
+            padding: "5px 8px",
+            fontSize: 12,
+          }}
+        >
+          © OpenStreetMap contributors · openstreetmap.org/copyright
+        </div>
+      )}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           padding: "64px 70px",
           width: "100%",
+          height: "100%",
         }}
       >
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 18,
+            height: 38,
             color: "#60a5fa",
             fontSize: 26,
             fontWeight: 700,
-            letterSpacing: 4,
           }}
         >
-          <img src={logoURL} width={38} height={38} />
-          <span>OPEN WATERS</span>
-          <span>•</span>
-          <span style={{ letterSpacing: 0 }}>openwaters.io</span>
+          openwaters.io
         </div>
         <div
           style={{
@@ -84,14 +104,30 @@ function ShareCard({ title, description }: ShareCardProps) {
             display: "block",
             marginTop: 24,
             color: "#cbd5e1",
-            fontSize: 30,
+            fontSize: 42,
             lineHeight: 1.35,
             maxHeight: 164,
             overflow: "hidden",
             wordBreak: "break-word",
+            textWrap: "pretty",
           }}
         >
           {description}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 16,
+            marginTop: "auto",
+            color: "#fcfcfc",
+            fontSize: 34,
+            fontWeight: 600,
+            letterSpacing: -1,
+          }}
+        >
+          <img src={logoURL} width={48} height={48} />
+          <span>Open Waters</span>
         </div>
       </div>
     </div>
@@ -108,6 +144,7 @@ function bytes(dataUrl: string): ArrayBuffer {
 // Latin and Latin Extended, so Nordic and other European names render; a name in another script
 // shows its letters as boxes.
 const FONTS = [
+  { data: interSemibold, weight: 600 },
   { data: interRegular, weight: 400 },
   { data: interRegularExt, weight: 400 },
   { data: interBold, weight: 700 },
@@ -132,7 +169,7 @@ let fonts:
   | Array<{
       name: string;
       data: ArrayBuffer;
-      weight: 400 | 700;
+      weight: 400 | 600 | 700;
       style: "normal";
     }>
   | undefined;

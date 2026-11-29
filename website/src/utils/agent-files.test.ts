@@ -198,14 +198,11 @@ test(
 test("AIS metadata uses its own 1200x630 social image", { skip }, () => {
   const html = read("ais/index.html");
   const src = html.match(/property="og:image" content="([^"]+)"/)?.[1];
-  const image = readBuffer("og/ais.png");
-
-  assert.equal(src, "https://openwaters.io/og/ais.png");
-  assert.equal(image.toString("ascii", 1, 4), "PNG");
-  assert.deepEqual(
-    [image.readUInt32BE(16), image.readUInt32BE(20)],
-    [1200, 630],
-  );
+  assert.ok(src);
+  const card = new URL(src.replaceAll("&amp;", "&"));
+  assert.equal(card.pathname, "/share-card");
+  assert.equal(card.searchParams.get("background"), "ais");
+  assert.equal(card.searchParams.get("title"), "Open Waters AIS");
   assert.match(
     html,
     /<title>Open Waters AIS: free, real-time vessel data \| Open Waters<\/title>/,
@@ -216,12 +213,32 @@ test("AIS metadata uses its own 1200x630 social image", { skip }, () => {
   );
 });
 
+for (const page of [
+  "ais",
+  "ais/signalk",
+  "ais/ais-catcher",
+  "ais/vs/aisstream",
+  "ais/alternatives/aisstream",
+  "ais/wikidata",
+  "ais/contribute",
+  "ais/privacy",
+  "ais/mcp",
+  "ais/getting-started/ashore",
+  "api/ais",
+]) {
+  test(`${page} uses the shared AIS card renderer`, { skip }, () => {
+    const html = read(`${page}/index.html`);
+    const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image);
+    const url = new URL(image.replaceAll("&amp;", "&"));
+    assert.equal(url.pathname, "/share-card");
+    assert.equal(url.searchParams.get("background"), "ais");
+    assert.ok(url.searchParams.get("title"));
+    assert.ok(url.searchParams.get("description"));
+  });
+}
+
 for (const [page, image] of [
-  ["ais/vs/aisstream/index.html", "og/ais-vs-aisstream.png"],
-  [
-    "ais/alternatives/aisstream/index.html",
-    "og/ais-alternatives-aisstream.png",
-  ],
   ["sky/sun/index.html", "og/sun.png"],
   ["sky/moon/index.html", "og/moon.png"],
 ]) {
