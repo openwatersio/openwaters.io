@@ -2,7 +2,10 @@ import interBold from "@fontsource/inter/files/inter-latin-700-normal.woff?inlin
 import interBoldExt from "@fontsource/inter/files/inter-latin-ext-700-normal.woff?inline";
 import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff?inline";
 import interRegularExt from "@fontsource/inter/files/inter-latin-ext-400-normal.woff?inline";
-import shareMap from "../assets/share-map.jpg?inline";
+import shareMap from "../assets/share-bathymetry.png?inline";
+import logo from "../../public/favicon.svg?raw";
+
+const logoURL = `data:image/svg+xml;base64,${btoa(logo)}`;
 
 export interface ShareCardProps {
   title: string;
@@ -25,7 +28,7 @@ function ShareCard({ title, description }: ShareCardProps) {
         src={shareMap}
         width={1200}
         height={630}
-        style={{ position: "absolute", opacity: 0.5 }}
+        style={{ position: "absolute" }}
       />
       <div
         style={{
@@ -33,7 +36,7 @@ function ShareCard({ title, description }: ShareCardProps) {
           width: 1200,
           height: 630,
           backgroundImage:
-            "linear-gradient(110deg, #071421 15%, rgba(7,20,33,0.85) 55%, rgba(7,20,33,0.15) 100%)",
+            "linear-gradient(135deg, #071421 5%, rgba(7,20,33,0.97) 35%, rgba(7,20,33,0.45) 60%, rgba(7,20,33,0) 90%)",
         }}
       />
       <div
@@ -46,13 +49,19 @@ function ShareCard({ title, description }: ShareCardProps) {
       >
         <div
           style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 18,
             color: "#60a5fa",
             fontSize: 26,
             fontWeight: 700,
             letterSpacing: 4,
           }}
         >
-          OPEN WATERS
+          <img src={logoURL} width={38} height={38} />
+          <span>OPEN WATERS</span>
+          <span>•</span>
+          <span style={{ letterSpacing: 0 }}>openwaters.io</span>
         </div>
         <div
           style={{
@@ -83,9 +92,6 @@ function ShareCard({ title, description }: ShareCardProps) {
           }}
         >
           {description}
-        </div>
-        <div style={{ marginTop: "auto", color: "#94a3b8", fontSize: 22 }}>
-          openwaters.io
         </div>
       </div>
     </div>
