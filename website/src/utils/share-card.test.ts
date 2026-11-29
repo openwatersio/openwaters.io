@@ -23,3 +23,30 @@ test(
     assert.equal((await fetch(url)).status, 400);
   },
 );
+
+test(
+  "page metadata uses its own renderer and retains canonical URLs",
+  { skip: !site },
+  async () => {
+    const response = await fetch(new URL("/api/ais/", site));
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image);
+    const url = new URL(image.replaceAll("&amp;", "&"));
+    assert.equal(url.origin, new URL(site!).origin);
+    assert.equal(url.pathname, "/share-card");
+    assert.equal(url.searchParams.get("title"), "Open Waters AIS API");
+    assert.equal(
+      html.match(/name="twitter:image" content="([^"]+)"/)?.[1],
+      image,
+    );
+    assert.match(
+      html,
+      /rel="canonical" href="https:\/\/openwaters\.io\/api\/ais\/"/,
+    );
+    const card = await fetch(url, { headers: { Accept: "image/png" } });
+    assert.equal(card.status, 200);
+    assert.equal(card.headers.get("content-type"), "image/png");
+  },
+);
