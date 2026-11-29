@@ -56,7 +56,12 @@ const schema = {
 <MainLayout
   title="Open Waters AIS MCP server for Claude and ChatGPT"
   description={description}
-  image="/og/ais.png"
+  og={{
+    background: "ais",
+    title: "AIS for Claude and ChatGPT",
+    description:
+      "Explore live vessel traffic with the Open Waters AIS MCP server.",
+  }}
   schema={schema}
 >
   <Container class="py-12 lg:py-16">

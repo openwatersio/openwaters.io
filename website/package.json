@@ -22,6 +22,7 @@
     "@astrojs/react": "^7.1.9",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
     "@iconify-json/mdi": "^1.2.3",
     "@openwaters/almanac": "^0.13.0",
     "@openwaters/seascape": "^0.4.0",
@@ -43,9 +44,11 @@
     "slackwater": "^1.0.0-beta.6",
     "tailwind-merge": "^3.7.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "workers-og": "^0.0.27"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/turndown": "^5.0.6",

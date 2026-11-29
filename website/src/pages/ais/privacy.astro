@@ -42,7 +42,12 @@ const body = heading ? text.replace(heading[0], "") : text;
 
 <MainLayout
   title={title}
-  image="/og/ais.png"
+  og={{
+    background: "ais",
+    title: "Open Waters AIS privacy",
+    description:
+      "What the network keeps about vessels, stations, tokens, and API requests.",
+  }}
   description="What the Open Waters AIS network keeps about vessels, stations, tokens, and API requests, for how long, and who to ask."
 >
   <Container class="py-12 lg:py-16">

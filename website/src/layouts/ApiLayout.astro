@@ -1,4 +1,5 @@
 ---
+import type { ComponentProps } from "astro/types";
 import MainLayout from "./MainLayout.astro";
 import Container from "../components/ui/Container.astro";
 
@@ -13,11 +14,13 @@ interface Props {
   title: string;
   description: string;
   schema?: unknown;
+  og?: ComponentProps<typeof MainLayout>["og"];
+  image?: string;
   /** Anchors on the current page, shown under its sidebar entry. */
   sections?: Section[];
 }
 
-const { title, description, schema, sections = [] } = Astro.props;
+const { title, description, schema, og, image, sections = [] } = Astro.props;
 
 const pages = [
   { href: "/api/", label: "Overview" },
@@ -29,7 +32,13 @@ const pages = [
 const current = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
-<MainLayout title={title} description={description} schema={schema}>
+<MainLayout
+  title={title}
+  description={description}
+  schema={schema}
+  og={og}
+  image={image}
+>
   <Container class="py-16">
     <div class="flex gap-12">
       <aside class="hidden w-56 shrink-0 lg:block">

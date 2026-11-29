@@ -343,7 +343,11 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
 
 <MainLayout
   title="Is aisstream.io down? Status, outages, and alternatives"
-  image="/og/ais-alternatives-aisstream.png"
+  og={{
+    background: "ais",
+    title: "aisstream.io alternatives",
+    description: "Free and paid AIS feeds, compared.",
+  }}
   description={DESCRIPTION}
   schema={faqSchema}
 >
