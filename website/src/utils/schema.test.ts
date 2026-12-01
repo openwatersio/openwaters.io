@@ -37,6 +37,11 @@ test("organization: public service offers distinguish free access from paid comm
     assert.equal(offer.price, 0);
     assert.equal(offer.priceCurrency, "USD");
   }
+  // The free tiers are all listed in the limits table, not on the pricing page.
+  const ais = offers.find(
+    (offer) => offer.name === "Open Waters AIS free personal access",
+  )!;
+  assert.equal(ais.url, "https://openwaters.io/api/ais/#limits");
   const commercial = offers.find(
     (offer) => offer.name === "Open Waters AIS Commercial",
   )!;
