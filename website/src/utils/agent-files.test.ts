@@ -221,9 +221,11 @@ for (const page of [
   "ais/alternatives/aisstream",
   "ais/wikidata",
   "ais/contribute",
+  "ais/build",
   "ais/privacy",
   "ais/mcp",
   "ais/getting-started/ashore",
+  "ais/getting-started/raspberry-pi",
   "api/ais",
 ]) {
   test(`${page} uses the shared AIS card renderer`, { skip }, () => {

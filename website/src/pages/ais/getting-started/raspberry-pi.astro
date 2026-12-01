@@ -1,7 +1,6 @@
 ---
 import MainLayout from "../../../layouts/MainLayout.astro";
 import Container from "../../../components/ui/Container.astro";
-import CodeBlock from "../../../components/ui/CodeBlock.astro";
 import AisNav from "../../../components/ais/AisNav.astro";
 import AisStationDiagram from "../../../components/ais/AisStationDiagram.astro";
 import { CONTACT_EMAIL } from "../../../utils/constants";
@@ -9,18 +8,16 @@ import { CONTACT_EMAIL } from "../../../utils/constants";
 const aisCatcherDocs = "https://jvde-github.github.io/AIS-catcher-docs";
 const piDocs =
   "https://www.raspberrypi.com/documentation/computers/getting-started.html";
-const moveConfig = [
-  "sudo systemctl stop ais-catcher",
-  "sudo install -b -o aiscatcher -g aiscatcher -m 600 ~/aiscatcher.json /etc/AIS-catcher/aiscatcher.json",
-  "sudo chmod 700 /etc/AIS-catcher",
-  "sudo systemctl restart ais-catcher",
-].join("\n");
 ---
 
 <MainLayout
   title="Raspberry Pi AIS station for amateur radio clubs"
   description="Host a receive-only Open Waters AIS station at your amateur radio club. See the wiring, compare receiver options, and set up a Raspberry Pi."
-  og={{ background: "ais" }}
+  og={{
+    background: "ais",
+    title: "Host a Raspberry Pi AIS station",
+    description: "A receive-only station setup for amateur radio clubs.",
+  }}
 >
   <Container class="py-12 lg:py-20">
     <AisNav class="mb-8" />
@@ -71,7 +68,7 @@ const moveConfig = [
 
         <section>
           <h2 class="mb-4">Choose a receiver</h2>
-          <dl class="border-line divide-line divide-y border-y">
+          <dl class="border-line divide-line block divide-y border-y">
             <div class="py-4">
               <dt class="font-semibold">USB software-defined radio</dt>
               <dd class="text-fg-muted mt-1">
@@ -115,23 +112,27 @@ const moveConfig = [
             </li>
             <li>
               Connect the antenna and receiver, then power up the Pi. Follow the{" "}
-              <a href={`${aisCatcherDocs}/installation/ubuntu-debian/`}>
+              <a
+                href={`${aisCatcherDocs}/installation/ubuntu-debian/#managed-mode`}
+              >
                 AIS-catcher Raspberry Pi installation guide
               </a>{" "}
               for managed mode. From another computer on the same network, open{" "}
               <code>http://aisreceiver.local:8118/</code> (or use the Pi's IP
               address). Use the installer’s setup code to set an admin password.
-              Select your receiver, start it, and check that ships appear on the
-              local map. To share exclusively with Open Waters, turn off{" "}
-              <strong>Community map</strong> under Outputs.
+              Select your receiver in the wizard and leave it stopped when
+              saving. If you prefer to keep AIS-catcher’s own community feed
+              off, disable <strong>Community map</strong> under Outputs before
+              starting the receiver. Then start it and check that ships appear
+              on the local map.
             </li>
             <li>
               Follow the{" "}
               <a href="/ais/contribute/#ais-catcher">
                 Open Waters AIS-catcher instructions
               </a>{" "}
-              to generate a station token and add the MQTT output. If you're
-              moving an existing station, use its current token.
+              to add the MQTT output. Generate a token for a new station or
+              reuse your current token when moving an existing station.
             </li>
             <li>
               <a href="/ais/contribute/#check">
@@ -145,35 +146,28 @@ const moveConfig = [
 
         <section id="move-an-existing-station" class="scroll-mt-24">
           <h2 class="mb-4">Move an existing station to the Pi</h2>
-          <p class="text-fg-muted mb-4">
-            <a href="#setup">Prepare the Pi and install AIS-catcher</a> first.
-            Then stop AIS-catcher on the old computer and move the USB receiver
-            to the Pi. You can reuse your existing token in the Pi's MQTT
-            output. If you used the Open Waters starter guide and still have the
-            downloaded <code>aiscatcher.json</code>, you can copy it to a fresh
-            managed-mode installation with the same RTL-SDR. Keep this file
-            private because it contains your token.
-          </p>
-          <p class="text-fg-muted mb-3">
-            Enable SSH on the Pi before copying the file. From your old
-            computer, replace <code>YOUR_USERNAME</code> with the Pi's user and
-            use the hostname or IP address you set up.
-          </p>
-          <CodeBlock
-            code="scp $HOME/Downloads/aiscatcher.json YOUR_USERNAME@aisreceiver.local:aiscatcher.json"
-            class="mb-4"
-          />
-          <p class="text-fg-muted mb-3">
-            In an SSH session on the Pi, install the file and restart the
-            service. If the Pi already runs AIS-catcher with settings you want
-            to keep, add the MQTT output through the dashboard instead.
-          </p>
-          <CodeBlock code={moveConfig} class="mb-4" />
-          <p class="text-fg-muted">
-            Open the Pi’s dashboard and press Start if the receiver is stopped.
-            Check for new receptions on your existing station page, then confirm
-            reception resumes after a reboot.
-          </p>
+          <ol class="text-fg-muted list-decimal space-y-3 pl-6">
+            <li>
+              Stop AIS-catcher on the old computer and move the receiver to the
+              Pi. Follow the first two steps of the{" "}
+              <a href="#setup">Pi setup</a> to install AIS-catcher and confirm
+              that the new installation hears ships.
+            </li>
+            <li>
+              Copy the Open Waters MQTT URL from your old AIS-catcher
+              configuration or from the token page in the browser you used to
+              create the station. The URL contains your existing station token.
+              Add it using the{" "}
+              <a href="/ais/contribute/#ais-catcher">
+                AIS-catcher Web GUI instructions
+              </a>
+              . Save your changes and start reception.
+            </li>
+            <li>
+              Check for new receptions on your existing station page, then
+              confirm reception resumes after a reboot.
+            </li>
+          </ol>
         </section>
 
         <section class="border-line border-t pt-8">

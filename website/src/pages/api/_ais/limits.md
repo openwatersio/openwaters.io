@@ -1,6 +1,6 @@
-To keep the service sustainable, we have limits on how much data you can request. The limits are based on the token you use to access the service. If you read without a token, you are on the anonymous tier. See [Authentication](#authentication).
+To keep the service sustainable, we have limits on how much data you can request. They depend on your [token](#authentication) and whether you read from a network with a qualifying UDP feed. Without either, you are on the anonymous tier.
 
-**Contributor** is a personal token whose stations delivered at least 1,000 messages in the last 24 hours. It is treated as the contributor tier for as long as they keep contributing. The tier lapses when the station stops and comes back when it resumes.
+**Contributor** applies to a personal token or a UDP network credited with at least 1,000 messages the network had not already heard in a rolling 24 hours. For UDP, read from the same public IPv4 address or IPv6 /64. The tier lapses below that threshold and returns when you qualify again. Qualifying contributors can use the service commercially at no cost within the tier limits. Follow each [data source’s license and attribution requirements](/ais/#license).
 
 **Need more?** [Email us](mailto:hello@openwaters.io) with what you are building.
 

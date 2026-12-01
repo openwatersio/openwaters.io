@@ -44,14 +44,17 @@ const { code, class: className, copyLabel, token = false } = Astro.props;
     ]}
   >
     <Icon name="mdi:content-copy" class="size-4" data-copy-icon />
-    <span
-      class:list={[!copyLabel && "sr-only"]}
-      data-copy-label
-      aria-live="polite"
-    >
+    <span class:list={[!copyLabel && "sr-only"]} data-copy-label>
       {copyLabel ?? "Copy"}
     </span>
   </button>
+  {copyLabel && (
+    <span
+      class="text-fg-muted sr-only mt-2 block text-sm"
+      role="status"
+      data-copy-status
+    ></span>
+  )}
 </div>
 
 <script>
@@ -81,6 +84,8 @@ const { code, class: className, copyLabel, token = false } = Astro.props;
     if (!code) continue;
     const label = button.querySelector<HTMLElement>("[data-copy-label]");
     const icon = button.querySelector<SVGElement>("[data-copy-icon]");
+    const status =
+      button.parentElement?.querySelector<HTMLElement>("[data-copy-status]");
     const originalLabel = label?.textContent?.trim() ?? "Copy";
     const originalTitle = button.title;
     let reset: ReturnType<typeof setTimeout>;
@@ -88,14 +93,24 @@ const { code, class: className, copyLabel, token = false } = Astro.props;
       try {
         await navigator.clipboard.writeText(code.textContent ?? "");
       } catch {
-        return; // No clipboard permission: leave the label alone rather than lie.
+        if (status) {
+          status.classList.remove("sr-only");
+          status.textContent =
+            "Couldn’t copy. Select the text above to copy it manually.";
+        }
+        return;
       }
       if (label) label.textContent = "Copied";
+      if (status) {
+        status.classList.add("sr-only");
+        status.textContent = "Copied to clipboard";
+      }
       button.title = "Copied";
       icon?.classList.add("text-accent");
       clearTimeout(reset);
       reset = setTimeout(() => {
         if (label) label.textContent = originalLabel;
+        if (status?.classList.contains("sr-only")) status.textContent = "";
         button.title = originalTitle;
         icon?.classList.remove("text-accent");
       }, 1500);
