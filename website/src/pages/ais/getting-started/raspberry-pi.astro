@@ -1,0 +1,194 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import Container from "../../../components/ui/Container.astro";
+import AisNav from "../../../components/ais/AisNav.astro";
+import AisStationDiagram from "../../../components/ais/AisStationDiagram.astro";
+import { CONTACT_EMAIL } from "../../../utils/constants";
+
+const aisCatcherDocs = "https://jvde-github.github.io/AIS-catcher-docs";
+const piDocs =
+  "https://www.raspberrypi.com/documentation/computers/getting-started.html";
+---
+
+<MainLayout
+  title="Raspberry Pi AIS station for amateur radio clubs"
+  description="Host a receive-only Open Waters AIS station at your amateur radio club. See the wiring, compare receiver options, and set up a Raspberry Pi."
+  og={{
+    background: "ais",
+    title: "Host a Raspberry Pi AIS station",
+    description: "A receive-only station setup for amateur radio clubs.",
+  }}
+>
+  <Container class="py-12 lg:py-20">
+    <AisNav class="mb-8" />
+    <div class="mx-auto max-w-4xl">
+      <a href="/ais/contribute/" class="mb-6 inline-block text-sm">
+        Contribute to Open Waters AIS
+      </a>
+      <h1 class="mb-5">Host an AIS station at your radio club</h1>
+      <p class="text-lead mb-7 max-w-3xl">
+        A Raspberry Pi can share the ships your club hears with Open Waters AIS.
+        The receiver listens on the two marine AIS channels near 162 MHz
+        (161.975 and 162.025 MHz). The Pi needs a dry indoor spot, continuous
+        power, and internet access.
+      </p>
+
+      <AisStationDiagram />
+
+      <div class="mt-12 max-w-3xl space-y-12">
+        <section>
+          <h2 class="mb-4">What your club needs</h2>
+          <ul class="text-fg-muted list-disc space-y-3 pl-5">
+            <li>
+              <strong class="text-fg-strong">An antenna and coax.</strong> Use a
+              vertically mounted marine VHF antenna suited to AIS. A high window
+              facing the water is a starting point. For an outdoor installation,
+              use a weather-rated antenna and follow your site's mounting and
+              grounding practices. Give it its own feed line and keep it clear
+              of transmitting antennas.
+            </li>
+            <li>
+              <strong class="text-fg-strong">A Pi, case, and storage.</strong> A
+              Raspberry Pi 4 Model B with 2 GB RAM is a straightforward choice.
+              You can also use a Pi 5 or a compatible Pi you already have. Use a
+              microSD card, a case suited to the model, and the{" "}
+              <a href={`${piDocs}#recommended-power-supply`}>
+                recommended power supply
+              </a>{" "}
+              (15 W USB-C for Pi 4 or 27 W USB-C for Pi 5).
+            </li>
+            <li>
+              <strong class="text-fg-strong">Ethernet or Wi-Fi.</strong> The Pi
+              sends reports over an outbound connection. Keep the receiver
+              dashboard on the local network. No incoming ports need to be
+              opened.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="mb-4">Choose a receiver</h2>
+          <dl class="border-line divide-line block divide-y border-y">
+            <div class="py-4">
+              <dt class="font-semibold">USB software-defined radio</dt>
+              <dd class="text-fg-muted mt-1">
+                Connect the antenna to an RTL-SDR such as the Blog V3, then plug
+                it into the Pi. AIS-catcher decodes both channels in software.
+                See the{" "}
+                <a href="/ais/getting-started/ashore/#connect">
+                  starter kit wiring
+                </a>{" "}
+                if you have the telescopic antenna kit.
+              </dd>
+            </div>
+            <div class="py-4">
+              <dt class="font-semibold">Dedicated AIS receiver</dt>
+              <dd class="text-fg-muted mt-1">
+                If your club has a compatible USB AIS receiver such as a dAISy,
+                it decodes AIS itself. Connect it to the Pi and{" "}
+                <a href={`${aisCatcherDocs}/managed/receivers/`}>
+                  select the receiver's serial input in AIS-catcher
+                </a>
+                . If a receiver already sends AIS NMEA over the network, use the{" "}
+                <a href="/ais/contribute/#udp">NMEA forwarding guide</a>.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="setup" class="scroll-mt-24">
+          <h2 class="mb-4">Set up and verify your station</h2>
+          <ol class="text-fg-muted list-decimal space-y-3 pl-6">
+            <li>
+              In{" "}
+              <a href="https://www.raspberrypi.com/software/">
+                Raspberry Pi Imager
+              </a>
+              , write Raspberry Pi OS Lite (64-bit for Pi 4 or Pi 5) to the
+              microSD card. Imaging erases the selected card. Set a hostname
+              such as <code>aisreceiver</code>, create a user, and configure
+              Wi-Fi if needed. Enable SSH in Imager if you plan to manage the Pi
+              remotely. <a href={piDocs}>Raspberry Pi setup instructions</a>
+            </li>
+            <li>
+              Connect the antenna and receiver, then power up the Pi. Follow the{" "}
+              <a
+                href={`${aisCatcherDocs}/installation/ubuntu-debian/#managed-mode`}
+              >
+                AIS-catcher Raspberry Pi installation guide
+              </a>{" "}
+              for managed mode. From another computer on the same network, open{" "}
+              <code>http://aisreceiver.local:8118/</code> (or use the Pi's IP
+              address). Use the installer’s setup code to set an admin password.
+              Select your receiver in the wizard and leave it stopped when
+              saving. If you prefer to keep AIS-catcher’s own community feed
+              off, disable <strong>Community map</strong> under Outputs before
+              starting the receiver. Then start it and check that ships appear
+              on the local map.
+            </li>
+            <li>
+              Follow the{" "}
+              <a href="/ais/contribute/#ais-catcher">
+                Open Waters AIS-catcher instructions
+              </a>{" "}
+              to add the MQTT output. Generate a token for a new station or
+              reuse your current token when moving an existing station.
+            </li>
+            <li>
+              <a href="/ais/contribute/#check">
+                Check your Open Waters station
+              </a>{" "}
+              for recent receptions. Reboot the Pi, then confirm that local
+              decoding and the feed resume before leaving it unattended.
+            </li>
+          </ol>
+        </section>
+
+        <section id="move-an-existing-station" class="scroll-mt-24">
+          <h2 class="mb-4">Move an existing station to the Pi</h2>
+          <ol class="text-fg-muted list-decimal space-y-3 pl-6">
+            <li>
+              Stop AIS-catcher on the old computer and move the receiver to the
+              Pi. Follow the first two steps of the{" "}
+              <a href="#setup">Pi setup</a> to install AIS-catcher and confirm
+              that the new installation hears ships.
+            </li>
+            <li>
+              Copy the Open Waters MQTT URL from your old AIS-catcher
+              configuration or from the token page in the browser you used to
+              create the station. The URL contains your existing station token.
+              Add it using the{" "}
+              <a href="/ais/contribute/#ais-catcher">
+                AIS-catcher Web GUI instructions
+              </a>
+              . Skip token generation, then save your changes and start
+              reception.
+            </li>
+            <li>
+              Check for new receptions on your existing station page, then
+              confirm reception resumes after a reboot.
+            </li>
+          </ol>
+        </section>
+
+        <section class="border-line border-t pt-8">
+          <h2 class="mb-4">Build with the AIS data you help collect</h2>
+          <p class="text-fg-muted mb-5">
+            When your receiver qualifies for contributor access, you can use the
+            API commercially at no cost within your tier limits. Start with a
+            live map of nearby ships, an arrival alert for your harbor, or a
+            dashboard for the club.
+          </p>
+          <a href="/ais/build/" class="btn btn-primary">
+            What can you build with Open Waters AIS?
+          </a>
+        </section>
+
+        <p class="text-fg-muted border-line border-t pt-5">
+          If your club has a potential site or questions about equipment,{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>email Open Waters</a>.
+        </p>
+      </div>
+    </div>
+  </Container>
+</MainLayout>

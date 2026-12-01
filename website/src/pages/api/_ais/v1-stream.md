@@ -14,6 +14,8 @@ Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it i
 
 Bounding boxes are `[minLat, minLon, maxLat, maxLon]`. Total box area and the number of MMSIs are capped by your tier (see Limits); a subscription over the cap gets an `error` frame and leaves the current subscription unchanged. Omitting both `bbox` and `mmsi` means everything, which only a token without an `area` cap may do.
 
+Subscriptions have no source selector. To restrict what your application uses, [filter the events you receive by `source`](/ais/build/#filter-sources).
+
 Add `snapshot: true` to start with the last known state of every vessel that already matches: positions held up to 30 minutes, plus a static message when a name or ship type is known. Replayed frames keep their original `time` and do not count against your rate. Live events interleave with the replay, so a vessel can appear in both, but nothing falls in the gap. When the original message is no longer held, the frame is rebuilt from the vessel cache and marked `synthesized: true` with no `nmea` and no `id`.
 
 #### `unsubscribe`
@@ -112,6 +114,7 @@ One per decoded message, deduplicated across every receiver that heard it.
 ```
 
 - `msg_type` is the aisstream.io type name and `message` is the decoded payload, using go-ais field names (`UserID` is the MMSI).
+- Position reports use `PositionReport`, `StandardClassBPositionReport`, `ExtendedClassBPositionReport`, `LongRangeAisBroadcastMessage`, `StandardSearchAndRescueAircraftReport`, `BaseStationReport`, or `AidsToNavigationReport`.
 - `lat`/`lon` are the vessel's last known position, present on static messages too, so you can place every message on a map. Absent until a position has been heard.
 - `time` is when the message was transmitted: the source's timestamp when it is within 30 s of our receive time, else our receive time.
 - `id` identifies the content, not the event. A static message rebroadcast unchanged every few minutes shares one `id`, so key events on `(id, time)`. Deduplicating on `id` alone drops the rebroadcasts.

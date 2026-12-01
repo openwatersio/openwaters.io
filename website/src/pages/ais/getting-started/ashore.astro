@@ -46,7 +46,7 @@ const troubleshooting = [
   {
     symptom: "Reception stops when your computer sleeps",
     action:
-      "Keep the computer awake and AIS-catcher running while you want to receive. Start it again after restarting your computer. A dedicated Raspberry Pi is an optional way to keep sharing.",
+      "Keep the computer awake and AIS-catcher running while you want to receive. Start it again after restarting your computer. A dedicated Raspberry Pi can keep sharing when your computer sleeps.",
   },
 ];
 ---
@@ -87,7 +87,7 @@ const troubleshooting = [
           Get started fast
         </a>
         <a href="#permanent" class="btn btn-secondary">
-          Make it permanent later
+          Make it permanent
         </a>
       </nav>
 
@@ -491,128 +491,21 @@ const troubleshooting = [
       </section>
 
       <section id="permanent" class="border-line scroll-mt-24 border-t pt-10">
-        <p class="text-fg-muted mb-3 text-sm">Optional next step</p>
         <h2 class="mb-4">Make it permanent</h2>
-        <p class="text-fg-muted mb-8">
-          Start here once your computer setup works. Reuse your receiver and
-          Open Waters token. A dedicated computer can keep it running; an
-          outdoor antenna can improve the view of the water. You can do either
-          separately, and keep the starter setup for as long as it suits you.
+        <p class="text-fg-muted mb-4">
+          A dedicated Raspberry Pi can keep receiving while your everyday
+          computer is off. You can move your existing USB receiver, antenna, and
+          Open Waters station to the Pi. You can also improve reception
+          independently with an outdoor antenna.
         </p>
-        <details class="border-line mb-6 rounded-xl border p-5">
-          <summary class="cursor-pointer text-lg font-semibold">
-            Leave a Raspberry Pi running
-          </summary>
-          <p class="text-fg-muted mt-4 mb-4">
-            A Pi is a small computer you can leave beside the antenna. It uses
-            the same USB receiver and indoor antenna. Budget for a computer,
-            power supply, case and storage in addition to your starter kit;
-            you'll also prepare its software and home-network access.
-          </p>
-          <ul class="text-fg-muted mb-5 list-disc space-y-2 pl-5">
-            <li>
-              <a href="https://www.raspberrypi.com/products/raspberry-pi-4-model-b/">
-                Raspberry Pi 4 Model B, 2 GB
-              </a>
-              , or a compatible Pi you already own
-            </li>
-            <li>
-              <a href="https://www.raspberrypi.com/products/type-c-power-supply/">
-                Official 15 W USB-C power supply
-              </a>{" "}
-              with your region's plug
-            </li>
-            <li>
-              <a href="https://www.raspberrypi.com/products/raspberry-pi-4-case/">
-                Pi 4 case
-              </a>
-            </li>
-            <li>
-              32 GB microSD card and a card reader for your setup computer, if
-              it doesn't have one
-            </li>
-            <li>
-              Your home Wi-Fi, or an Ethernet cable for a wired connection
-            </li>
-          </ul>
-          <p class="text-fg-muted mb-4 text-sm">
-            Check bundle contents before buying. Pi prices vary by region; these
-            purchases are extra to the antenna kit. No new antenna is required.
-          </p>
-          <ol class="text-fg-muted mb-4 list-decimal space-y-3 pl-6">
-            <li>
-              On your existing computer, install{" "}
-              <a href="https://www.raspberrypi.com/software/">
-                Raspberry Pi Imager
-              </a>
-              . Select Pi 4 and Raspberry Pi OS Lite (64-bit), then your microSD
-              card. Writing the image erases the selected card, so double-check
-              the device.
-            </li>
-            <li>
-              In Imager's customization, set hostname <code>aisreceiver</code>,
-              your own username and password, Wi-Fi details and country, and
-              enable SSH with password authentication. Follow the{" "}
-              <a href="https://www.raspberrypi.com/documentation/computers/getting-started.html">
-                official setup guide
-              </a>{" "}
-              if the screen labels differ.
-            </li>
-            <li>
-              Eject the card, put it in the Pi, move the USB receiver from your
-              computer to the Pi, and connect power. Stop the old receiver
-              software first.
-            </li>
-            <li>
-              From Terminal on a Mac/Linux computer or PowerShell on Windows,
-              run <code>ssh YOUR_USERNAME@aisreceiver.local</code>, replacing{" "}
-              <code>YOUR_USERNAME</code>. Confirm the connection to your Pi,
-              then enter the password you set. If the hostname isn't found, use
-              the Pi's local IP address from your router.
-            </li>
-            <li>In that SSH session, run the installer below.</li>
-          </ol>
-          <CodeBlock code={installLinux} class="mb-4" />
-          <p class="text-fg-muted mb-3">
-            From a second Terminal or PowerShell window on your normal computer,
-            copy the original downloaded config to the Pi. Replace{" "}
-            <code>YOUR_USERNAME</code> with the Pi username:
-          </p>
-          <CodeBlock
-            code="scp $HOME/Downloads/aiscatcher.json YOUR_USERNAME@aisreceiver.local:aiscatcher.json"
-            class="mb-4"
-          />
-          <p class="text-fg-muted mb-3">
-            Back in the Pi's SSH session, load it into this fresh installation.
-            It uses the same token, keeping your station identity. Don't run
-            this on a Pi with an existing receiver configuration you want to
-            keep.
-          </p>
-          <CodeBlock
-            code={installConfig.replace(
-              "~/Downloads/aiscatcher.json",
-              "~/aiscatcher.json",
-            )}
-            class="mb-4"
-          />
-          <p class="text-fg-muted mb-4">
-            From your normal computer, open{" "}
-            <a href="http://aisreceiver.local:8118/">
-              http://aisreceiver.local:8118
-            </a>
-            . Set the new dashboard password, then follow{" "}
-            <a href="#first-ships">the Start and reception steps</a>. If you
-            deleted the original download, return to the same browser's token
-            page to download it again; don't generate a new station on the Pi.
-          </p>
-          <p class="text-fg-muted">
-            The installer sets up a background service. In the SSH session, run{" "}
-            <code>sudo reboot</code>; the connection will close. After the Pi
-            starts again, check both its local dashboard and your Open Waters
-            station page to confirm receiving and sharing resume. Leave its
-            dashboard on your home network.
-          </p>
-        </details>
+        <p class="mb-6">
+          <a
+            href="/ais/getting-started/raspberry-pi/#move-an-existing-station"
+            class="btn btn-secondary"
+          >
+            Move your station to a Raspberry Pi
+          </a>
+        </p>
         <details class="border-line mb-8 rounded-xl border p-5">
           <summary class="cursor-pointer text-lg font-semibold">
             Install a permanent outdoor antenna

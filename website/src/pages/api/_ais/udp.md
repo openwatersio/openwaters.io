@@ -1,4 +1,4 @@
-Point your receiver at `udp.ais.openwaters.io` port 10110. No token, no sign-up. AIS-catcher, rtl-ais, and most other decoders can send UDP out of the box:
+Point your receiver at the bare hostname `udp.ais.openwaters.io` and port `10110`. If your software takes one destination field, enter `udp.ais.openwaters.io:10110`. Leave out URL prefixes such as `https://` and any trailing slash. If no station appears, check that format first, then [check reception](/ais/contribute/#check). No token or sign-up is required to send. AIS-catcher, rtl-ais, and most other decoders can send UDP out of the box:
 
 ```
 AIS-catcher -u udp.ais.openwaters.io 10110
