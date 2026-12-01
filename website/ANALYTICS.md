@@ -1,6 +1,6 @@
 # Website analytics
 
-`MainLayout.astro` loads `Analytics.astro` once. The component supplies the static Astro page paths to `utils/analytics.ts`, which configures the site's supported Plausible tracker before loading it. Tracking runs only on `openwaters.io` and `www.openwaters.io`; localhost and preview deployments do not load Plausible. No analytics API key belongs in the website bundle.
+`MainLayout.astro` loads `Analytics.astro` once. The component supplies the static Astro page paths to `utils/analytics.ts`, which configures the site's supported Plausible tracker before loading it. The browser loads the tracker and posts events through the site's Cloudflare Worker. Tracking runs only on `openwaters.io` and `www.openwaters.io`; localhost and preview deployments do not load Plausible. The event route accepts bounded payloads for the Open Waters property from those hosts and applies the same URL and event rules before forwarding. No analytics API key belongs in the website bundle.
 
 ## Payload contract
 
@@ -8,9 +8,9 @@
 
 Static page paths come from the Astro page files. Identifying paths under `/ais/vessels/`, `/ais/stations/`, and `/tides/stations/` are grouped as `_redacted/`; unknown paths use `/404/`. Query parameters and fragments are removed except the enumerated acquisition values in `analytics.ts`. Only approved `utm_source`, `utm_medium`, `source`, and `ref` values survive. No campaign, content, or term values are approved. Add a new campaign value only after reviewing its data content and adding a privacy test.
 
-External referrers are reduced to an approved site's root, including normalization of its subdomains. Unknown hosts are omitted. Same-site referrers use the same path redaction without acquisition parameters. This sacrifices attribution for unreviewed referrers to avoid transmitting arbitrary paths, hostnames, or search strings. The tracker script request uses a no-referrer policy; event requests use the browser's cross-origin referrer policy, which sends at most the site's origin.
+External referrers are reduced to an approved site's root, including normalization of its subdomains. Unknown hosts are omitted. Site pages provide an origin-only referrer during navigation. The sanitizer also redacts same-site paths from referrers supplied by other pages. This sacrifices attribution for unreviewed referrers to avoid transmitting arbitrary paths, hostnames, or search strings. The page uses an origin-only HTTP referrer policy, and the script request uses a no-referrer policy. The event proxy forwards an allowlist of browser headers, which excludes the raw HTTP referrer, cookies, and credentials.
 
-Never send token/key material, claims, station/device identifiers or names, IPs, vessel identities or positions, bounding boxes, form contents, raw API responses/errors, or free text. This applies to URL, referrer, and automatic fields as well as explicit properties. The analytics helper never adds an identifier to an API request.
+Never send token/key material, claims, station/device identifiers or names, IPs, vessel identities or positions, bounding boxes, form contents, raw API responses/errors, or free text in event payloads. This applies to URL, referrer, and automatic fields as well as explicit properties. The analytics helper never adds an identifier to an API request. The event proxy forwards Cloudflare's visitor IP header for Plausible's aggregate location reports and unique visitor counts. Plausible does not store the raw IP address. [Plausible Events API](https://plausible.io/docs/events-api)
 
 ## Events
 
@@ -41,6 +41,6 @@ Create custom-event goals with the exact four names above on the `openwaters.io`
 
 Run `npm run build`, `npm test -w website`, and `npm run build -w api`. Tests exercise the actual token-page script with controlled API/storage responses and capture exact event names, counts, and ordering. Payload tests include credential/coordinate sentinels in page URLs, destinations, properties, and referrers. They also cover early event queues, duplicate initialization, and a throwing tracker.
 
-For browser request capture, use a local controlled harness with the tracker script and event endpoint intercepted; never send test events to the production property. Verify keyboard and middle-click handoffs, initial issuance/reissue, cached restore, receiving polls, blocked analytics, pageview and engagement payloads. Check bodies and request URLs/referrers for sentinels. After release, verify delivery using real actions and the configured goals; capture the deployment date before starting a complete observation window.
+For browser request capture, use the real tracker in a local harness and intercept the first-party event endpoint so test events stay out of the production property. Check that the script and event requests use the same origin as the page. Verify keyboard and middle-click handoffs, initial issuance/reissue, cached restore, receiving polls, blocked analytics, pageview and engagement payloads. Check bodies and request URLs/referrers for sentinels. After release, verify delivery using real actions and the configured goals; capture the deployment date before starting a complete observation window.
 
 References: [Plausible tracker options](https://plausible.io/docs/script-extensions), [custom locations and request transformation](https://plausible.io/docs/custom-locations), and [custom event goals](https://plausible.io/docs/custom-event-goals).

@@ -423,6 +423,13 @@ test(
   },
 );
 
+test("the AIS token page uses an origin-only referrer policy", { skip }, () => {
+  assert.match(
+    read("ais/token/index.html"),
+    /<meta name="referrer" content="strict-origin"\s*\/?\s*>/,
+  );
+});
+
 test(
   "the legitimacy pages name the operator and what it collects",
   { skip },
