@@ -7,8 +7,8 @@ import { formatPrice } from "../../utils/pricing-currency";
 import { CONTACT_EMAIL } from "../../utils/constants";
 
 const REPO = "https://github.com/openwatersio/aiscast";
-// Checkout goes through Stripe Payment Links, one per currency, plan, and billing period.
-// Set EUR links to fixed EUR prices with the same amounts as USD.
+// Checkout goes through Stripe Payment Links, one per plan and billing period.
+// Stripe charges each buyer in their local currency.
 const plans = [
   {
     name: "Personal",
@@ -32,9 +32,7 @@ const plans = [
     annual: 490,
     cta: "Start a trial",
     href: "https://buy.stripe.com/aFa9AV50Tab47CT3ZLbo406",
-    eurHref: "TODO",
-    yearlyHref: "TODO",
-    eurYearlyHref: "TODO",
+    yearlyHref: "https://buy.stripe.com/4gM3cxbph3MG2izfItbo407",
   },
   {
     name: "Region",
@@ -47,9 +45,7 @@ const plans = [
     annual: 990,
     cta: "Start a trial",
     href: "https://buy.stripe.com/28E4gB2SLgzs7CT67Tbo405",
-    eurHref: "TODO",
-    yearlyHref: "TODO",
-    eurYearlyHref: "TODO",
+    yearlyHref: "https://buy.stripe.com/00wfZjald0AucXd1RDbo408",
   },
   {
     name: "World",
@@ -62,9 +58,7 @@ const plans = [
     annual: 1990,
     cta: "Start a trial",
     href: "https://buy.stripe.com/6oU7sNdxpgzs6yPgMxbo403",
-    eurHref: "TODO",
-    yearlyHref: "TODO",
-    eurYearlyHref: "TODO",
+    yearlyHref: "https://buy.stripe.com/3cI00lctl3MG9L1fItbo409",
   },
   {
     name: "Custom",
@@ -188,8 +182,6 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
               {plan.annual && (
                 <a
                   href={plan.yearlyHref}
-                  data-checkout-usd={plan.yearlyHref}
-                  data-checkout-eur={plan.eurYearlyHref}
                   class="block text-sm tabular-nums text-fg-muted"
                 >
                   or{" "}
@@ -219,8 +211,6 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
             </ul>
             <a
               href={plan.href}
-              data-checkout-usd={plan.eurHref ? plan.href : undefined}
-              data-checkout-eur={plan.eurHref}
               class:list={[
                 "btn col-start-2 row-start-2 self-start justify-self-end xl:col-start-auto xl:row-start-auto xl:justify-self-start",
                 plan.annual ? "btn-primary" : "btn-secondary",
@@ -282,11 +272,4 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
       navigator.language,
     );
   });
-  document
-    .querySelectorAll<HTMLAnchorElement>("[data-checkout-usd]")
-    .forEach((link) => {
-      link.href = (
-        currency === "EUR" ? link.dataset.checkoutEur : link.dataset.checkoutUsd
-      )!;
-    });
 </script>
