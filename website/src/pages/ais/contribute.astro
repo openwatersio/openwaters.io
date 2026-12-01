@@ -4,6 +4,7 @@ import Container from "../../components/ui/Container.astro";
 import CodeBlock from "../../components/ui/CodeBlock.astro";
 import Icon from "../../components/Icon.astro";
 import AisNav from "../../components/ais/AisNav.astro";
+import AisStationDiagram from "../../components/ais/AisStationDiagram.astro";
 import AisCatcherGuiSetup from "../../components/ais/AisCatcherGuiSetup.astro";
 import { CONTACT_EMAIL } from "../../utils/constants";
 
@@ -100,6 +101,25 @@ const methods = [
         <a href="#check">2. Check reception</a>
         <a href="#access">3. Use contributor access</a>
       </nav>
+      <section aria-labelledby="host-station" class="mt-8">
+        <h2 id="host-station" class="mb-3 text-2xl">
+          Host an AIS station at your radio club
+        </h2>
+        <p class="text-fg-muted mb-5 max-w-3xl">
+          The receiver listens to marine AIS near 162 MHz. The Raspberry Pi
+          needs a dry indoor spot, an outlet, and internet access to share what
+          it hears.
+        </p>
+        <div class="max-w-4xl">
+          <AisStationDiagram />
+        </div>
+        <a
+          href="/ais/getting-started/raspberry-pi/"
+          class="btn btn-secondary mt-5"
+        >
+          Raspberry Pi setup guide
+        </a>
+      </section>
     </Container>
   </section>
 
@@ -524,6 +544,16 @@ docker compose up -d`}
           qualifying traffic falls out of the 24-hour window and returns when
           you qualify again.{" "}
           <a href="/api/ais/#limits">Full limits and access details</a>.
+        </p>
+        <p class="text-fg-muted">
+          Qualifying contributors can use the API commercially at no cost within
+          their tier limits. Build a live view of your harbor or follow the
+          vessels your club cares about.
+        </p>
+        <p>
+          <a href="/ais/build/" class="btn btn-secondary">
+            What can you build with Open Waters AIS?
+          </a>
         </p>
         <p class="text-fg-muted">
           Already feeding another network? Keep doing so. Open Waters is another

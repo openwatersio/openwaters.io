@@ -1,0 +1,133 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import AisNav from "../../components/ais/AisNav.astro";
+import CodeBlock from "../../components/ui/CodeBlock.astro";
+
+const projectTracker =
+  "https://github.com/openwatersio/openwaters.io/issues/108";
+const starterPrompt = `Help me build a live ship monitor for [harbor, strait, or stretch of coast] with Open Waters AIS. Ask me which area to use if I leave it blank.
+
+Read the API reference at https://openwaters.io/api/ais/. Start with one small bounding box using the anonymous WebSocket at wss://ais.openwaters.io/v1/stream. Request a snapshot, then keep the latest position per MMSI. Show a vessel name when available, its last report time, and whether its position is stale. Show when the connection drops and reconnect with backoff.
+
+Keep each report’s source and required attribution. Check the source terms at https://openwaters.io/ais/#license before publishing. If I later use a contributor token, keep it in a server-side environment variable and out of browser code, logs, and source control.
+
+Make the first version runnable locally. Include a small set of example events to test with and a README explaining how to change the area and run the app.`;
+---
+
+<MainLayout
+  title="What can you build with Open Waters AIS?"
+  description="Build a live harbor map, arrival alerts, or a vessel dashboard. See projects using Open Waters AIS and copy a starter prompt for your coding agent."
+  og={{ background: "ais" }}
+>
+  <Container class="py-12 lg:py-20">
+    <AisNav class="mb-8" />
+    <div class="max-w-4xl">
+      <h1 class="mb-5">What can you build with Open Waters AIS?</h1>
+      <p class="text-lead mb-6 max-w-3xl">
+        Pick a stretch of water you know. Build a live ship map for your club,
+        an alert for a ferry arrival, or a log of traffic through a channel. You
+        can prototype with a small area using the anonymous API.
+      </p>
+      <p class="text-fg-muted max-w-3xl">
+        When your receiver earns contributor access, you can use the API
+        commercially at no cost within{" "}
+        <a href="/api/ais/#limits">your tier limits</a>. Each source keeps its
+        own license. Check the <a href="/ais/#license">source terms</a> for your
+        use and retain the required attribution when you display or redistribute
+        data.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="#starter-prompt" class="btn btn-primary">
+          Start with a prompt
+        </a>
+        <a href="/api/ais/#quick-start" class="btn btn-secondary">
+          Open the API quick start
+        </a>
+      </div>
+
+      <div class="mt-12 max-w-3xl space-y-12 lg:mt-16">
+        <section>
+          <h2 class="mb-4">Three projects to start with</h2>
+          <dl class="border-line divide-line divide-y border-y">
+            <div class="py-4">
+              <dt class="font-semibold">Live harbor map</dt>
+              <dd class="text-fg-muted mt-1">
+                Subscribe to a bounding box around your harbor. Plot each ship’s
+                latest position and mark old reports so viewers can see how
+                recently a vessel was heard.
+              </dd>
+            </div>
+            <div class="py-4">
+              <dt class="font-semibold">Ferry or bridge traffic alerts</dt>
+              <dd class="text-fg-muted mt-1">
+                Follow selected vessels by MMSI and watch for a reported
+                position entering an area near a dock or bridge. Use the alert
+                to know when to check local conditions.
+              </dd>
+            </div>
+            <div class="py-4">
+              <dt class="font-semibold">Club traffic dashboard</dt>
+              <dd class="text-fg-muted mt-1">
+                Count vessels passing a headland or channel by hour. Keep the
+                report’s source to see which receptions came from your club’s
+                station.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section>
+          <h2 class="mb-4">What others have built</h2>
+          <ul class="text-fg-muted mb-5 list-disc space-y-2 pl-5">
+            <li>
+              <a href="https://basel.isomap.app">Basel, isometrisch</a> adds
+              ship traffic to an illustrated map of Basel.
+            </li>
+            <li>
+              <a href="https://asparagus.se/jordfallsbron/">Jordfallsbron</a>{" "}
+              shows bridge-opening status and offers notifications.
+            </li>
+          </ul>
+          <p>
+            <a href={projectTracker}>
+              Browse more projects or share yours on GitHub
+            </a>
+          </p>
+        </section>
+
+        <section id="starter-prompt" class="scroll-mt-24">
+          <h2 class="mb-4">Start with your coding agent</h2>
+          <p class="text-fg-muted mb-4">
+            Copy the prompt into your coding agent and fill in the area you want
+            to watch.
+          </p>
+          <CodeBlock
+            code={starterPrompt}
+            copyLabel="Copy starter prompt"
+            class="[&_pre]:whitespace-pre-wrap [&_pre]:break-words"
+          />
+        </section>
+
+        <section class="border-line border-t pt-8">
+          <h2 class="mb-4">Add coverage where you build</h2>
+          <p class="text-fg-muted mb-5">
+            A shore station adds what your antenna hears to the same network
+            your app reads from. See how to qualify for contributor access or
+            set up a Raspberry Pi at your club.
+          </p>
+          <ul class="flex flex-wrap gap-x-6 gap-y-2">
+            <li>
+              <a href="/ais/contribute/#access">Contributor access</a>
+            </li>
+            <li>
+              <a href="/ais/getting-started/raspberry-pi/">
+                Raspberry Pi setup guide
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </Container>
+</MainLayout>
