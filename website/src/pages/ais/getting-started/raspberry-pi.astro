@@ -11,12 +11,12 @@ const piDocs =
 ---
 
 <MainLayout
-  title="Raspberry Pi AIS station for amateur radio clubs"
-  description="Host a receive-only Open Waters AIS station at your amateur radio club. See the wiring, compare receiver options, and set up a Raspberry Pi."
+  title="Set up a Raspberry Pi AIS station"
+  description="Set up a receive-only Open Waters AIS station with a Raspberry Pi. See the wiring, compare receiver options, and verify your station."
   og={{
     background: "ais",
-    title: "Host a Raspberry Pi AIS station",
-    description: "A receive-only station setup for amateur radio clubs.",
+    title: "Set up a Raspberry Pi AIS station",
+    description: "Set up a receive-only AIS station with a Raspberry Pi.",
   }}
 >
   <Container class="py-12 lg:py-20">
@@ -25,9 +25,9 @@ const piDocs =
       <a href="/ais/contribute/" class="mb-6 inline-block text-sm">
         Contribute to Open Waters AIS
       </a>
-      <h1 class="mb-5">Host an AIS station at your radio club</h1>
+      <h1 class="mb-5">Set up an AIS station with a Raspberry Pi</h1>
       <p class="text-lead mb-7 max-w-3xl">
-        A Raspberry Pi can share the ships your club hears with Open Waters AIS.
+        A Raspberry Pi can share the ships your antenna hears with Open Waters AIS.
         The receiver listens on the two marine AIS channels near 162 MHz
         (161.975 and 162.025 MHz). The Pi needs a dry indoor spot, continuous
         power, and internet access.
@@ -37,7 +37,7 @@ const piDocs =
 
       <div class="mt-12 max-w-3xl space-y-12">
         <section>
-          <h2 class="mb-4">What your club needs</h2>
+          <h2 class="mb-4">What your station needs</h2>
           <ul class="text-fg-muted list-disc space-y-3 pl-5">
             <li>
               <strong class="text-fg-strong">An antenna and coax.</strong> Use a
@@ -84,7 +84,7 @@ const piDocs =
             <div class="py-4">
               <dt class="font-semibold">Dedicated AIS receiver</dt>
               <dd class="text-fg-muted mt-1">
-                If your club has a compatible USB AIS receiver such as a dAISy,
+                If you have a compatible USB AIS receiver such as a dAISy,
                 it decodes AIS itself. Connect it to the Pi and{" "}
                 <a href={`${aisCatcherDocs}/managed/receivers/`}>
                   select the receiver's serial input in AIS-catcher
@@ -177,7 +177,7 @@ const piDocs =
             When your receiver qualifies for contributor access, you can use the
             API commercially at no cost within your tier limits. Start with a
             live map of nearby ships, an arrival alert for your harbor, or a
-            dashboard for the club.
+            dashboard for your station.
           </p>
           <a href="/ais/build/" class="btn btn-primary">
             What can you build with Open Waters AIS?
@@ -185,7 +185,7 @@ const piDocs =
         </section>
 
         <p class="text-fg-muted border-line border-t pt-5">
-          If your club has a potential site or questions about equipment,{" "}
+          If you have a potential site or questions about equipment,{" "}
           <a href={`mailto:${CONTACT_EMAIL}`}>email Open Waters</a>.
         </p>
       </div>
