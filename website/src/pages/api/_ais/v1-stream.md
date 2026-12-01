@@ -112,6 +112,7 @@ One per decoded message, deduplicated across every receiver that heard it.
 ```
 
 - `msg_type` is the aisstream.io type name and `message` is the decoded payload, using go-ais field names (`UserID` is the MMSI).
+- Position reports use `PositionReport`, `StandardClassBPositionReport`, `ExtendedClassBPositionReport`, `LongRangeAisBroadcastMessage`, `StandardSearchAndRescueAircraftReport`, `BaseStationReport`, or `AidsToNavigationReport`.
 - `lat`/`lon` are the vessel's last known position, present on static messages too, so you can place every message on a map. Absent until a position has been heard.
 - `time` is when the message was transmitted: the source's timestamp when it is within 30 s of our receive time, else our receive time.
 - `id` identifies the content, not the event. A static message rebroadcast unchanged every few minutes shares one `id`, so key events on `(id, time)`. Deduplicating on `id` alone drops the rebroadcasts.
