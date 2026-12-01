@@ -241,7 +241,8 @@ test("deferred tracking queues early events and installs one privacy-safe set of
     startAnalytics(pages);
     assert.equal(scripts.length, 1);
     assert.equal(scripts[0].referrerPolicy, "no-referrer");
-    assert.match(scripts[0].src, /^https:\/\/plausible.io\/js\/pa-[\w-]+\.js$/);
+    assert.equal(scripts[0].src, "/js/script");
+    assert.equal(win.plausible.o.endpoint, "/api/event");
     assert.equal(win.plausible.o.outboundLinks, false);
     assert.equal(win.plausible.o.fileDownloads, false);
     assert.equal(win.plausible.o.formSubmissions, false);

@@ -1,15 +1,9 @@
 ---
-const pages = Object.keys(import.meta.glob("../pages/**/*.astro"))
-  .filter((path) => !path.includes("["))
-  .map((path) =>
-    path
-      .replace("../pages", "")
-      .replace(/(?:index)?\.astro$/, "/")
-      .replace(/\/+/g, "/"),
-  );
+import { analyticsPages } from "../utils/analytics-pages";
 ---
 
-<meta name="analytics-pages" content={JSON.stringify(pages)} />
+<meta name="referrer" content="strict-origin" />
+<meta name="analytics-pages" content={JSON.stringify(analyticsPages)} />
 <script>
   import { startAnalytics } from "../utils/analytics";
   const pages = document.querySelector<HTMLMetaElement>(
