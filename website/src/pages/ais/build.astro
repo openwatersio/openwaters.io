@@ -8,16 +8,16 @@ const projectTracker =
   "https://github.com/openwatersio/openwaters.io/issues/108";
 const starterPrompt = `Help me build a live ship monitor for [harbor, strait, or stretch of coast] with Open Waters AIS. Ask me which area to use if I leave it blank.
 
-Read the API reference at https://openwaters.io/api/ais/. Start with one small bounding box using the anonymous WebSocket at wss://ais.openwaters.io/v1/stream. Request a snapshot and keep the position with the newest report time per MMSI. Ignore positionless frames for position updates. Live events and older snapshot frames can arrive out of order. Show a vessel name when available, its last report time, and whether its position is stale. Show when the connection drops and reconnect with backoff.
+Read the API reference at https://openwaters.io/api/ais/. Start with one small bounding box using the anonymous WebSocket at wss://ais.openwaters.io/v1/stream. Request a snapshot and keep the position with the newest report time per MMSI. Update position and its timestamp only from position-report message types in the API reference. Use static reports for names and vessel details. Live events and older snapshot frames can arrive out of order. Show a vessel name when available, its last report time, and whether its position is stale. Show when the connection drops and reconnect with backoff.
 
 Keep each report’s source and any attribution that source requires. Before publishing, check https://openwaters.io/ais/#license and filter the app’s feed to sources whose terms allow the intended use. If I later use a contributor token, keep it in a server-side environment variable and out of browser code, logs, and source control.
 
-Make the first version runnable locally. Include a small set of example events to test with and a README explaining how to change the area and run the app.`;
+Make the first version runnable locally. Include sample events that test a stale snapshot arriving after a live position and a static report with carried-forward coordinates. Write a README explaining how to change the area and run the app.`;
 ---
 
 <MainLayout
   title="What can you build with Open Waters AIS?"
-  description="Build a live harbor map, arrival alerts, or a vessel dashboard. See projects using Open Waters AIS and copy a starter prompt for your coding agent."
+  description="Build a live harbor map, arrival alerts, or a vessel dashboard. See community AIS projects and copy a starter prompt for your coding agent."
   og={{
     background: "ais",
     title: "Build with Open Waters AIS",
@@ -90,7 +90,7 @@ Make the first version runnable locally. Include a small set of example events t
                 <figure>
                   <img
                     src="/images/ais-build/basel.webp"
-                    alt="Isometric view of Basel with vessels on the Rhine."
+                    alt="Illustrated aerial view of the Rhine and central Basel."
                     width="1440"
                     height="974"
                     loading="lazy"
@@ -121,7 +121,8 @@ Make the first version runnable locally. Include a small set of example events t
                   <figcaption class="mt-3">
                     <span class="block font-semibold">Jordfallsbron</span>
                     <span class="text-fg-muted">
-                      Bridge-opening status and notifications.
+                      Bridge-opening status and notifications. The app credits
+                      aisstream.io for AIS data.
                     </span>
                   </figcaption>
                 </figure>

@@ -84,7 +84,7 @@ export const organization = (email: string) => ({
       priceCurrency: "USD",
       url: `${SITE}/api/ais/#limits`,
       description:
-        "Real-time vessel data from coastal authorities and volunteer receivers, free for personal use through an aisstream-compatible API. Anonymous and Personal tiers have published usage limits; contributing receiver data earns the free Contributor tier. Source data terms apply.",
+        "Real-time vessel data from coastal authorities and volunteer receivers, free for personal use through an aisstream-compatible API. Anonymous and Personal tiers have published usage limits; qualifying receiver contributors get commercial access within contributor limits. Source data terms apply.",
       itemOffered: { "@type": "Service", name: "Open Waters AIS" },
     },
     {

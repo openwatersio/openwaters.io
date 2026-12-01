@@ -365,9 +365,9 @@ docker compose up -d`}
               <p class="text-fg-muted">
                 Check the container logs for Open Waters messages. If it cannot
                 obtain a token at startup, it warns and falls back to anonymous
-                UDP. That fallback can send data, but needs{" "}
-                <a href="#udp-credit">UDP address binding</a> to earn
-                contributor credit.
+                UDP. A qualifying fallback feed earns contributor limits on the
+                same network. Use <a href="#udp-credit">UDP address binding</a>{" "}
+                to credit a token.
               </p>
               <p class="text-sm">
                 <a href="https://github.com/sdr-enthusiasts/docker-shipfeeder#feeding-ais-aggregator-services">
@@ -445,8 +445,8 @@ docker compose up -d`}
             </p>
             <p>
               The binding lets UDP traffic from that address count toward the
-              token’s contributor access. It also restricts that token to that
-              address. A phone on mobile data or a different VPN connection will
+              token’s contributor access, including when you read from another
+              network. A phone on mobile data or a different VPN connection will
               bind the wrong address.
             </p>
             <p>
