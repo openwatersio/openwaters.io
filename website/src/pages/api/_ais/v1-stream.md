@@ -14,6 +14,8 @@ Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it i
 
 Bounding boxes are `[minLat, minLon, maxLat, maxLon]`. Total box area and the number of MMSIs are capped by your tier (see Limits); a subscription over the cap gets an `error` frame and leaves the current subscription unchanged. Omitting both `bbox` and `mmsi` means everything, which only a token without an `area` cap may do.
 
+Subscriptions have no source selector. To restrict what your application uses, [filter the events you receive by `source`](/ais/build/#filter-sources).
+
 Add `snapshot: true` to start with the last known state of every vessel that already matches: positions held up to 30 minutes, plus a static message when a name or ship type is known. Replayed frames keep their original `time` and do not count against your rate. Live events interleave with the replay, so a vessel can appear in both, but nothing falls in the gap. When the original message is no longer held, the frame is rebuilt from the vessel cache and marked `synthesized: true` with no `nmea` and no `id`.
 
 #### `unsubscribe`

@@ -414,6 +414,12 @@ docker compose up -d`}
                 <dd>Not required to send</dd>
               </dl>
               <p class="text-fg-muted">
+                Enter the bare hostname in the Host field and <code>10110</code>{" "}
+                in the Port field. For a single destination field, enter{" "}
+                <code>udp.ais.openwaters.io:10110</code>. Leave out URL prefixes
+                such as <code>https://</code> and any trailing slash.
+              </p>
+              <p class="text-fg-muted">
                 Add this as an output destination in your forwarder, save, and
                 apply or restart it. Keep your existing destinations. If you do
                 not want your own position published, exclude own-vessel{" "}
@@ -518,7 +524,9 @@ docker compose up -d`}
             is writable and persists across container updates.
           </li>
           <li>
-            <strong>UDP:</strong> check the hostname, port, and outbound UDP
+            <strong>UDP:</strong> first check that the{" "}
+            <a href="#udp">destination uses the bare hostname</a>, with no URL
+            prefix or trailing slash. Then check the port and outbound UDP
             rules. If your station sends but your token gets no credit, check
             that you bound the receiver’s public address.
           </li>
