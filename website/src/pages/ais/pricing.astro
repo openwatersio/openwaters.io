@@ -3,10 +3,12 @@ import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
 import Icon from "../../components/Icon.astro";
 import AisNav from "../../components/ais/AisNav.astro";
+import { formatPrice } from "../../utils/pricing-currency";
 import { CONTACT_EMAIL } from "../../utils/constants";
 
 const REPO = "https://github.com/openwatersio/aiscast";
-// Checkout goes through Stripe Payment Links, one per plan and billing period.
+// Checkout goes through Stripe Payment Links, one per currency, plan, and billing period.
+// Set EUR links to fixed EUR prices with the same amounts as USD.
 const plans = [
   {
     name: "Personal",
@@ -15,7 +17,7 @@ const plans = [
     area: "400 sq degrees",
     streams: "2 streams",
     messages: "50 messages/s per stream",
-    price: "Free",
+    price: 0,
     cta: "Get a token",
     href: "/ais/token/",
   },
@@ -26,11 +28,13 @@ const plans = [
     area: "MMSI only",
     streams: "5 streams",
     messages: "unlimited messages",
-    price: "$49 / month",
-    annual: "$490 / year",
+    price: 49,
+    annual: 490,
     cta: "Start a trial",
-    href: "TODO",
+    href: "https://buy.stripe.com/aFa9AV50Tab47CT3ZLbo406",
+    eurHref: "TODO",
     yearlyHref: "TODO",
+    eurYearlyHref: "TODO",
   },
   {
     name: "Region",
@@ -39,11 +43,13 @@ const plans = [
     area: "2,500 sq degrees",
     streams: "10 streams",
     messages: "unlimited messages",
-    price: "$99 / month",
-    annual: "$990 / year",
+    price: 99,
+    annual: 990,
     cta: "Start a trial",
-    href: "TODO",
+    href: "https://buy.stripe.com/28E4gB2SLgzs7CT67Tbo405",
+    eurHref: "TODO",
     yearlyHref: "TODO",
+    eurYearlyHref: "TODO",
   },
   {
     name: "World",
@@ -52,11 +58,13 @@ const plans = [
     area: "any area",
     streams: "10 streams",
     messages: "unlimited messages",
-    price: "$199 / month",
-    annual: "$1,990 / year",
+    price: 199,
+    annual: 1990,
     cta: "Start a trial",
-    href: "TODO",
+    href: "https://buy.stripe.com/6oU7sNdxpgzs6yPgMxbo403",
+    eurHref: "TODO",
     yearlyHref: "TODO",
+    eurYearlyHref: "TODO",
   },
   {
     name: "Custom",
@@ -65,7 +73,7 @@ const plans = [
     area: "custom area",
     streams: "custom stream limit",
     messages: "unlimited messages",
-    price: "$499 / month",
+    price: 499,
     cta: "Contact us",
     href: "/contact/",
   },
@@ -113,7 +121,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         <h1 class="mb-5">Pricing</h1>
         <p class="text-lead mb-8">
           Free for personal use and qualifying contributors. Commercial plans
-          start at $49 per month.
+          start at <span data-price="49">$49</span> per month.
         </p>
       </div>
     </Container>
@@ -121,6 +129,25 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
 
   <section id="plans" class="" aria-label="Pricing plans">
     <Container>
+      <a
+        href="/ais/contribute/"
+        class="card mx-auto mb-8 flex items-center justify-between gap-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent) xl:w-3/5"
+      >
+        <div>
+          <h2 class="text-xl">
+            Run an AIS receiver and get free commercial access
+          </h2>
+          <p class="text-fg-muted text-balance">
+            Contribute qualifying data for higher limits and free commercial
+            use.
+          </p>
+        </div>
+        <Icon
+          name="mdi:chevron-right"
+          class="size-8 shrink-0"
+          aria-hidden="true"
+        />
+      </a>
       <div class="grid xl:grid-cols-5 xl:gap-y-4">
         {plans.map((plan) => (
           <section
@@ -142,17 +169,34 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
             </div>
             <div>
               <p class="text-fg-strong font-semibold tabular-nums text-xl">
-                {plan.price.replace(" / month", "")}
-                {plan.price.endsWith(" / month") && (
-                  <span class="text-sm font-normal"> / month</span>
+                {plan.price ? (
+                  <>
+                    {plan.name === "Custom" && (
+                      <span class="text-sm text-fg-muted block font-normal">
+                        Starting at{" "}
+                      </span>
+                    )}
+                    <span data-price={plan.price}>
+                      {formatPrice(plan.price, "USD", "en-US")}
+                    </span>
+                    <span class="text-sm font-normal"> / month</span>
+                  </>
+                ) : (
+                  "Free"
                 )}
               </p>
               {plan.annual && (
                 <a
                   href={plan.yearlyHref}
+                  data-checkout-usd={plan.yearlyHref}
+                  data-checkout-eur={plan.eurYearlyHref}
                   class="block text-sm tabular-nums text-fg-muted"
                 >
-                  or {plan.annual}
+                  or{" "}
+                  <span data-price={plan.annual}>
+                    {formatPrice(plan.annual, "USD", "en-US")}
+                  </span>{" "}
+                  / year
                 </a>
               )}
             </div>
@@ -175,6 +219,8 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
             </ul>
             <a
               href={plan.href}
+              data-checkout-usd={plan.eurHref ? plan.href : undefined}
+              data-checkout-eur={plan.eurHref}
               class:list={[
                 "btn col-start-2 row-start-2 self-start justify-self-end xl:col-start-auto xl:row-start-auto xl:justify-self-start",
                 plan.annual ? "btn-primary" : "btn-secondary",
@@ -189,18 +235,6 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         Paid plans include commercial use and a 14-day trial.{" "}
         <a href="/api/ais/#limits">Full access limits</a>.
       </p>
-      <div class="card mx-auto mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between xl:w-3/5">
-        <div>
-          <h2 class="mb-2 text-xl">Contribute receiver data</h2>
-          <p class="text-fg-muted">
-            Run a receiver and contribute qualifying data for higher limits and
-            free commercial use.
-          </p>
-        </div>
-        <a href="/ais/contribute/" class="btn btn-secondary shrink-0">
-          Contribute
-        </a>
-      </div>
     </Container>
   </section>
 
@@ -236,3 +270,23 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
     </Container>
   </section>
 </MainLayout>
+
+<script>
+  import { pricingCurrency, formatPrice } from "../../utils/pricing-currency";
+
+  const currency = pricingCurrency(navigator.language);
+  document.querySelectorAll<HTMLElement>("[data-price]").forEach((element) => {
+    element.textContent = formatPrice(
+      Number(element.dataset.price),
+      currency,
+      navigator.language,
+    );
+  });
+  document
+    .querySelectorAll<HTMLAnchorElement>("[data-checkout-usd]")
+    .forEach((link) => {
+      link.href = (
+        currency === "EUR" ? link.dataset.checkoutEur : link.dataset.checkoutUsd
+      )!;
+    });
+</script>
