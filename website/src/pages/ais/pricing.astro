@@ -14,7 +14,7 @@ const plans = [
     name: "Personal",
     summary: "Free for non-commercial use, hobbyists, and researchers.",
     vessels: "50 vessels",
-    area: "400 sq degrees",
+    area: "400° square",
     streams: "2 streams",
     messages: "50 messages/s per stream",
     price: 0,
@@ -25,7 +25,7 @@ const plans = [
     name: "Fleet",
     summary: "Specific vessels worldwide by MMSI or IMO.",
     vessels: "500 vessels",
-    area: "MMSI only",
+    area: "MMSI/IMO only",
     streams: "5 streams",
     messages: "unlimited messages",
     price: 49,
@@ -38,7 +38,7 @@ const plans = [
     name: "Region",
     summary: "All vessels within your specified region.",
     vessels: "2,000 vessels",
-    area: "2,500 sq degrees",
+    area: "2,500° square",
     streams: "10 streams",
     messages: "unlimited messages",
     price: 99,
@@ -76,7 +76,7 @@ const plans = [
 const questions = [
   {
     q: "Can I try it first?",
-    a: "The anonymous stream is free without an account. Paid plans include a 14-day trial with full limits. Your card is charged when the trial ends unless you cancel.",
+    a: "The anonymous stream is free without an account. Paid plans include a 30-day trial with full limits. Your card is charged when the trial ends unless you cancel.",
   },
   {
     q: "Do I need to pay for a commercial product?",
@@ -222,7 +222,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         ))}
       </div>
       <p class="text-fg-faint mt-4 text-sm text-center">
-        Paid plans include commercial use and a 14-day trial.{" "}
+        Paid plans include commercial use and a 30-day trial.{" "}
         <a href="/api/ais/#limits">Full access limits</a>.
       </p>
     </Container>

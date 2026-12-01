@@ -43,6 +43,8 @@ test("organization: public service offers distinguish free access from paid comm
   assert.ok(commercial);
   assert.ok(!("price" in commercial));
   assert.match(commercial.description, /Paid.*\$49/);
+  // Matches the trial length on the pricing page.
+  assert.match(commercial.description, /30-day trial/);
   assert.equal(commercial.url, "https://openwaters.io/ais/pricing/");
 });
 
