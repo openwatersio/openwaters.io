@@ -1,4 +1,5 @@
 ---
+import { slackwaterLink } from "../../utils/slackwater-link";
 import ApiLayout from "../../layouts/ApiLayout.astro";
 import ApiEndpoint from "../../components/api/ApiEndpoint.astro";
 import Card from "../../components/ui/Card.astro";
@@ -53,14 +54,14 @@ const sections = [
     </a>
     . Browse tide stations at{" "}
     <a
-      href="https://slackwater.xyz/tides/"
+      href={slackwaterLink("/tides/", "api-tides")}
       class="text-accent hover:text-accent-hover font-medium"
     >
       slackwater.xyz
     </a>{" "}
     or in the{" "}
     <a
-      href="https://slackwater.xyz/"
+      href={slackwaterLink("/", "api-tides-app")}
       class="text-accent hover:text-accent-hover font-medium"
     >
       Slackwater app
@@ -76,6 +77,22 @@ const sections = [
           <h3 class="mb-3 text-xl font-semibold">Authentication</h3>
           <p class="text-fg-muted">
             The tides API is open and does not require authentication.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="mb-3 text-xl font-semibold">User-Agent</h3>
+          <p class="text-fg-muted">
+            All requests require a valid <code>User-Agent</code> header that
+            names your app, version, and a URL or email address, such as{" "}
+            <code>my-app/1.2 (you@example.org)</code>. See the{" "}
+            <a
+              href="/api/user-agent/"
+              class="text-accent hover:text-accent-hover font-medium"
+            >
+              User-Agent policy
+            </a>
+            .
           </p>
         </div>
 

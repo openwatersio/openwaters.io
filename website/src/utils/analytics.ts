@@ -44,6 +44,10 @@ const referrers = [
 ];
 
 const resources: Record<string, { resource: string; action: string }> = {
+  "https://apps.apple.com/app/slackwater-tides-current/id6813654837": {
+    resource: "slackwater-app-store",
+    action: "download",
+  },
   "https://github.com/openwatersio/aiscast": {
     resource: "aiscast-project",
     action: "project",
@@ -61,6 +65,18 @@ const resources: Record<string, { resource: string; action: string }> = {
   "https://github.com/openwatersio/aiscast/discussions": {
     resource: "aiscast-discussions",
     action: "community",
+  },
+  "https://claude.ai/directory/open-waters-ais": {
+    resource: "ais-mcp-claude",
+    action: "install",
+  },
+  "https://cursor.com/en/install-mcp": {
+    resource: "ais-mcp-cursor",
+    action: "install",
+  },
+  "https://vscode.dev/redirect/mcp/install": {
+    resource: "ais-mcp-vscode",
+    action: "install",
   },
   "https://www.npmjs.com/package/signalk-aiscast": {
     resource: "signalk-package",

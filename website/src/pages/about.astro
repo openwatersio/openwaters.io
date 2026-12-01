@@ -1,4 +1,5 @@
 ---
+import { slackwaterLink } from "../utils/slackwater-link";
 import MainLayout from "../layouts/MainLayout.astro";
 import Container from "../components/ui/Container.astro";
 import Icon from "../components/Icon.astro";
@@ -66,9 +67,11 @@ import { CONTACT_EMAIL } from "../utils/constants";
           something out.
         </p>
         <p class="mb-4">
-          The code is MIT unless a project says otherwise, so you can use it
-          commercially. Data is passed on under each source's own terms, and the{" "}
-          <a href="/license/">license page</a> has the details.
+          All of the code is open source and usable commercially. Most libraries
+          and the tides API are MIT. The Slackwater and Open Waters apps, the
+          AIS server, Seamap, and Stillwell are GPL or AGPL. Data is passed on
+          under each source's own terms, and the{" "}
+          <a href="/license/">license page</a> lists each project.
         </p>
 
         <h2 class="mt-12 mb-6">How does it compare?</h2>
@@ -93,7 +96,7 @@ import { CONTACT_EMAIL } from "../utils/constants";
         <div class="space-y-6">
           <div class="border-accent border-l-4 pl-6">
             <h3 class="mb-2 text-xl font-semibold">
-              <a href="https://slackwater.xyz/">Slackwater</a>
+              <a href={slackwaterLink("/", "about")}>Slackwater</a>
             </h3>
             <p class="mb-2">
               Tide and current predictions for iPhone and Apple Watch.

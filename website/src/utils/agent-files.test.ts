@@ -44,6 +44,16 @@ test("station pages live on slackwater.xyz, not here", { skip }, () => {
   }
 });
 
+test("every link to slackwater.xyz names its placement", { skip }, () => {
+  for (const file of globSync("**/*.html", { cwd: dist })) {
+    for (const [, href] of read(file).matchAll(
+      /href="(https:\/\/slackwater\.xyz[^"]*)"/g,
+    )) {
+      assert.match(href, /utm_content=/, `${file}: ${href}`);
+    }
+  }
+});
+
 test(
   "openapi.json is an OpenAPI 3 document served from the site root",
   { skip },
@@ -129,22 +139,20 @@ test(
   },
 );
 
-test(
-  "homepage metadata: og:image points at a real 1200x630 image",
-  { skip },
-  () => {
-    const html = read("index.html");
-    const src = html.match(/property="og:image" content="([^"]+)"/)?.[1];
-    assert.equal(src, "https://openwaters.io/og/openwaters.png");
-    assert.ok(existsSync(new URL("og/openwaters.png", dist)));
-    assert.match(html, /property="og:type" content="website"/);
-    assert.match(html, /<html lang="en">/);
-    assert.match(
-      html,
-      /<link rel="canonical" href="https:\/\/openwaters\.io\/">/,
-    );
-  },
-);
+test("homepage metadata: og:image uses the shared renderer", { skip }, () => {
+  const html = read("index.html");
+  const src = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  const card = new URL(src!.replaceAll("&amp;", "&"));
+  assert.equal(card.origin + card.pathname, "https://openwaters.io/share-card");
+  assert.ok(card.searchParams.get("title"));
+  assert.ok(card.searchParams.get("description"));
+  assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /<html lang="en">/);
+  assert.match(
+    html,
+    /<link rel="canonical" href="https:\/\/openwaters\.io\/">/,
+  );
+});
 
 test("sky metadata uses its own 1200x630 social image", { skip }, () => {
   const html = read("sky/index.html");
@@ -159,33 +167,80 @@ test("sky metadata uses its own 1200x630 social image", { skip }, () => {
   );
 });
 
+test(
+  "Slackwater app page describes the app and uses its screenshot",
+  { skip },
+  () => {
+    const html = read("apps/slackwater/index.html");
+    assert.match(
+      html,
+      /property="og:image" content="https:\/\/openwaters\.io\/og\/slackwater\.png"/,
+    );
+    const image = readBuffer("og/slackwater.png");
+    assert.deepEqual(
+      [image.readUInt32BE(16), image.readUInt32BE(20)],
+      [1200, 630],
+    );
+    const schemas = [
+      ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g),
+    ].map((match) => JSON.parse(match[1]!));
+    const app = schemas.find(
+      (schema) => schema["@type"] === "MobileApplication",
+    );
+    assert.equal(app.name, "Slackwater");
+    assert.equal(app.applicationCategory, "UtilitiesApplication");
+    assert.match(app.operatingSystem, /iOS/);
+    assert.equal(app.offers.price, "0");
+    assert.equal(app.offers.priceCurrency, "USD");
+  },
+);
+
 test("AIS metadata uses its own 1200x630 social image", { skip }, () => {
   const html = read("ais/index.html");
   const src = html.match(/property="og:image" content="([^"]+)"/)?.[1];
-  const image = readBuffer("og/ais.png");
-
-  assert.equal(src, "https://openwaters.io/og/ais.png");
-  assert.equal(image.toString("ascii", 1, 4), "PNG");
-  assert.deepEqual(
-    [image.readUInt32BE(16), image.readUInt32BE(20)],
-    [1200, 630],
-  );
+  assert.ok(src);
+  const card = new URL(src.replaceAll("&amp;", "&"));
+  assert.equal(card.pathname, "/share-card");
+  assert.equal(card.searchParams.get("background"), "ais");
+  assert.equal(card.searchParams.get("title"), "Open Waters AIS");
   assert.match(
     html,
     /<title>Open Waters AIS: free, real-time vessel data \| Open Waters<\/title>/,
   );
   assert.match(
     html,
-    /name="description" content="Open Waters AIS is a free AIS network with an aisstream-compatible API, streaming live ship positions from coastal authorities and volunteer receivers\."/,
+    /name="description" content="Open Waters AIS is a free AIS network: live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT\."/,
   );
 });
 
+for (const page of [
+  "ais",
+  "ais/signalk",
+  "ais/ais-catcher",
+  "ais/vs/aisstream",
+  "ais/alternatives/aisstream",
+  "ais/wikidata",
+  "ais/contribute",
+  "ais/build",
+  "ais/privacy",
+  "ais/mcp",
+  "ais/getting-started/ashore",
+  "ais/getting-started/raspberry-pi",
+  "api/ais",
+]) {
+  test(`${page} uses the shared AIS card renderer`, { skip }, () => {
+    const html = read(`${page}/index.html`);
+    const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image);
+    const url = new URL(image.replaceAll("&amp;", "&"));
+    assert.equal(url.pathname, "/share-card");
+    assert.equal(url.searchParams.get("background"), "ais");
+    assert.ok(url.searchParams.get("title"));
+    assert.ok(url.searchParams.get("description"));
+  });
+}
+
 for (const [page, image] of [
-  ["ais/vs/aisstream/index.html", "og/ais-vs-aisstream.png"],
-  [
-    "ais/alternatives/aisstream/index.html",
-    "og/ais-alternatives-aisstream.png",
-  ],
   ["sky/sun/index.html", "og/sun.png"],
   ["sky/moon/index.html", "og/moon.png"],
 ]) {
@@ -251,7 +306,7 @@ test("/ais/ describes the service and its questions", { skip }, () => {
 
   const faq = graph.find((b) => b["@type"] === "FAQPage");
   assert.ok(faq, "no FAQPage JSON-LD on /ais/");
-  assert.equal(faq.mainEntity.length, 6);
+  assert.equal(faq.mainEntity.length, 7);
   // Check visible content separately so the JSON-LD cannot satisfy the assertion.
   const visible = pageToMarkdown(html);
   assert.match(html, /href="\/ais\/pricing\/"/);
@@ -264,6 +319,41 @@ test("/ais/ describes the service and its questions", { skip }, () => {
       `answer not rendered: ${q.name}`,
     );
   }
+});
+
+test("/ais/mcp/ is the MCP server's page", { skip }, () => {
+  const html = read("ais/mcp/index.html");
+  const graph = [
+    ...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
+  ]
+    .map((m) => JSON.parse(m[1]))
+    .flatMap((b) => b["@graph"] ?? b);
+
+  const api = graph.find((b) => b["@type"] === "WebAPI");
+  assert.equal(api?.url, "https://openwaters.io/ais/mcp/");
+
+  const faq = graph.find((b) => b["@type"] === "FAQPage");
+  assert.ok(faq, "no FAQPage JSON-LD on /ais/mcp/");
+  const visible = pageToMarkdown(html);
+  for (const q of faq.mainEntity) {
+    assert.ok(visible.includes(q.name), `question not rendered: ${q.name}`);
+    assert.ok(
+      visible.includes(q.acceptedAnswer.text),
+      `answer not rendered: ${q.name}`,
+    );
+  }
+
+  // The hero links to a heading the Markdown guide generates.
+  assert.match(html, /href="#add-it-to-your-assistant"/);
+  assert.match(html, /id="add-it-to-your-assistant"/);
+
+  // Absolute links outside the built HTML, which the dead-link test does not read.
+  assert.match(read("sitemap.xml"), /https:\/\/openwaters\.io\/ais\/mcp\//);
+  assert.equal(
+    JSON.parse(read(".well-known/mcp.json")).documentation,
+    "https://openwaters.io/ais/mcp/",
+  );
+  assert.match(read("llms.txt"), /\(https:\/\/openwaters\.io\/ais\/mcp\/\)/);
 });
 
 test(
@@ -353,6 +443,20 @@ test(
     for (const href of ["/about/", "/contact/", "/privacy/", "/license/"]) {
       assert.ok(footer.includes(`href="${href}"`), `footer missing ${href}`);
     }
+  },
+);
+
+test(
+  "the license table keeps its columns in the Markdown copy",
+  { skip },
+  () => {
+    // The Markdown converter flattens tables into one paragraph per cell, so a
+    // cell that doesn't name its column can't be told apart from its neighbours.
+    const md = read("license/index.md");
+    for (const label of ["Code", "Data", "Hosted service"]) {
+      assert.match(md, new RegExp(`^${label}: \\S`, "m"), `no ${label} cells`);
+    }
+    assert.match(md, /^Data: Tiles are ODbL/m);
   },
 );
 

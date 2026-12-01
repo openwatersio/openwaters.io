@@ -45,7 +45,7 @@ const open = [
   {
     icon: "mdi:open-source-initiative",
     title: "Open-source software",
-    text: "The server is aiscast, MIT licensed. Read it, change it, run your own.",
+    text: "The server is aiscast, licensed AGPL-3.0. Read it, change it, run your own.",
     link: { label: "Source code", href: REPO },
   },
   {
@@ -59,6 +59,7 @@ const open = [
 const footer = [
   { label: "Vessels", href: "/ais/vessels" },
   { label: "API docs", href: "/api/ais/" },
+  { label: "MCP server", href: "/ais/mcp/" },
   { label: "Coverage and sources", href: "/ais/network" },
   { label: "Contributor agreement", href: AGREEMENT },
   { label: "Data licenses", href: "#license" },
@@ -145,6 +146,10 @@ const faq = [
     a: "The /v0/stream endpoint accepts aisstream.io's subscription format. Point your client at wss://ais.openwaters.io/v0/stream and use an Open Waters token as APIKey. Check the access limits before switching; vessel coverage and source terms can differ.",
   },
   {
+    q: "Can I ask Claude or ChatGPT about ship traffic?",
+    a: "Yes. The Open Waters AIS MCP server at https://ais.openwaters.io/mcp works with Claude, Cursor, other MCP clients, and paid ChatGPT plans, with no account or key. Claude lists it in its connector directory.",
+  },
+  {
     q: "Can I use the data commercially?",
     a: "Qualifying receiver contributors can use the service commercially within contributor limits. For other commercial access, contact us to confirm the service tier and source terms for your product. Licensing is per source, and the aggregate is not relicensed. If you display or redistribute the data, carry the source's attribution through. The license table on this page lists each source's terms.",
   },
@@ -175,8 +180,13 @@ const schema = {
 
 <MainLayout
   title="Open Waters AIS: free, real-time vessel data"
-  image="/og/ais.png"
-  description="Open Waters AIS is a free AIS network with an aisstream-compatible API, streaming live ship positions from coastal authorities and volunteer receivers."
+  og={{
+    background: "ais",
+    title: "Open Waters AIS",
+    description:
+      "Live vessel positions from coastal authorities and volunteer receivers. Free, open, and ready to build on.",
+  }}
+  description="Open Waters AIS is a free AIS network: live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT."
   schema={schema}
 >
   <!-- Hero: the live map runs full bleed under the header and fades into the page -->
@@ -202,6 +212,9 @@ const schema = {
           <a href="/api/ais/" class="btn btn-primary">
             Use the API
             <Icon name="mdi:arrow-right" class="size-4" />
+          </a>
+          <a href="/ais/mcp/" class="btn btn-secondary">
+            Ask Claude or ChatGPT
           </a>
           <a href="/ais/contribute/" class="btn btn-secondary">
             Contribute
@@ -499,10 +512,60 @@ const schema = {
           </tbody>
         </table>
       </div>
+      <section
+        id="display-and-redistribution"
+        class="mt-10 max-w-3xl scroll-mt-24"
+      >
+        <h4 class="mb-4 text-xl font-semibold">
+          Displaying and redistributing AIS data
+        </h4>
+        <p class="text-fg-muted mb-4">
+          The source terms above apply to each feed. The{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/">
+            Open Database License (ODbL)
+          </a>{" "}
+          applies to the volunteer aggregate. For that database, the obligations
+          depend on how you use it.
+        </p>
+        <ul class="text-fg-muted list-disc space-y-3 pl-5">
+          <li>
+            <strong>Show a map or publish a screenshot or report.</strong> If
+            your display uses the volunteer database, include a notice with the
+            map or in the caption or credits that travel with the image or
+            report. For example, “Contains information from the{" "}
+            <a href="#license">Open Waters AIS volunteer database</a>, available
+            under the{" "}
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/">
+              Open Database License (ODbL)
+            </a>
+            .”
+          </li>
+          <li>
+            <strong>Keep data for internal use.</strong> An internal cache or
+            database used only within your organization does not by itself
+            trigger public share-alike obligations.
+          </li>
+          <li>
+            <strong>Publish an adapted database or a map made from it.</strong>{" "}
+            Public use of a derivative database triggers ODbL share-alike,
+            including when you publish a map made from that derivative database.
+            The license requires offering the derivative database or its changes
+            in machine-readable form.
+          </li>
+        </ul>
+      </section>
       <p class="text-fg-faint mt-6 text-sm">
-        The server, viewer, and plugin are{" "}
+        The server and viewer are{" "}
         <a
           href={`${REPO}/blob/main/LICENSE`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          AGPL-3.0
+        </a>
+        , and the Signal K plugin is{" "}
+        <a
+          href={`${REPO}/blob/main/signalk-plugin/LICENSE`}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -540,8 +603,12 @@ const schema = {
         </div>
         <p class="text-fg-faint mt-8 text-sm">
           See <a href="/api/ais/#limits">access limits</a>, check the{" "}
-          <a href="/ais/network">network's current coverage and delays</a>, or{" "}
-          <a href="/contact/">contact us about commercial access</a>.
+          <a href="/ais/network">network's current coverage and delays</a>, read
+          the{" "}
+          <a href="#display-and-redistribution">
+            display and redistribution guidance
+          </a>
+          , or <a href="/contact/">contact us about commercial access</a>.
         </p>
       </div>
     </Container>

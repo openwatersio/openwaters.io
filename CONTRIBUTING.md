@@ -2,11 +2,13 @@
 
 This repository contains the Open Waters website and the workers behind its public APIs.
 
+Every change follows the org-wide [rigor rules](https://github.com/openwatersio/.github/blob/main/docs/agents/rigor.md). The first of them: when something fails or looks wrong, find the cause and fix it there instead of working around it.
+
 ## Layout
 
 - `website/` contains the Astro site and its React islands. Astro pages live in `website/src/pages/`, shared components in `website/src/components/`, and global styles in `website/src/styles/global.css`.
 - `api/` contains the Express tides and currents API and its Cloudflare Worker entry point.
-- `gateway/` owns `api.openwaters.io` and routes `/tides`, `/currents`, and `/bathymetry` requests to service-bound workers. It also serves a `Disallow: /` `robots.txt` on `api`, `tiles`, and `data.openwaters.io`.
+- `gateway/` owns `api.openwaters.io` and routes `/tides`, `/currents`, `/bathymetry`, and `/water-levels` requests to service-bound workers. It also serves a `Disallow: /` `robots.txt` on `api`, `tiles`, and `data.openwaters.io`.
 
 ## Setup and development
 
@@ -22,6 +24,8 @@ The website runs on `http://localhost:4321` and the tides API runs on `http://lo
 Run `npm ci` again whenever a pull moves `package-lock.json`. A stale `node_modules` makes `astro check` report missing exports from a dependency, which reads as broken source rather than an old install, so `npm run build` checks the installed tree first and says so.
 
 ## Checks
+
+Run `gh actions-lock` after adding, removing, or renaming a workflow or changing an action reference, and commit the generated lockfile with the workflow changes. Install it with `gh extension install github/gh-actions-lock`. Dependabot updates lockfile entries for action version bumps in onboarded workflows.
 
 Run these before opening a pull request:
 
@@ -45,6 +49,8 @@ Landing pages for Open Waters libraries live in this repository. A library that 
 The AIS service is "Open Waters AIS" in prose, titles, and metadata. `aiscast` names the open-source server, its repository, CLI, and packages; use it only when the text is about the software. "AIS" remains the navigation label and section name, and the hostname remains `ais.openwaters.io`.
 
 Tide and current station pages live on slackwater.xyz. `/tides/stations/` URLs redirect there by station id, using a map built from `@slackwater/database` routes in `website/src/utils/station-redirects.ts`. Its rule for which stations have a page mirrors slackwater.xyz's catalogue. Run `npm run check:station-redirects -w website` after bumping `@slackwater/database`, or when slackwater.xyz changes which stations it publishes; it compares the map with that site's sitemaps. When the bump is ahead of what slackwater.xyz has deployed, point it at that site's preview with `SLACKWATER_ORIGIN=https://pr-NNN-slackwater-xyz.clarkbw.workers.dev`.
+
+Link to slackwater.xyz with `slackwaterLink(path, placement)` from `website/src/utils/slackwater-link.ts`, not a bare URL. Plausible on slackwater.xyz only sees the referring domain, so the UTM tags it adds are what tell one openwaters.io link from another. Name the placement after the page and the spot on it, such as `tides-button`. The Markdown copies for agents drop the tags.
 
 Avoid spreading large numeric arrays into `Math.min` or `Math.max`; the argument list can overflow. Scan the values in a loop instead.
 

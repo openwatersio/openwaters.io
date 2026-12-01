@@ -131,6 +131,16 @@ test("analytics only sends defined events and enumerated properties", () => {
 test("resource and contact handoffs use fixed labels instead of destination strings", () => {
   assert.deepEqual(
     handoff(
+      "https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&ct=openwaters-app-page",
+      "/apps/slackwater/",
+    ),
+    {
+      name: "resource_handoff",
+      props: { resource: "slackwater-app-store", action: "download" },
+    },
+  );
+  assert.deepEqual(
+    handoff(
       "https://www.npmjs.com/package/signalk-aiscast?token=SECRET#SECRET",
       "/ais/signalk/",
     ),
@@ -157,6 +167,23 @@ test("resource and contact handoffs use fixed labels instead of destination stri
     {
       name: "resource_handoff",
       props: { resource: "seascape-manifest", action: "manifest" },
+    },
+  );
+  assert.deepEqual(
+    handoff(
+      "https://cursor.com/en/install-mcp?name=open-waters-ais&config=SECRET",
+      "/ais/mcp/",
+    ),
+    {
+      name: "resource_handoff",
+      props: { resource: "ais-mcp-cursor", action: "install" },
+    },
+  );
+  assert.deepEqual(
+    handoff("https://claude.ai/directory/open-waters-ais", "/ais/mcp/"),
+    {
+      name: "resource_handoff",
+      props: { resource: "ais-mcp-claude", action: "install" },
     },
   );
   assert.deepEqual(

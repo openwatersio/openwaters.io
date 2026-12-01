@@ -4,6 +4,7 @@ import Container from "../../components/ui/Container.astro";
 import CodeBlock from "../../components/ui/CodeBlock.astro";
 import Icon from "../../components/Icon.astro";
 import AisNav from "../../components/ais/AisNav.astro";
+import AisStationDiagram from "../../components/ais/AisStationDiagram.astro";
 import AisCatcherGuiSetup from "../../components/ais/AisCatcherGuiSetup.astro";
 import { CONTACT_EMAIL } from "../../utils/constants";
 
@@ -39,7 +40,11 @@ const methods = [
 
 <MainLayout
   title="Connect your AIS receiver to Open Waters"
-  image="/og/ais.png"
+  og={{
+    background: "ais",
+    title: "Connect your AIS receiver",
+    description: "Share your local traffic and get the whole network back.",
+  }}
   description="Connect AIS-catcher, Signal K, docker-shipfeeder, or a NMEA forwarder to Open Waters. Check your station is sending and learn how contributor access works."
 >
   <section class="py-12 lg:py-16">
@@ -96,6 +101,25 @@ const methods = [
         <a href="#check">2. Check reception</a>
         <a href="#access">3. Use contributor access</a>
       </nav>
+      <section aria-labelledby="host-station" class="mt-8">
+        <h2 id="host-station" class="mb-3 text-2xl">
+          Host an AIS station at your radio club
+        </h2>
+        <p class="text-fg-muted mb-5 max-w-3xl">
+          The receiver listens to marine AIS near 162 MHz. The Raspberry Pi
+          needs a dry indoor spot, an outlet, and internet access to share what
+          it hears.
+        </p>
+        <div class="max-w-4xl">
+          <AisStationDiagram />
+        </div>
+        <a
+          href="/ais/getting-started/raspberry-pi/"
+          class="btn btn-secondary mt-5"
+        >
+          Raspberry Pi setup guide
+        </a>
+      </section>
     </Container>
   </section>
 
@@ -341,9 +365,9 @@ docker compose up -d`}
               <p class="text-fg-muted">
                 Check the container logs for Open Waters messages. If it cannot
                 obtain a token at startup, it warns and falls back to anonymous
-                UDP. That fallback can send data, but needs{" "}
-                <a href="#udp-credit">UDP address binding</a> to earn
-                contributor credit.
+                UDP. A qualifying fallback feed earns contributor limits on the
+                same network. Use <a href="#udp-credit">UDP address binding</a>{" "}
+                to credit a token.
               </p>
               <p class="text-sm">
                 <a href="https://github.com/sdr-enthusiasts/docker-shipfeeder#feeding-ais-aggregator-services">
@@ -390,6 +414,12 @@ docker compose up -d`}
                 <dd>Not required to send</dd>
               </dl>
               <p class="text-fg-muted">
+                Enter the bare hostname in the Host field and <code>10110</code>{" "}
+                in the Port field. For a single destination field, enter{" "}
+                <code>udp.ais.openwaters.io:10110</code>. Leave out URL prefixes
+                such as <code>https://</code> and any trailing slash.
+              </p>
+              <p class="text-fg-muted">
                 Add this as an output destination in your forwarder, save, and
                 apply or restart it. Keep your existing destinations. If you do
                 not want your own position published, exclude own-vessel{" "}
@@ -421,8 +451,8 @@ docker compose up -d`}
             </p>
             <p>
               The binding lets UDP traffic from that address count toward the
-              token’s contributor access. It also restricts that token to that
-              address. A phone on mobile data or a different VPN connection will
+              token’s contributor access, including when you read from another
+              network. A phone on mobile data or a different VPN connection will
               bind the wrong address.
             </p>
             <p>
@@ -430,6 +460,11 @@ docker compose up -d`}
               and regenerate with binding enabled. Token-authenticated
               AIS-catcher is a better fit when you need a stable station
               identity across address changes.
+            </p>
+            <p>
+              If your receiver sends its own vessel position via UDP (
+              <code>!AIVDO</code>), use authenticated MQTT or HTTP to earn
+              contributor access.
             </p>
           </div>
         </aside>
@@ -489,7 +524,9 @@ docker compose up -d`}
             is writable and persists across container updates.
           </li>
           <li>
-            <strong>UDP:</strong> check the hostname, port, and outbound UDP
+            <strong>UDP:</strong> first check that the{" "}
+            <a href="#udp">destination uses the bare hostname</a>, with no URL
+            prefix or trailing slash. Then check the port and outbound UDP
             rules. If your station sends but your token gets no credit, check
             that you bound the receiver’s public address.
           </li>
@@ -511,8 +548,8 @@ docker compose up -d`}
           Once your station delivers 1,000 messages in a rolling 24 hours that
           the network had not already heard, your token automatically gets
           contributor limits: five streams, up to 200 messages a second per
-          stream, any subscribed area, and the raw NMEA feed. UDP traffic must
-          be bound to your token to count.
+          stream, any subscribed area, and the raw NMEA feed. A qualifying UDP
+          feed also unlocks contributor limits for readers on the same network.
         </p>
         <p class="text-fg-muted">
           Use the same token to <a href="/api/ais/">read the API</a>.
@@ -520,6 +557,16 @@ docker compose up -d`}
           qualifying traffic falls out of the 24-hour window and returns when
           you qualify again.{" "}
           <a href="/api/ais/#limits">Full limits and access details</a>.
+        </p>
+        <p class="text-fg-muted">
+          Qualifying contributors can use the API commercially at no cost within
+          their tier limits. Build a live view of your harbor or follow the
+          vessels your club cares about.
+        </p>
+        <p>
+          <a href="/ais/build/" class="btn btn-secondary">
+            What can you build with Open Waters AIS?
+          </a>
         </p>
         <p class="text-fg-muted">
           Already feeding another network? Keep doing so. Open Waters is another

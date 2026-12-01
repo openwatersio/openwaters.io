@@ -54,7 +54,7 @@ const paths: {
     name: "Plain UDP",
     cmd: "AIS-catcher -u udp.ais.openwaters.io 10110",
     when: "Nothing to create and nothing to paste. Fine for trying it in a minute, and the path to use if your build predates the other two.",
-    credit: "Needs its address bound to earn the tier",
+    credit: "Qualifying feeds earn the tier on the same network",
     token: false,
   },
 ];
@@ -93,11 +93,11 @@ const faq = [
   },
   {
     q: "Which output should I use?",
-    a: "MQTT, unless you have a reason not to. It is realtime where the HTTP output batches on an interval, it carries your station identity, and it connects outward over port 443 so a home network needs no port forwarding. UDP is the quickest to try and the only one that needs no token, but it earns no tier until you bind its source address.",
+    a: "MQTT, unless you have a reason not to. It is realtime where the HTTP output batches on an interval, it carries your station identity, and it connects outward over port 443 so a home network needs no port forwarding. UDP needs no token. A qualifying UDP feed earns the tier on the sending network. Bind the source address to credit a token when reading from elsewhere.",
   },
   {
     q: "Why does my UDP station not get the contributor tier?",
-    a: "UDP carries no authentication, so the network cannot tell whose station it is. Create a personal token from the same address with “Credit UDP data from this public IP address” checked under “UDP setup — advanced”, and that station starts counting toward it. Switching to the MQTT or HTTP output instead does the same thing without the binding step.",
+    a: "Check that you read from the same public IPv4 address or IPv6 /64 as the receiver and that the feed has reached the threshold. To use the credit from another network, generate a token from the receiver’s network with “Credit UDP data from this public IP address” checked under “UDP setup — advanced”. A station sending its own position via UDP (!AIVDO) should use authenticated MQTT or HTTP to earn the tier.",
   },
   {
     q: "Can I keep feeding AISHub, MarineTraffic, or aiscatcher.org?",
@@ -132,7 +132,11 @@ const faqSchema = {
 
 <MainLayout
   title="AIS for AIS-catcher"
-  image="/og/ais-ais-catcher.png"
+  og={{
+    background: "ais",
+    title: "AIS for AIS-catcher",
+    description: "Feed one line. Read the whole network back.",
+  }}
   description={DESCRIPTION}
   schema={faqSchema}
 >

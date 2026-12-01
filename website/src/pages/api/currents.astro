@@ -1,4 +1,5 @@
 ---
+import { slackwaterLink } from "../../utils/slackwater-link";
 import ApiLayout from "../../layouts/ApiLayout.astro";
 import ApiEndpoint from "../../components/api/ApiEndpoint.astro";
 import Card from "../../components/ui/Card.astro";
@@ -51,11 +52,11 @@ const link = "text-accent hover:text-accent-hover font-medium";
       OpenAPI specification
     </a>
     . Browse current stations at{" "}
-    <a href="https://slackwater.xyz/currents/" class={link}>
+    <a href={slackwaterLink("/currents/", "api-currents")} class={link}>
       slackwater.xyz
     </a>{" "}
     or in the{" "}
-    <a href="https://slackwater.xyz/" class={link}>
+    <a href={slackwaterLink("/", "api-currents-app")} class={link}>
       Slackwater app
     </a>
     .
@@ -69,6 +70,22 @@ const link = "text-accent hover:text-accent-hover font-medium";
           <h3 class="mb-3 text-xl font-semibold">Authentication</h3>
           <p class="text-fg-muted">
             The currents API is open and does not require authentication.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="mb-3 text-xl font-semibold">User-Agent</h3>
+          <p class="text-fg-muted">
+            All requests require a valid <code>User-Agent</code> header that
+            names your app, version, and a URL or email address, such as{" "}
+            <code>my-app/1.2 (you@example.org)</code>. See the{" "}
+            <a
+              href="/api/user-agent/"
+              class="text-accent hover:text-accent-hover font-medium"
+            >
+              User-Agent policy
+            </a>
+            .
           </p>
         </div>
 
@@ -134,8 +151,19 @@ const link = "text-accent hover:text-accent-hover font-medium";
             <code>maxFlood</code>, or <code>maxEbb</code>. Maximum flood and ebb
             also carry a <code>direction</code> in degrees true when the station
             has one. Slack carries the small residual speed left at the turn.
-            The timeline endpoints return a signed speed every 10 minutes
-            instead.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="mb-3 text-xl font-semibold">Timelines</h3>
+          <p class="text-fg-muted">
+            The timeline endpoints return a point every 10 minutes. Each point
+            has a signed <code>speed</code> along the flood axis and a{" "}
+            <code>magnitude</code> in knots. Stations that publish minor-axis
+            data add a <code>direction</code> that follows the current as it
+            rotates. Other stations give their flood or ebb bearing instead.
+            Points with no magnitude, or no known bearing, leave{" "}
+            <code>direction</code> out.
           </p>
         </div>
 

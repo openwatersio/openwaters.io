@@ -76,11 +76,11 @@ const alternatives: {
       },
       {
         label: "Price",
-        html: "free without a token (2 streams, 20 msg/s, about 10°×10°); free personal token in one click, never expires (2 streams, 50 msg/s, about 20°×20°, or 50 vessels by MMSI anywhere); contributor tier is earned by contributing a receiver; free access is for personal use; commercial products should <a href='/contact/'>contact us</a> for terms and a quote.",
+        html: "free without a token (2 streams, 20 msg/s, about 10°×10°); free personal token in one click, never expires (2 streams, 50 msg/s, about 20°×20°, or 50 vessels by MMSI anywhere); qualifying contributors can use the service commercially within <a href='/api/ais/#limits'>contributor limits</a>. For other commercial access, <a href='/contact/'>contact us</a>.",
       },
       {
         label: "License",
-        html: "per source, published, with the attribution string you must carry. Norway NLOD, Finland CC BY 4.0, volunteer receptions CC0 with the aggregate under ODbL, AISHub with attribution. Code is MIT.",
+        html: "per source, published, with the attribution string you must carry. Norway NLOD, Finland CC BY 4.0, volunteer receptions CC0 with the aggregate under ODbL, AISHub with attribution. Code is AGPL-3.0.",
       },
       {
         label: "Operations",
@@ -343,7 +343,11 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
 
 <MainLayout
   title="Is aisstream.io down? Status, outages, and alternatives"
-  image="/og/ais-alternatives-aisstream.png"
+  og={{
+    background: "ais",
+    title: "aisstream.io alternatives",
+    description: "Free and paid AIS feeds, compared.",
+  }}
   description={DESCRIPTION}
   schema={faqSchema}
 >
@@ -597,8 +601,8 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
       </h2>
       <ol class="text-fg-muted marker:text-fg-faint mb-6 list-decimal space-y-2 pl-5">
         <li>
-          Get a personal token for personal use, or contact us for commercial
-          access.
+          Get a personal token, reuse your contributor token within its limits,
+          or contact us for other commercial access.
         </li>
         <li>
           Replace{" "}

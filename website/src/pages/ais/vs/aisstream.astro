@@ -72,11 +72,15 @@ const glance: [string, string, string][] = [
   ["Raw NMEA", "contributors and commercial", "no"],
   [
     "Code",
-    "MIT, public: run your own, or fork it if we disappear",
+    "AGPL-3.0, public: run your own, or fork it if we disappear",
     "closed; public repo empty, nothing to fork",
   ],
   ["Uptime", "beta, no SLA; monitored publicly", "no SLA or uptime guarantee"],
-  ["Cost", "free personal access; contact us for commercial use", "free"],
+  [
+    "Cost",
+    "free personal access and free commercial use within contributor limits; contact us for other commercial access",
+    "free",
+  ],
   [
     "A human to email",
     "hello@openwaters.io answers",
@@ -113,7 +117,11 @@ const article = {
 
 <MainLayout
   title="aisstream.io API alternative: Open Waters AIS vs aisstream"
-  image="/og/ais-vs-aisstream.png"
+  og={{
+    background: "ais",
+    title: "Open Waters AIS vs aisstream.io",
+    description: "Same protocol. Different everything else.",
+  }}
   description={description}
   schema={article}
 >
@@ -421,8 +429,8 @@ const article = {
         <ol class="text-fg-muted marker:text-fg-faint mb-4 list-decimal space-y-2 pl-6">
           <li>
             Get a token at <a href="/ais/token/">openwaters.io/ais/token</a> for
-            personal use. For a commercial product,{" "}
-            <a href="/contact/">contact us</a> for access.
+            personal use, or reuse your contributor token within its limits. For
+            other commercial access, <a href="/contact/">contact us</a>.
           </li>
           <li>
             Replace{" "}

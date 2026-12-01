@@ -111,7 +111,7 @@ const groups: {
   {
     slug: "ai-assistants",
     text: "AI assistants",
-    note: "Ask Claude, ChatGPT, or an agent of your own about ship traffic. The [MCP server](#mcp) answers with live positions over the Model Context Protocol, with no sign-in.",
+    note: "Ask Claude, ChatGPT, or your own agent about recent ship traffic and historical vessel tracks through the [MCP server](/ais/mcp/). No sign-in required.",
     streams: [
       {
         id: "mcp",
@@ -198,6 +198,11 @@ const article = {
 <ApiLayout
   title="Open Waters AIS API"
   description={description}
+  og={{
+    background: "ais",
+    description:
+      "Live vessel positions, streaming traffic, and an MCP server. Build with the open AIS network.",
+  }}
   schema={article}
   sections={sections}
 >
@@ -223,8 +228,9 @@ const article = {
     <p class="text-lead mb-4">
       A realtime AIS API: every AIS message heard by receivers around the world,
       pushed to you as it happens, plus a snapshot of where everything is right
-      now. Free for personal use, with <a href="/ais/pricing/">paid plans</a>{" "}
-      available for commercial use.
+      now. Personal use is free, and <a href="/ais/pricing/">paid plans</a>{" "}
+      cover commercial use. Qualifying receiver contributors also get commercial
+      access within their tier limits.
     </p>
     <p class="text-fg-muted mb-12 text-sm">
       Coming from aisstream.io? Change the hostname and keep your code: see{" "}

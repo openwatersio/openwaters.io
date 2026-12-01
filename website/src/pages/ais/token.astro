@@ -91,10 +91,10 @@ const tokenPre = pre.replace("text-sm", "text-xs");
                 Credit UDP data from this public IP address
               </span>
               Associate UDP reception from your current public IP address with
-              this station. This also restricts your token to that address.
-              Leave unchecked for AIS-catcher MQTT or HTTP. If your public IP
-              address changes, regenerate the token from your receiver's network
-              with this option checked.
+              this station. You can use the token from another network. Leave
+              unchecked for AIS-catcher MQTT or HTTP. If your public IP address
+              changes, regenerate the token from your receiver's network with
+              this option checked.
             </span>
           </label>
         </details>
@@ -322,6 +322,15 @@ const tokenPre = pre.replace("text-sm", "text-xs");
             key = your token. Or from a shell:
           </p>
           <pre data-cmd-ws class={pre}></pre>
+          <p class="text-fg-muted mt-3 text-sm">
+            All requests require a valid{" "}
+            <code class="bg-surface rounded px-1">User-Agent</code> header that
+            names your app, version, and a URL or email address, such as{" "}
+            <code class="bg-surface rounded px-1">
+              my-app/1.2 (you@example.org)
+            </code>
+            . See the <a href="/api/user-agent/">User-Agent policy</a>.
+          </p>
         </Card>
       </div>
 
