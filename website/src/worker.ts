@@ -1,5 +1,7 @@
 import { handle } from "@astrojs/cloudflare/handler";
 
+import { analyticsPages } from "./utils/analytics-pages.ts";
+import { proxyAnalytics } from "./utils/analytics-proxy.ts";
 import { serve } from "./utils/negotiate.ts";
 
 declare const Response: typeof import("@cloudflare/workers-types").Response;
@@ -14,6 +16,9 @@ type Env = Parameters<typeof handle>[1] & {
 // the asset store, so the negotiation runs for prerendered pages too.
 export default {
   async fetch(request: Request, env: Env, ctx: Parameters<typeof handle>[2]) {
+    const analytics = proxyAnalytics(request, analyticsPages);
+    if (analytics) return analytics;
+
     const url = new URL(request.url);
     if (url.pathname === "/share-card") return handle(request, env, ctx);
     const response = await serve(

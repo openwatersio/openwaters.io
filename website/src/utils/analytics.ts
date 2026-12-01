@@ -1,5 +1,13 @@
-const ORIGIN = "https://openwaters.io";
-const TRACKER = "https://plausible.io/js/pa-CnBZo6s5P3gQNuI-h-gdb.js";
+export const ANALYTICS_DOMAIN = "openwaters.io";
+export const ANALYTICS_SCRIPT_PATH = "/js/script";
+export const ANALYTICS_EVENT_PATH = "/api/event";
+const ORIGIN = `https://${ANALYTICS_DOMAIN}`;
+
+export function isAnalyticsHost(hostname: string): boolean {
+  return (
+    hostname === ANALYTICS_DOMAIN || hostname === `www.${ANALYTICS_DOMAIN}`
+  );
+}
 
 const sources = [
   "google",
@@ -150,7 +158,7 @@ function pageUrl(
     const url = new URL(value);
     if (
       url.protocol !== "https:" ||
-      !["openwaters.io", "www.openwaters.io"].includes(url.host) ||
+      !isAnalyticsHost(url.host) ||
       url.username ||
       url.password
     )
@@ -188,8 +196,7 @@ function referrer(value: unknown, pages: readonly string[]): string | null {
       url.password
     )
       return null;
-    if (["openwaters.io", "www.openwaters.io"].includes(url.host))
-      return pageUrl(value, pages);
+    if (isAnalyticsHost(url.host)) return pageUrl(value, pages);
     const host = referrers.find(
       (host) => url.hostname === host || url.hostname.endsWith(`.${host}`),
     );
@@ -242,7 +249,7 @@ export function sanitizePayload(
   return {
     n: payload.n,
     v: typeof payload.v === "number" ? payload.v : 36,
-    d: "openwaters.io",
+    d: ANALYTICS_DOMAIN,
     u: url,
     r: referrer(payload.r, pages),
     ...(Object.keys(props).length ? { p: props } : {}),
@@ -310,15 +317,12 @@ export function track(
 
 let started = false;
 export function startAnalytics(pages: readonly string[]): void {
-  if (
-    started ||
-    !["openwaters.io", "www.openwaters.io"].includes(window.location.hostname)
-  )
-    return;
+  if (started || !isAnalyticsHost(window.location.hostname)) return;
   started = true;
   try {
     // Configure before loading: site settings must never enable raw URL collectors.
     tracker().o = {
+      endpoint: ANALYTICS_EVENT_PATH,
       outboundLinks: false,
       fileDownloads: false,
       formSubmissions: false,
@@ -326,7 +330,7 @@ export function startAnalytics(pages: readonly string[]): void {
       transformRequest: (payload: Payload) => sanitizePayload(payload, pages),
     };
     const script = document.createElement("script");
-    script.src = TRACKER;
+    script.src = ANALYTICS_SCRIPT_PATH;
     script.async = true;
     script.referrerPolicy = "no-referrer";
     document.head.append(script);
