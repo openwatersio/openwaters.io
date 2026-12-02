@@ -127,7 +127,8 @@ const licenses = [
 const faq = [
   {
     q: "Is Open Waters AIS free?",
-    a: "Personal use is free. Read the live stream anonymously or get a free personal token for higher limits. Qualifying receiver contributors get higher limits. Contact us about commercial access for products and businesses.",
+    a: "Personal use is free. Read the live stream anonymously or get a free personal token for higher limits. Qualifying receiver contributors get higher limits. Paid plans are available for products and businesses.",
+    pricing: true,
   },
   {
     q: "How does coverage compare to aisstream.io?",
@@ -151,7 +152,8 @@ const faq = [
   },
   {
     q: "Can I use the data commercially?",
-    a: "Qualifying receiver contributors can use the service commercially within contributor limits. For other commercial access, contact us to confirm the service tier and source terms for your product. Licensing is per source, and the aggregate is not relicensed. If you display or redistribute the data, carry the source's attribution through. The license table on this page lists each source's terms.",
+    a: "Qualifying receiver contributors can use the service commercially within contributor limits. Paid plans include commercial access. Licensing is per source, and the aggregate is not relicensed. If you display or redistribute the data, carry the source's attribution through. The license table on this page lists each source's terms.",
+    pricing: true,
   },
 ];
 
@@ -593,7 +595,15 @@ const schema = {
               <h3 class="text-fg-strong mb-2 text-lg font-semibold">
                 {item.q}
               </h3>
-              <p class="text-fg-muted">{item.a}</p>
+              <p class="text-fg-muted">
+                {item.a}
+                {item.pricing && (
+                  <>
+                    {" "}
+                    <a href="/ais/pricing/">See plans and pricing</a>.
+                  </>
+                )}
+              </p>
             </div>
           ))}
         </div>
@@ -604,7 +614,7 @@ const schema = {
           <a href="#display-and-redistribution">
             display and redistribution guidance
           </a>
-          , or <a href="/contact/">contact us about commercial access</a>.
+          , or <a href="/ais/pricing/">compare plans and pricing</a>.
         </p>
       </div>
     </Container>

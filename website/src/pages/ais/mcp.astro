@@ -28,7 +28,8 @@ const faq = [
   },
   {
     q: "Is it free?",
-    a: "Personal use is free, with the same limits as the rest of Open Waters AIS. Qualifying receiver contributors can also use it commercially; for other commercial access, contact us. Each source keeps its own license, and vessel and track results carry the credit to show.",
+    a: "Personal use is free, with the same limits as the rest of Open Waters AIS. Qualifying receiver contributors can also use it commercially; paid plans include commercial access. Each source keeps its own license, and vessel and track results carry the credit to show.",
+    pricing: true,
   },
 ];
 
@@ -102,7 +103,15 @@ const schema = {
         {faq.map((item) => (
           <>
             <h3>{item.q}</h3>
-            <p>{item.a}</p>
+            <p>
+              {item.a}
+              {item.pricing && (
+                <>
+                  {" "}
+                  <a href="/ais/pricing/">See plans and pricing</a>.
+                </>
+              )}
+            </p>
           </>
         ))}
         <p>
