@@ -209,7 +209,7 @@ test("AIS metadata uses its own 1200x630 social image", { skip }, () => {
   );
   assert.match(
     html,
-    /name="description" content="Open Waters AIS is a free AIS network: live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT\."/,
+    /name="description" content="Open Waters AIS provides live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT\."/,
   );
 });
 
