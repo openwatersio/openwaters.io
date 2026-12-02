@@ -76,7 +76,7 @@ const alternatives: {
       },
       {
         label: "Price",
-        html: "free without a token (2 streams, 20 msg/s, about 10°×10°); free personal token in one click, never expires (2 streams, 50 msg/s, about 20°×20°, or 50 vessels by MMSI anywhere); qualifying contributors can use the service commercially within <a href='/api/ais/#limits'>contributor limits</a>. For other commercial access, <a href='/contact/'>contact us</a>.",
+        html: "free without a token (2 streams, 20 msg/s, about 10°×10°); free personal token in one click, never expires (2 streams, 50 msg/s, about 20°×20°, or 50 vessels by MMSI anywhere); qualifying contributors can use the service commercially within <a href='/api/ais/#limits'>contributor limits</a>. For other commercial access, see <a href='/ais/pricing/'>plans and pricing</a>.",
       },
       {
         label: "License",
@@ -318,7 +318,8 @@ const which: { when: string; then: string }[] = [
 const faq = [
   {
     q: "Can I get historical AIS data from Open Waters AIS?",
-    a: "Yes. The vessel-track REST endpoint returns recorded positions over a requested time range as GeoJSON or GPX. A request can span up to 366 days, but available history depends on the vessel and source. Check coverage for your dates; contact us about commercial historical analysis or bulk dataset needs.",
+    a: "Yes. The vessel-track REST endpoint returns recorded positions over a requested time range as GeoJSON or GPX. A request can span up to 366 days, but available history depends on the vessel and source. Paid plans include historical data for commercial use. Check coverage for your dates; contact us about bulk datasets.",
+    pricing: true,
   },
   {
     q: "Is aisstream.io down?",
@@ -330,7 +331,8 @@ const faq = [
   },
   {
     q: "Can I use aisstream.io data commercially?",
-    a: "Confirm reuse terms with aisstream before building a commercial product on its feed. Open Waters AIS publishes source terms and attribution requirements; contact us about commercial access and any sources your product needs to exclude.",
+    a: "Confirm reuse terms with aisstream before building a commercial product on its feed. Open Waters AIS offers paid plans for commercial use and publishes source terms and attribution requirements. Contact us about any sources your product needs to exclude.",
+    pricing: true,
   },
   {
     q: "Does Open Waters AIS have the same coverage as aisstream.io?",
@@ -602,7 +604,8 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
       <ol class="text-fg-muted marker:text-fg-faint mb-6 list-decimal space-y-2 pl-5">
         <li>
           Get a personal token, reuse your contributor token within its limits,
-          or contact us for other commercial access.
+          or <a href="/ais/pricing/">choose a paid plan</a> for commercial
+          access.
         </li>
         <li>
           Replace{" "}
@@ -676,7 +679,15 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
         {faq.map((item) => (
           <div>
             <h3 class="mb-1 font-semibold">{item.q}</h3>
-            <p class="text-fg-muted">{item.a}</p>
+            <p class="text-fg-muted">
+              {item.a}
+              {item.pricing && (
+                <>
+                  {" "}
+                  <a href="/ais/pricing/">See plans and pricing</a>.
+                </>
+              )}
+            </p>
           </div>
         ))}
       </div>
