@@ -22,7 +22,7 @@ test("organization: contactPoint carries the support email", () => {
   });
 });
 
-test("organization: public service offers distinguish free access from quoted commercial pricing", () => {
+test("organization: public service offers distinguish free access from paid commercial plans", () => {
   const offers = organization("hello@openwaters.io").makesOffer;
   assert.ok(offers.length > 0);
   for (const offer of offers) {
@@ -37,12 +37,20 @@ test("organization: public service offers distinguish free access from quoted co
     assert.equal(offer.price, 0);
     assert.equal(offer.priceCurrency, "USD");
   }
+  // The free tiers are all listed in the limits table, not on the pricing page.
+  const ais = offers.find(
+    (offer) => offer.name === "Open Waters AIS free personal access",
+  )!;
+  assert.equal(ais.url, "https://openwaters.io/api/ais/#limits");
   const commercial = offers.find(
     (offer) => offer.name === "Open Waters AIS Commercial",
   )!;
   assert.ok(commercial);
   assert.ok(!("price" in commercial));
-  assert.match(commercial.description, /Paid.*contact us/i);
+  assert.match(commercial.description, /Paid.*\$49/);
+  // Matches the trial length on the pricing page.
+  assert.match(commercial.description, /30-day trial/);
+  assert.equal(commercial.url, "https://openwaters.io/ais/pricing/");
 });
 
 test("website: names Open Waters and keeps the domain as a fallback", () => {

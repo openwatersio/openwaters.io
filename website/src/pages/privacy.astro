@@ -86,8 +86,10 @@ import { CONTACT_EMAIL } from "../utils/constants";
           stations, and API requests, and for how long, is in the{" "}
           <a href="/ais/privacy/">Open Waters AIS privacy policy</a>. No email
           address, name or payment detail is required or requested for the free
-          tiers. Commercial arrangements are made over email, so for those the
-          only record is the correspondence itself.
+          tiers. Paid plans are bought through Stripe Checkout, on Stripe's own
+          pages. We see the buyer's name, email address, and subscription in our
+          Stripe account, but not the card number, and we use the email address
+          to send the plan's token and for billing.
         </p>
 
         <h2 class="mt-12 mb-6">Vessel positions</h2>
@@ -118,7 +120,9 @@ import { CONTACT_EMAIL } from "../utils/constants";
           named in the <a href="/api/ais/">AIS documentation</a>, which is the
           point of contributing it. The website and the tides API run on
           Cloudflare, which sees request traffic as the infrastructure provider.
-          The AIS service runs on its own server; its{" "}
+          Stripe processes payments for paid AIS plans under its own{" "}
+          <a href="https://stripe.com/privacy">privacy policy</a>. The AIS
+          service runs on its own server; its{" "}
           <a href="/ais/privacy/">privacy policy</a> names who handles data
           there.
         </p>

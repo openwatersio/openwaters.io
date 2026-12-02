@@ -1,0 +1,275 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import Icon from "../../components/Icon.astro";
+import AisNav from "../../components/ais/AisNav.astro";
+import { formatPrice } from "../../utils/pricing-currency";
+import { CONTACT_EMAIL } from "../../utils/constants";
+
+const REPO = "https://github.com/openwatersio/aiscast";
+// Checkout goes through Stripe Payment Links, one per plan and billing period.
+// Stripe charges each buyer in their local currency.
+const plans = [
+  {
+    name: "Personal",
+    summary: "Free for non-commercial use, hobbyists, and researchers.",
+    vessels: "50 vessels",
+    area: "400° square",
+    streams: "2 streams",
+    messages: "50 messages/s per stream",
+    price: 0,
+    cta: "Get a token",
+    href: "/ais/token/",
+  },
+  {
+    name: "Fleet",
+    summary: "Specific vessels worldwide by MMSI or IMO.",
+    vessels: "500 vessels",
+    area: "MMSI/IMO only",
+    streams: "5 streams",
+    messages: "unlimited messages",
+    price: 49,
+    annual: 490,
+    cta: "Start a trial",
+    href: "https://buy.stripe.com/aFa9AV50Tab47CT3ZLbo406",
+    yearlyHref: "https://buy.stripe.com/4gM3cxbph3MG2izfItbo407",
+  },
+  {
+    name: "Region",
+    summary: "All vessels within your specified region.",
+    vessels: "2,000 vessels",
+    area: "2,500° square",
+    streams: "10 streams",
+    messages: "unlimited messages",
+    price: 99,
+    annual: 990,
+    cta: "Start a trial",
+    href: "https://buy.stripe.com/28E4gB2SLgzs7CT67Tbo405",
+    yearlyHref: "https://buy.stripe.com/00wfZjald0AucXd1RDbo408",
+  },
+  {
+    name: "World",
+    summary: "All vessels worldwide without vessel or area limits.",
+    vessels: "Unlimited vessels",
+    area: "any area",
+    streams: "10 streams",
+    messages: "unlimited messages",
+    price: 199,
+    annual: 1990,
+    cta: "Start a trial",
+    href: "https://buy.stripe.com/6oU7sNdxpgzs6yPgMxbo403",
+    yearlyHref: "https://buy.stripe.com/3cI00lctl3MG9L1fItbo409",
+  },
+  {
+    name: "Custom",
+    summary: "Custom limits and an SLA for your business.",
+    vessels: "custom vessel limit",
+    area: "custom area",
+    streams: "custom stream limit",
+    messages: "unlimited messages",
+    price: 499,
+    cta: "Contact us",
+    href: "/contact/",
+  },
+];
+
+const questions = [
+  {
+    q: "Can I try it first?",
+    a: "The anonymous stream is free without an account. Paid plans include a 30-day trial with full limits. Your card is charged when the trial ends unless you cancel.",
+  },
+  {
+    q: "Do I need to pay for a commercial product?",
+    a: "Commercial use requires a paid plan or qualifying receiver contributions. Contributors get free commercial use within contributor limits and a discount on higher limits.",
+  },
+  {
+    q: "Is there a per-message charge?",
+    a: "No. Paid plans have a fixed subscription price and unlimited messages.",
+  },
+  {
+    q: "Is historical data included?",
+    a: "All plans include vessel history, up to a year per request.",
+  },
+  {
+    q: "Can I pay annually?",
+    a: "Yes. Annual billing costs the equivalent of 10 monthly payments.",
+  },
+  {
+    q: "How do I arrange invoicing or a contract?",
+    a: `Email ${CONTACT_EMAIL}. Invoicing is through Stripe.`,
+  },
+];
+
+const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
+---
+
+<MainLayout
+  title="Open Waters AIS pricing"
+  image="/og/ais.png"
+  description="Free for personal use and qualifying receiver contributors. Commercial plans start at $49 per month."
+>
+  <section class="py-12 lg:py-16">
+    <Container>
+      <AisNav class="mb-8" />
+      <div class="max-w-2xl">
+        <h1 class="mb-5">Pricing</h1>
+        <p class="text-lead mb-8">
+          Free for personal use and qualifying contributors. Commercial plans
+          start at <span data-price="49">$49</span> per month.
+        </p>
+      </div>
+    </Container>
+  </section>
+
+  <section id="plans" class="" aria-label="Pricing plans">
+    <Container>
+      <a
+        href="/ais/contribute/"
+        class="card mx-auto mb-8 flex items-center justify-between gap-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent) xl:w-3/5"
+      >
+        <div>
+          <h2 class="text-xl">
+            Run an AIS receiver and get free commercial access
+          </h2>
+          <p class="text-fg-muted text-balance">
+            Contribute qualifying data for higher limits and free commercial
+            use.
+          </p>
+        </div>
+        <Icon
+          name="mdi:chevron-right"
+          class="size-8 shrink-0"
+          aria-hidden="true"
+        />
+      </a>
+      <div class="grid xl:grid-cols-5 xl:gap-y-4">
+        {plans.map((plan) => (
+          <section
+            class:list={[
+              "border-line grid min-w-0 grid-cols-2 gap-5 px-5 py-6 xl:row-span-7 xl:grid-cols-1 xl:grid-rows-subgrid",
+              plan.annual && "bg-surface border-x xl:border-x-0 xl:border-y",
+              plan.name === "Fleet" &&
+                "rounded-t-2xl border-t xl:rounded-none xl:rounded-l-2xl xl:border-l",
+              plan.name === "World" &&
+                "rounded-b-2xl border-b xl:rounded-none xl:rounded-r-2xl xl:border-r",
+            ]}
+            aria-labelledby={`plan-${plan.name.toLowerCase()}`}
+          >
+            <div class="col-span-2 xl:col-span-1">
+              <h2 id={`plan-${plan.name.toLowerCase()}`} class="mb-2 text-xl">
+                {plan.name}
+              </h2>
+              <p class="text-fg-muted text-sm text-balance">{plan.summary}</p>
+            </div>
+            <div>
+              <p class="text-fg-strong font-semibold tabular-nums text-xl">
+                {plan.price ? (
+                  <>
+                    {plan.name === "Custom" && (
+                      <span class="text-sm text-fg-muted block font-normal">
+                        Starting at{" "}
+                      </span>
+                    )}
+                    <span data-price={plan.price}>
+                      {formatPrice(plan.price, "USD", "en-US")}
+                    </span>
+                    <span class="text-sm font-normal"> / month</span>
+                  </>
+                ) : (
+                  "Free"
+                )}
+              </p>
+              {plan.annual && (
+                <a
+                  href={plan.yearlyHref}
+                  class="block text-sm tabular-nums text-fg-muted"
+                >
+                  or{" "}
+                  <span data-price={plan.annual}>
+                    {formatPrice(plan.annual, "USD", "en-US")}
+                  </span>{" "}
+                  / year
+                </a>
+              )}
+            </div>
+            <ul class="text-fg-muted col-span-2 grid grid-cols-1 gap-3 text-sm xl:col-span-1 xl:row-span-4 xl:grid-cols-1 xl:grid-rows-subgrid">
+              {[
+                ["mdi:ferry", plan.vessels],
+                ["mdi:map-outline", plan.area],
+                ["mdi:access-point", plan.streams],
+                ["mdi:message-outline", plan.messages],
+              ].map(([icon, detail]) => (
+                <li class="flex min-w-0 flex-1 items-start gap-2">
+                  <Icon
+                    name={icon}
+                    class="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{detail}</span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={plan.href}
+              class:list={[
+                "btn col-start-2 row-start-2 self-start justify-self-end xl:col-start-auto xl:row-start-auto xl:justify-self-start",
+                plan.annual ? "btn-primary" : "btn-secondary",
+              ]}
+            >
+              {plan.cta}
+            </a>
+          </section>
+        ))}
+      </div>
+      <p class="text-fg-faint mt-4 text-sm text-center">
+        Paid plans include commercial use and a 30-day trial.{" "}
+        <a href="/api/ais/#limits">Full access limits</a>.
+      </p>
+    </Container>
+  </section>
+
+  <section class="py-12 lg:py-16">
+    <Container>
+      <div class="max-w-3xl">
+        <h2 class="mb-8">Questions</h2>
+        <ul class="space-y-6">
+          {questions.map((item) => (
+            <li>
+              <h3 class={q}>{item.q}</h3>
+              <p class="text-fg-muted">{item.a}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Container>
+  </section>
+
+  <section class="pb-24">
+    <Container>
+      <p
+        class="text-fg-faint mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm"
+        data-nosnippet
+      >
+        <a href="/api/ais/">API docs</a> ·
+        <a href="/ais/contribute/">Contribute</a> ·
+        <a href="/ais/#license">Source licenses</a> ·
+        <a href={`${REPO}/blob/main/docs/contributor-agreement.md`}>
+          Contributor agreement
+        </a>
+      </p>
+    </Container>
+  </section>
+</MainLayout>
+
+<script>
+  import { pricingCurrency, formatPrice } from "../../utils/pricing-currency";
+
+  const currency = pricingCurrency(navigator.language);
+  document.querySelectorAll<HTMLElement>("[data-price]").forEach((element) => {
+    element.textContent = formatPrice(
+      Number(element.dataset.price),
+      currency,
+      navigator.language,
+    );
+  });
+</script>
