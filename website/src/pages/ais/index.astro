@@ -18,19 +18,19 @@ const uses = [
   {
     title: "Track your fleet",
     image: "/ais/uses/fleet.webp",
-    text: "Follow the boats you care about by MMSI or IMO number, wherever they are in the world. See where each one is now, where it’s headed and when it should arrive, and look back over a year of where it’s been.",
+    text: "Find vessels by MMSI or IMO number. View their reported positions, destinations, arrival estimates, and available history.",
     link: { label: "Subscribe by MMSI", href: "/api/ais/#stream-v1" },
   },
   {
     title: "Monitor your waters",
     image: "/ais/uses/waters.webp",
-    text: "Pick a harbor, a strait, or a stretch of coast and see every vessel in it as it moves. Watch ships arrive and leave, spot who’s sitting at anchor or tied up, and know the moment something new shows up.",
+    text: "Follow vessel traffic in a harbor, strait, or coastal area. See ships arriving, departing, and at anchor, with position updates as they move.",
     link: { label: "Subscribe by area", href: "/api/ais/#quick-start" },
   },
   {
     title: "Analyze marine activity",
     image: "/ais/uses/activity.webp",
-    text: "Every report tells you the vessel, its position, speed, and heading, and which receiver heard it. Keep them all, add names, sizes, flags, destinations, and registry details, and answer your own questions about who passes, when, and how often.",
+    text: "Use position reports and vessel details to study traffic patterns. Reports identify their source, and you can save data within your access limits.",
     link: { label: "Event fields", href: "/api/ais/#stream-v1" },
   },
 ];
@@ -39,19 +39,19 @@ const open = [
   {
     icon: "mdi:lock-open-variant-outline",
     title: "Open access",
-    text: "No account, no key, no receiver required. Open the WebSocket and read. Run a receiver and your limits go up.",
+    text: "Read the live stream without an account or API key. Qualifying receiver contributors get higher limits.",
     link: { label: "Access and limits", href: "/api/ais/#limits" },
   },
   {
     icon: "mdi:open-source-initiative",
     title: "Open-source software",
-    text: "The server is aiscast, licensed AGPL-3.0. Read it, change it, run your own.",
+    text: "The aiscast server is licensed under AGPL-3.0. You can inspect the code, modify it, or host it yourself.",
     link: { label: "Source code", href: REPO },
   },
   {
     icon: "mdi:license",
-    title: "Openly licensed contributions",
-    text: "Every source keeps its own license, and every event names its source so you can credit it.",
+    title: "Data licenses",
+    text: "Each source has its own terms. Every event identifies its source for attribution.",
     link: { label: "Licenses", href: "#license" },
   },
 ];
@@ -127,11 +127,11 @@ const licenses = [
 const faq = [
   {
     q: "Is Open Waters AIS free?",
-    a: "Personal use is free. Read the live stream with no account and no key. Get a free personal token when you outgrow the anonymous limits. Qualifying receiver contributors get higher limits. Contact us about commercial access for products and businesses.",
+    a: "Personal use is free. Read the live stream anonymously or get a free personal token for higher limits. Qualifying receiver contributors get higher limits. Contact us about commercial access for products and businesses.",
   },
   {
     q: "How does coverage compare to aisstream.io?",
-    a: "Terrestrial coverage is strongest in the Nordics and wherever our volunteers run receivers. Elsewhere positions come from partner aggregates and run about a minute behind. Open Waters AIS also reads aisstream.io as an upstream when it is available. Check your own waters on the live map and the current delay on the network page.",
+    a: "Terrestrial coverage is strongest in the Nordics and wherever our volunteers run receivers. Elsewhere positions come from partner aggregates and run about a minute behind. Open Waters AIS also reads aisstream.io as an upstream when it is available. Check the map for local coverage and the network page for source delays.",
   },
   {
     q: "How fresh are the positions?",
@@ -184,9 +184,9 @@ const schema = {
     background: "ais",
     title: "Open Waters AIS",
     description:
-      "Live vessel positions from coastal authorities and volunteer receivers. Free, open, and ready to build on.",
+      "Live vessel positions from coastal authorities and volunteer receivers. Free for personal use.",
   }}
-  description="Open Waters AIS is a free AIS network: live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT."
+  description="Open Waters AIS provides live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT."
   schema={schema}
 >
   <!-- Hero: the live map runs full bleed under the header and fades into the page -->
@@ -267,12 +267,11 @@ const schema = {
       <SectionDivider index={1} total={3} label="Network" />
       <div class="mt-12 grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <h2 class="mb-5">A network that grows with every receiver.</h2>
+          <h2 class="mb-5">Expanding coverage</h2>
           <p class="text-fg-muted mb-6 text-lg">
-            Government feeds, partner aggregates, and volunteer receivers all
-            land in one deduplicated stream. Every station that joins adds
-            vessels nobody else hears and fresher positions where the rest of
-            the network is a minute behind.
+            We combine government feeds, partner data, and volunteer receivers
+            into one stream and remove duplicate reports. New receivers help
+            cover gaps and reduce delays.
           </p>
         </div>
         <a
@@ -308,7 +307,7 @@ const schema = {
             </dl>
           </div>
           <div class="border-line text-accent group-hover:text-accent-hover flex items-center justify-between gap-4 border-t px-6 py-4 text-sm font-medium">
-            <span>Sources, delays, and every station on the network page</span>
+            <span>View network details</span>
             <Icon
               name="mdi:arrow-right"
               class="size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
@@ -325,16 +324,16 @@ const schema = {
       <SectionDivider index={2} total={3} label="Contribute" id="contribute" />
       <div class="mt-12 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <h2 class="mb-5">Share what you hear. Take the data with you.</h2>
+          <h2 class="mb-5">Contribute data and get access</h2>
           <p class="text-fg-muted mb-5 text-lg">
-            Your receiver fills in part of the coast. Other receivers fill in
-            theirs. aiscast, the Open Waters AIS network, brings those
-            receptions together with public feeds so everyone can see more.
+            Volunteer receivers help cover areas missing from public and partner
+            feeds. Qualifying contributors get higher limits for access to data
+            from across the network.
           </p>
           <p class="text-fg-muted mb-8">
-            Share what you hear without giving Open Waters exclusive control.
-            Keep feeding other networks, keep a copy, and build on the data
-            yourself.
+            You can save and use the data within your access limits and its
+            source terms. You can also send your receiver’s data to other
+            networks; contributions are nonexclusive.
           </p>
           <a href="/ais/contribute/" class="btn btn-primary">
             Connect your receiver <Icon name="mdi:arrow-right" class="size-4" />
@@ -342,7 +341,7 @@ const schema = {
           <p class="text-fg-muted mt-5 text-sm">
             No receiver yet?{" "}
             <a href="/ais/getting-started/ashore/">Get started from shore</a>{" "}
-            with a USB receiver, an antenna, and the computer you already own.
+            with a USB receiver, an antenna, and a computer.
           </p>
         </div>
         <figure
@@ -372,7 +371,7 @@ const schema = {
               <Icon name="mdi:vector-combine" class="text-accent mb-2 size-6" />
               <p class="font-semibold">Open Waters</p>
               <p class="text-fg-muted mt-1 text-sm">
-                Combine receptions. Remove duplicates. Keep the source.
+                Combines reports, removes duplicates, and records sources.
               </p>
             </div>
             <span
@@ -384,9 +383,9 @@ const schema = {
             </span>
             <div class="border-line-strong rounded-lg border p-3">
               <Icon name="mdi:map-outline" class="text-accent mb-2 size-6" />
-              <p class="font-semibold">You and everyone else</p>
+              <p class="font-semibold">Data access</p>
               <p class="text-fg-muted mt-1 text-sm">
-                Live map, apps, research, and your own saved feed
+                Live map, API, and saved data
               </p>
             </div>
           </div>
@@ -423,11 +422,9 @@ const schema = {
         <div>
           <h3 class="mb-3 text-xl">Built to outlive one operator</h3>
           <p class="text-fg-muted">
-            Save the live feed today, within your access limits. Public archive
-            downloads are coming, so you will be able to retrieve historical
-            data too. Federation already lets independently operated nodes
-            exchange data; the open licenses let others build on it and continue
-            operating the network.
+            You can save the live feed within your access limits. Public archive
+            downloads are planned. You can also run your own aiscast server and
+            exchange data with other servers through federation.
           </p>
         </div>
       </div>
@@ -438,7 +435,7 @@ const schema = {
         <a href={`${REPO}/blob/main/docs/contributor-agreement.md`}>
           contributor agreement
         </a>{" "}
-        for the commitment behind this.
+        for the terms.
       </p>
     </Container>
   </section>
@@ -465,11 +462,11 @@ const schema = {
           License
         </h3>
         <p class="text-fg-muted">
-          Licensing is per source, and the aggregate is not relicensed: each
-          event is re-served under the terms of the source it came from, which
-          is why <code class="text-fg">source</code> is on every event and every
-          vessel. If you display or redistribute the data, carry the source's
-          attribution through.
+          Each source’s terms still apply when you access its data through Open
+          Waters. The source is identified by{" "}
+          <code class="text-fg">source</code> on every event and every vessel.
+          If you display or redistribute the data, include the required
+          attribution.
         </p>
       </div>
       <div class="border-line mt-8 overflow-x-auto rounded-2xl border">
@@ -571,8 +568,7 @@ const schema = {
         >
           MIT
         </a>
-        . The full position on licensing, privacy, and how the project funds
-        itself without relicensing data is in the{" "}
+        . Read about licensing, privacy, and funding in the{" "}
         <a
           href={`${REPO}/blob/main/docs/policy.md`}
           target="_blank"
@@ -619,9 +615,9 @@ const schema = {
     <Container>
       <div class="card flex flex-col gap-6 p-8 md:flex-row md:items-center md:justify-between md:p-12">
         <div>
-          <h2 class="mb-2">Track ship traffic, or help others see it.</h2>
+          <h2 class="mb-2">Use Open Waters AIS</h2>
           <p class="text-fg-muted text-lg">
-            No account to read. One output line to contribute.
+            Read the API documentation or connect an AIS receiver.
           </p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-3">
