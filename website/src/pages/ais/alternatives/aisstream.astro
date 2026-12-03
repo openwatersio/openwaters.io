@@ -8,14 +8,15 @@ import { CONTACT_EMAIL } from "../../../utils/constants";
 import { faqPage } from "../../../utils/schema";
 
 const DESCRIPTION =
-  "aisstream.io shuts down on 31 December 2026 and has stopped issuing API keys. Compare the alternatives and switch a client by changing one hostname.";
+  "aisstream.io shuts down on 31 December 2026 and has stopped issuing API keys. Compare the alternatives, or switch a client with a new hostname and token.";
 
 const NOTICE = "https://aisstream.io/documentation";
 const CONFIRMATION =
   "https://github.com/aisstream/issues/issues/387#issuecomment-7383774763";
-// aisstream's notice gives the date in UTC, so the page changes over at the first
-// instant of 2027 UTC.
-const SHUTDOWN = "2027-01-01T00:00:00Z";
+// aisstream's notice names the day in UTC but no hour. From the start of that day
+// the status panel calls a silent feed the shutdown rather than an outage; a feed
+// that is still delivering is still reported as up.
+const SHUTDOWN = "2026-12-31T00:00:00Z";
 
 const STATS = "https://ais.openwaters.io/v1/stats";
 const ISSUES = "https://github.com/aisstream/issues/issues/";
@@ -303,7 +304,7 @@ const glanceRows: [string, ...string[]][] = [
 const which: { when: string; then: string }[] = [
   {
     when: "Your aisstream client has stopped, or will on 31 December:",
-    then: "Open Waters AIS /v0/stream. One hostname.",
+    then: "Open Waters AIS /v0/stream. A new hostname and token, within the token's limits.",
   },
   {
     when: "You run a receiver and want the world:",
@@ -331,11 +332,11 @@ const faq = [
   },
   {
     q: "Can I still get an aisstream.io API key?",
-    a: "No. aisstream.io has disabled new account sign-ups and API key creation, and existing keys stop working when the service shuts down. A free Open Waters AIS token goes in the same APIKey field on our aisstream-compatible endpoint, with no account or email.",
+    a: "No. aisstream.io has disabled new account sign-ups and API key creation, and existing keys stop working when the service shuts down. A free Open Waters AIS token goes in the same APIKey field once the client points at our aisstream-compatible endpoint, with no account or email. Personal tokens are for personal use and have their own limits.",
   },
   {
     q: "What replaces aisstream.io?",
-    a: "For a WebSocket client written against aisstream, Open Waters AIS is the closest match: /v0/stream accepts the same subscription and sends the same frames, so the change is a hostname and a token. AISHub, the Finnish and Norwegian government feeds, and paid APIs cover other needs; this page compares them.",
+    a: "For a WebSocket client written against aisstream, Open Waters AIS is the closest match: /v0/stream accepts the same subscription format and sends the same JSON, so the change starts with a hostname and a token. Limits differ: a personal token covers about 20°×20° or 50 vessels by MMSI on 2 streams, so a world-wide subscription needs contributor or paid access. AISHub, the Finnish and Norwegian government feeds, and paid APIs cover other needs; this page compares them.",
   },
   {
     q: "Can I get historical AIS data from Open Waters AIS?",
@@ -396,8 +397,8 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
         stopped issuing API keys. This page covers what its notice says, whether
         the feed is still delivering today, and the alternatives that keep a
         vessel feed running, starting with Open Waters AIS: an
-        aisstream-compatible stream, so an existing client changes one hostname,
-        plus historical vessel tracks over REST.
+        aisstream-compatible stream, so an existing client starts with a new
+        hostname and token, plus historical vessel tracks over REST.
       </p>
 
       <nav
@@ -441,7 +442,7 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
           </code>{" "}
           will stop connecting, so anything built on the feed needs another
           source before then. <a href="#switch">Switching to Open Waters AIS</a>{" "}
-          is a hostname and a token; the{" "}
+          starts with a new hostname and token, within the token's limits; the{" "}
           <a href="#alternatives">other options</a> are compared below.
         </p>
       </div>
@@ -452,14 +453,18 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
       <div class="text-fg-muted mb-12 space-y-4">
         <p>
           No. aisstream.io has disabled new account sign-ups and API key
-          creation. Existing keys keep working until the shutdown and can still
-          be managed from an aisstream account.
+          creation. Its documentation still points existing users to their
+          account page to manage the keys they have.
         </p>
         <p>
           Code that reads an <code class="bg-surface rounded px-1">APIKey</code>{" "}
           from its configuration works with an Open Waters AIS token in that
-          field. A personal token is free, needs no account or email, and never
-          expires.
+          field, once its hostname is{" "}
+          <code class="bg-surface rounded px-1">ais.openwaters.io</code>. A
+          personal token is free for personal use, needs no account or email,
+          and never expires. Its <a href="/api/ais/#limits">limits</a> are
+          smaller than a world-wide subscription, and commercial use needs a{" "}
+          <a href="/ais/pricing/">paid plan</a> or a contributing receiver.
         </p>
         <p>
           <a href="/ais/token/" class="btn btn-primary">
@@ -502,8 +507,8 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
         subscription normally hears something every few seconds, so five quiet
         minutes means aisstream has stopped delivering. If it is delivering here
         and not to you, the problem is more likely your key, filters, or
-        connection count. From 1 January 2027 (UTC) this panel reports the
-        shutdown instead.
+        connection count. From 31 December 2026 (UTC), the announced shutdown
+        date, a silent feed is reported as the shutdown instead of an outage.
       </p>
 
       <h2 id="record" class="mb-4 scroll-mt-24 text-3xl font-semibold">
@@ -537,11 +542,11 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
       </h2>
       <div class="text-fg-muted mb-12 space-y-4">
         <p>
-          Before the shutdown notice, most people arrived here because an
-          aisstream client stopped receiving data. In the August outages, the
-          connection opened and the subscription was accepted, then nothing
-          arrived and no error frame was sent. From the client, that looks the
-          same as a filter that matches no vessels.
+          Before the shutdown notice, one reason was an aisstream client that
+          stopped receiving data. In the August outages, the connection opened
+          and the subscription was accepted, then nothing arrived and no error
+          frame was sent. From the client, that looks the same as a filter that
+          matches no vessels.
         </p>
         <p>
           A live map or fleet monitor needs timely positions and a connection
@@ -795,31 +800,44 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
       const el = root.querySelector(`[data-stat=${key}]`);
       if (el) el.textContent = value;
     };
+    const CLOSED =
+      "aisstream.io has shut down, as announced for 31 December 2026.";
+    const blank = () => {
+      for (const key of ["age", "vessels", "events"]) show(key, "–");
+    };
+    // Polls can overlap when a response is slow; only the newest one may write.
+    let latest = 0;
     const poll = async () => {
-      if (Date.now() >= shutdown) {
-        verdict.textContent = "aisstream.io shut down on 31 December 2026.";
-        clearInterval(timer);
-        return;
-      }
+      const turn = ++latest;
       try {
         const a = (await (await fetch(src)).json()).sources.aisstream;
+        if (turn !== latest) return;
+        // Read the clock after the response, so a slow request cannot report an
+        // outage once the announced date has passed.
+        const closed = Date.now() >= shutdown;
         if (!a) {
-          verdict.textContent =
-            "Down: aisstream.io has delivered nothing since our server last restarted.";
+          verdict.textContent = closed
+            ? CLOSED
+            : "Down: aisstream.io has delivered nothing since our server last restarted.";
+          blank();
           return;
         }
         verdict.textContent =
           a.last_age_s < QUIET_S
             ? "Up: aisstream.io is delivering."
-            : `Down: aisstream.io's last message was ${ago(a.last_age_s)}.`;
+            : closed
+              ? `${CLOSED} Its last message was ${ago(a.last_age_s)}.`
+              : `Down: aisstream.io's last message was ${ago(a.last_age_s)}.`;
         show("age", ago(a.last_age_s));
         show("vessels", a.vessels.toLocaleString());
         show("events", a.events.last_24h.toLocaleString());
       } catch {
+        if (turn !== latest) return;
         verdict.textContent = "Live status is unavailable right now.";
+        blank();
       }
     };
-    const timer = setInterval(poll, 5000);
     poll();
+    setInterval(poll, 5000);
   }
 </script>
