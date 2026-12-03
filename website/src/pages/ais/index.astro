@@ -1,4 +1,5 @@
 ---
+import { Content as CoverageHelp } from "./_coverage-help.md";
 import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
 import Icon from "../../components/Icon.astro";
@@ -90,11 +91,11 @@ const faq = [
   },
   {
     q: "How does coverage compare to aisstream.io?",
-    a: "Terrestrial coverage is strongest in the Nordics and wherever our volunteers run receivers. Elsewhere positions come from partner aggregates and run about a minute behind. Open Waters AIS also reads aisstream.io as an upstream until aisstream shuts down on 31 December 2026. Check the map for local coverage and the network page for source delays.",
+    a: "Compare the vessels and areas you need at the same time. Each service has its own receiver and upstream coverage. Open Waters AIS reads aisstream.io as an upstream until aisstream shuts down on 31 December 2026.",
   },
   {
     q: "How fresh are the positions?",
-    a: "Government feeds and volunteer receivers stream positions as they are heard. Positions from AISHub are a periodic snapshot and run about a minute behind. The network page shows the current delay for each source.",
+    a: "Freshness varies by feed, receiver coverage, and how often the vessel reports. Check the vessel’s last report and the network page’s current source delays.",
   },
   {
     q: "Do I need an account or an API key?",
@@ -498,6 +499,12 @@ const schema = {
             </div>
           ))}
         </div>
+        <section
+          id="coverage-help"
+          class="prose text-fg-muted mt-8 scroll-mt-24"
+        >
+          <CoverageHelp />
+        </section>
         <p class="text-fg-faint mt-8 text-sm">
           See <a href="/api/ais/#limits">access limits</a>, check the{" "}
           <a href="/ais/network">network's current coverage and delays</a>, read
