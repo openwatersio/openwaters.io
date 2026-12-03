@@ -3,20 +3,10 @@ import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
 import AisNav from "../../components/ais/AisNav.astro";
 import CodeBlock from "../../components/ui/CodeBlock.astro";
+import { Content as FilteredFeed } from "./_filtered-feed.md";
 
 const projectTracker =
   "https://github.com/openwatersio/openwaters.io/issues/108";
-const sourceFilterExample = `const allowedSources = new Set(["digitraffic"]);
-
-// Call with a parsed /v1/stream frame in your backend.
-function reportForBrowser(frame) {
-  if (frame?.type !== "event" || !allowedSources.has(frame.source)) {
-    return null;
-  }
-  const { mmsi, lat, lon, time, msg_type, source } = frame;
-  return { mmsi, lat, lon, time, msg_type, source };
-}`;
-
 const starterPrompt = `Help me build a live ship monitor for [harbor, strait, or stretch of coast] with Open Waters AIS. Ask me which area to use if I leave it blank.
 
 Read the API reference at https://openwaters.io/api/ais/. Start with one small bounding box using the anonymous WebSocket at wss://ais.openwaters.io/v1/stream. Request a snapshot and keep the position with the newest report time per MMSI. Update position and its timestamp only from position-report message types in the API reference. Use static reports for names and vessel details. Live events and older snapshot frames can arrive out of order. Show a vessel name when available, its last report time, and whether its position is stale. Show when the connection drops and reconnect with backoff.
@@ -150,37 +140,9 @@ Make the first version runnable locally. Include sample events that test a stale
 
         <section id="filter-sources" class="scroll-mt-24">
           <h2 class="mb-4">Choose which data sources your app shows</h2>
-          <p class="text-fg-muted mb-4">
-            The <a href="/api/ais/#stream-v1">live WebSocket</a> lets you
-            subscribe by area or vessel. Apply a source allowlist in your
-            backend by checking each event’s <code>source</code> before you
-            cache it or send it to the browser. Keep any API token on the server
-            and send only the JSON fields your map needs.
-          </p>
-          <p class="text-fg-muted mb-4">
-            This example keeps Fintraffic Digitraffic reports. Review the{" "}
-            <a href="/ais/#license">source terms</a> for your use before adding
-            more sources. Filtering can reduce coverage because the stream
-            carries deduplicated reports.
-          </p>
-          <CodeBlock
-            code={sourceFilterExample}
-            class="mb-4 [&_pre]:whitespace-pre-wrap"
-          />
-          <p class="text-fg-muted">
-            Keep the source alongside each report so the map can give the right
-            credit. For this example, a map credit can read “Source:{" "}
-            <a href="https://www.digitraffic.fi/en/terms-of-service/">
-              Fintraffic / digitraffic.fi
-            </a>
-            , license{" "}
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-            .” Indicate any changes you made to the data. See the{" "}
-            <a href="/ais/#display-and-redistribution">
-              guidance on display and redistribution
-            </a>
-            .
-          </p>
+          <div class="prose text-fg-muted max-w-none">
+            <FilteredFeed />
+          </div>
         </section>
 
         <section id="starter-prompt" class="scroll-mt-24">
