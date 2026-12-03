@@ -122,6 +122,13 @@ One per decoded message, deduplicated across every receiver that heard it.
 - `nmea` holds the sentences as received, or a re-encoded `!AIVDM` when the source was JSON rather than NMEA.
 - `synthesized` is `true` for anything not heard over VHF: a message rebuilt from a JSON source, a vessel's own GPS report, or a snapshot reconstruction. Skip these if you only want receptions.
 
+#### Interpreting AIS fields
+
+- **Missing names and particulars.** Position messages and static messages arrive separately. The network can hear positions before it hears a name, destination, or call sign. In vessel snapshots, fields that are unknown or that AIS marks unavailable are omitted. Leave them blank or show “Unknown”. Keep the MMSI as the identifier. For registered details, the vessel detail response reports field provenance separately from what the vessel broadcasts.
+- **Navigation status.** This is the status the vessel reports, and crew can set it manually. An “at anchor” value can be stale or disagree with the observed motion. Check the report age and recent speed or positions before using it in an alert.
+- **Position freshness.** Use `time` from position-report events. It uses the source timestamp if it is within 30 seconds of receipt and the network receive time otherwise. On REST vessel snapshots, use `seen` to show how old the last known position is. Static messages can carry forward coordinates. Keep a separate position timestamp and update it only from newer position reports.
+- **Position jumps.** The live stream can include bad fixes or timestamp errors. Flag improbable jumps in your app and keep the original timestamp and source for troubleshooting. The HTTP track response already omits positions that imply impossible speeds. A jump in the live data alone cannot establish why it happened.
+
 #### `ack`
 
 One per `publish` frame, in order, with the number of sentences accepted.
