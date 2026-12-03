@@ -1,4 +1,5 @@
 ---
+import { aisComparisonLinks } from "../../utils/ais-comparisons";
 import { slackwaterLink } from "../../utils/slackwater-link";
 import Logo from "./Logo.astro";
 
@@ -28,6 +29,7 @@ const columns = [
       { label: "Discord", href: "https://discord.gg/HTdZ4s9unG" },
     ],
   },
+  { title: "Compare AIS", links: aisComparisonLinks },
   {
     title: "Open Waters",
     links: [
@@ -45,8 +47,8 @@ const currentYear = new Date().getFullYear();
 
 <footer class="border-line bg-well mt-auto border-t">
   <div class="container-custom py-14">
-    <div class="grid grid-cols-2 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-      <div class="col-span-2 md:col-span-1">
+    <div class="grid grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div class="col-span-full lg:col-span-1">
         <a
           href="/"
           class="text-fg-strong hover:text-fg-strong flex items-center gap-2.5 text-lg font-semibold tracking-tight"

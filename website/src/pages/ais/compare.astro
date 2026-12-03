@@ -1,0 +1,66 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import { aisComparisons } from "../../utils/ais-comparisons";
+
+const title = "Compare AIS APIs for vessel tracking";
+const description =
+  "Compare Open Waters AIS, AISHub, VesselFinder, and Datalastic for live AIS streams, vessel lookups, and history, and replace aisstream.io before it shuts down.";
+---
+
+<MainLayout title={title} description={description} og={{ background: "ais" }}>
+  <Container class="max-w-4xl py-12 md:py-20">
+    <article class="prose max-w-none">
+      <h1>{title}</h1>
+      <p class="text-lead">
+        Choose an AIS API based on what your application needs to do. A live
+        dashboard needs fresh reports, a lookup needs the right data for a known
+        ship, and a replay needs an archive that covers the route and dates.
+      </p>
+      <h2>Live AIS streams and alternatives</h2>
+      <ul>
+        <li>
+          <a href="/api/ais/">Open Waters AIS</a> offers WebSocket and
+          server-sent events for live updates, plus HTTP snapshots and vessel
+          tracks.
+        </li>
+        <li>
+          aisstream.io shuts down on 31 December 2026 (UTC) and no longer issues
+          API keys.{" "}
+          <a href="/ais/vs/aisstream/">Open Waters AIS vs aisstream.io</a>{" "}
+          covers WebSocket compatibility and what to check when migrating an
+          existing client. See also{" "}
+          <a href="/ais/alternatives/aisstream/">aisstream.io alternatives</a>{" "}
+          for the shutdown notice and the other replacements.
+        </li>
+      </ul>
+      <h2>Snapshots, vessel lookups, and historical data</h2>
+      <ul>
+        {Object.values(aisComparisons).map(({ name, href, intent }) => (
+          <li>
+            <a href={href}>Open Waters AIS vs {name}</a> — {intent}.
+          </li>
+        ))}
+      </ul>
+      <h2>What to check before choosing an AIS API</h2>
+      <ul>
+        <li>
+          <strong>Coverage and freshness.</strong> Sample the actual ports and
+          routes you care about. Compare position timestamps and check whether
+          offshore coverage requires satellite access.
+        </li>
+        <li>
+          <strong>Cost at your update rate.</strong> Calculate how many vessels,
+          reports, or polling requests your app will use on a typical day.
+        </li>
+        <li>
+          <strong>Data permissions.</strong> Check the terms for public display,
+          storage, and redistribution, and confirm any required attribution.
+        </li>
+      </ul>
+      <p>
+        <a href="/api/ais/">Try the Open Waters AIS API</a>
+      </p>
+    </article>
+  </Container>
+</MainLayout>

@@ -209,7 +209,7 @@ test("AIS metadata uses its own 1200x630 social image", { skip }, () => {
   );
   assert.match(
     html,
-    /name="description" content="Open Waters AIS provides live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT\."/,
+    /name="description" content="Open Waters AIS provides live ship positions, an MCP server for Claude and ChatGPT, and a compatible API to switch to before aisstream\.io shuts down on 31 Dec 2026\."/,
   );
 });
 
@@ -217,7 +217,11 @@ for (const page of [
   "ais",
   "ais/signalk",
   "ais/ais-catcher",
+  "ais/compare",
+  "ais/vs/aishub",
   "ais/vs/aisstream",
+  "ais/vs/datalastic",
+  "ais/vs/vesselfinder",
   "ais/alternatives/aisstream",
   "ais/wikidata",
   "ais/contribute",
@@ -306,7 +310,7 @@ test("/ais/ describes the service and its questions", { skip }, () => {
 
   const faq = graph.find((b) => b["@type"] === "FAQPage");
   assert.ok(faq, "no FAQPage JSON-LD on /ais/");
-  assert.equal(faq.mainEntity.length, 7);
+  assert.equal(faq.mainEntity.length, 8);
   // Check visible content separately so the JSON-LD cannot satisfy the assertion.
   const visible = pageToMarkdown(html);
   assert.match(html, /href="\/ais\/pricing\/"/);
@@ -577,5 +581,21 @@ test(
     });
     if (withImages.length)
       assert.ok(local > 0, "no announcement image was built");
+  },
+);
+
+test(
+  "AIS comparison Markdown identifies the provider in table values",
+  { skip },
+  () => {
+    for (const [slug, name] of [
+      ["aishub", "AISHub"],
+      ["datalastic", "Datalastic"],
+      ["vesselfinder", "VesselFinder API"],
+    ]) {
+      const markdown = read(`ais/vs/${slug}/index.md`);
+      assert.ok(markdown.includes("Open Waters AIS: "));
+      assert.ok(markdown.includes(`${name}: `));
+    }
   },
 );

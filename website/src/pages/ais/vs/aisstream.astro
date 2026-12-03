@@ -29,11 +29,15 @@ const glance: [string, string, string][] = [
     "aisstream-compatible /v0/stream plus native /v1/stream",
     "/v0/stream",
   ],
-  ["Token", "one click, no account, never expires", "GitHub/Google OAuth key"],
+  [
+    "Token",
+    "one click, no account, never expires",
+    "existing keys only; new keys are no longer issued",
+  ],
   [
     "Read without an account",
     "yes: /v1/stream and /v1/vessels need nothing",
-    "no: login and API key",
+    "no: an existing account and API key",
   ],
   [
     "Browser clients",
@@ -58,8 +62,8 @@ const glance: [string, string, string][] = [
   ],
   [
     "Coverage",
-    "Norway and Finland live, volunteers live, world via AISHub about a minute behind, aisstream.io when up",
-    "global terrestrial when up",
+    "Norway and Finland live, volunteers live, world via AISHub about a minute behind, aisstream.io until it shuts down",
+    "global terrestrial, until 31 December 2026",
   ],
   ["Source on each event", "yes, with station", "no"],
   ["Live coverage map", "yes, per station and source", "no"],
@@ -79,7 +83,7 @@ const glance: [string, string, string][] = [
   [
     "Cost",
     "free personal access and free commercial use within contributor limits; paid plans for other commercial access",
-    "free",
+    "free, until it shuts down on 31 December 2026",
   ],
   [
     "A human to email",
@@ -137,6 +141,7 @@ const article = {
 
       <h1 class="mb-2">Open Waters AIS vs aisstream.io</h1>
       <p class="text-fg-faint mb-4 text-sm">
+        aisstream shutdown notice and API keys checked 3 December 2026; other
         API documentation checked 8 October 2026
       </p>
 
@@ -151,9 +156,10 @@ const article = {
         by arrangement.
       </p>
       <p class="text-fg-muted mb-8">
-        Stream gone quiet?{" "}
-        <a href={ALTERNATIVES}>Check whether aisstream.io is down</a>, see its
-        outage record, and compare every alternative.
+        aisstream.io shuts down on 31 December 2026 (UTC) and has stopped
+        issuing API keys.{" "}
+        <a href={ALTERNATIVES}>Read what the shutdown notice says</a> and
+        compare every alternative.
       </p>
 
       <nav
@@ -179,8 +185,8 @@ const article = {
         <p class="text-fg-muted mb-4">
           aisstream.io is one of our upstreams, so the same server measures both
           columns: everything Open Waters AIS hears, and what aisstream.io
-          delivers to a world-wide subscription on one key. When aisstream is
-          healthy this table says so.
+          delivers to a world-wide subscription on one key. Until aisstream
+          shuts down on 31 December 2026, this table shows what it delivers.
         </p>
         <div
           id="vs-live"
@@ -228,7 +234,8 @@ const article = {
           deduplicated across sources. Updated every 5 seconds from{" "}
           <a href={`https://${SERVER}/v1/stats`}>/v1/stats</a>. A dash in the
           aisstream column means it has delivered nothing since this server last
-          restarted.
+          restarted. After the shutdown its counts fall to zero and its last
+          message only gets older.
         </p>
 
         <h2 id="glance" class="mb-4 scroll-mt-24 text-3xl font-semibold">
@@ -276,18 +283,19 @@ const article = {
           >
             documentation
           </a>{" "}
-          checked 8 October 2026. Open Waters AIS capabilities are documented in
-          the <a href="/api/ais/">API reference</a>. Spotted something out of
-          date? <a href="/contact/">Tell us</a>.
+          checked 8 October 2026, with the shutdown and API-key rows checked 3
+          December 2026. Open Waters AIS capabilities are documented in the{" "}
+          <a href="/api/ais/">API reference</a>. Spotted something out of date?{" "}
+          <a href="/contact/">Tell us</a>.
         </p>
 
         <h2 id="api-key" class="mb-4 scroll-mt-24 text-3xl font-semibold">
           API keys
         </h2>
         <p class="text-fg-muted mb-4">
-          aisstream.io issues API keys to signed-in accounts: sign in with
-          GitHub or Google at aisstream.io, then create a key on its API keys
-          page. The key goes in the{" "}
+          aisstream.io no longer issues API keys: new account sign-ups and key
+          creation are disabled ahead of the shutdown, and only keys that
+          already exist work. An aisstream key goes in the{" "}
           <code class="bg-surface rounded px-1">APIKey</code> field of the
           subscription message, and aisstream's JavaScript and Rust examples
           read it from the{" "}
@@ -346,7 +354,7 @@ const article = {
           Open Waters AIS publishes every source: Kystverket and BarentsWatch
           for Norway, Digitraffic for Finland, volunteer receivers wherever they
           are, the AISHub aggregate for the rest of the world, and aisstream.io
-          itself when it is delivering.{" "}
+          itself until it shuts down on 31 December 2026.{" "}
           <code class="bg-surface rounded px-1">/v1/stations</code> gives each
           source's message count and age, and <a href="/ais/vessels">Vessels</a>{" "}
           draws the same data. Use the <a href="/ais/">coverage map</a> and
@@ -407,8 +415,8 @@ const article = {
           Marine apps, fleet monitors, and dashboards can consume Open Waters
           AIS as a stream, or poll the REST API when periodic updates are
           enough. Current-position snapshots help initialise a map before live
-          updates arrive. aisstream is an option for a free server-side stream
-          when its coverage and terms fit your project.
+          updates arrive. aisstream is no longer an option for a new project: it
+          issues no new keys and shuts down on 31 December 2026.
         </p>
         <h3 class="mb-2 text-xl font-semibold">Historical analysis</h3>
         <p class="text-fg-muted mb-6">
@@ -491,9 +499,13 @@ const article = {
       const el = root.querySelector(`[data-stat=${key}]`);
       if (el) el.textContent = value;
     };
+    // Polls can overlap when a response is slow; only the newest one may write.
+    let latest = 0;
     const poll = async () => {
+      const turn = ++latest;
       try {
         const s = await (await fetch(src)).json();
+        if (turn !== latest) return;
         show("vessels", s.vessels.total.toLocaleString());
         show("events", s.events.last_24h.toLocaleString());
         show("stations", s.stations.active.toLocaleString());
@@ -502,7 +514,14 @@ const article = {
         );
         show("age", ago(Math.min(...ages)));
         const a = s.sources.aisstream;
-        if (!a) return;
+        if (!a) {
+          // /v1/stats lists a source only while its usage windows hold traffic, so
+          // aisstream leaves the response some weeks after the shutdown. The last
+          // numbers must not linger when it does.
+          for (const key of ["as_vessels", "as_events", "as_age"])
+            show(key, "–");
+          return;
+        }
         show("as_vessels", a.vessels.toLocaleString());
         show("as_events", a.events.last_24h.toLocaleString());
         show("as_age", ago(a.last_age_s));
