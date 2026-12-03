@@ -7,6 +7,7 @@ import AisNav from "../../components/ais/AisNav.astro";
 import AisStationDiagram from "../../components/ais/AisStationDiagram.astro";
 import AisCatcherGuiSetup from "../../components/ais/AisCatcherGuiSetup.astro";
 import { CONTACT_EMAIL } from "../../utils/constants";
+import { Content as ContributorAccess } from "./_contributor-access.md";
 
 const REPO = "https://github.com/openwatersio/aiscast";
 const AGREEMENT = `${REPO}/blob/main/docs/contributor-agreement.md`;
@@ -544,35 +545,13 @@ docker compose up -d`}
     <Container>
       <div class="max-w-3xl space-y-5">
         <h2>3. Use your contributor access.</h2>
-        <p class="text-fg-muted">
-          Once your station delivers 1,000 messages in a rolling 24 hours that
-          the network had not already heard, your token automatically gets
-          contributor limits: five streams, up to 200 messages a second per
-          stream, any subscribed area, and the raw NMEA feed. A qualifying UDP
-          feed also unlocks contributor limits for readers on the same network.
-        </p>
-        <p class="text-fg-muted">
-          Use the same token to <a href="/api/ais/">read the API</a>.
-          Contributor access follows your recent contribution; it lapses as
-          qualifying traffic falls out of the 24-hour window and returns when
-          you qualify again.{" "}
-          <a href="/api/ais/#limits">Full limits and access details</a>.
-        </p>
-        <p class="text-fg-muted">
-          Qualifying contributors can use the API commercially at no cost within
-          their tier limits. Build a live view of your harbor or follow the
-          vessels your club cares about.
-        </p>
+        <div class="prose text-fg-muted max-w-none">
+          <ContributorAccess />
+        </div>
         <p>
           <a href="/ais/build/" class="btn btn-secondary">
             What can you build with Open Waters AIS?
           </a>
-        </p>
-        <p class="text-fg-muted">
-          Already feeding another network? Keep doing so. Open Waters is another
-          destination, and overlapping coverage helps keep the network useful
-          when a receiver goes offline. The contributor threshold counts new
-          messages, so reception alone does not guarantee the higher tier.
         </p>
       </div>
     </Container>

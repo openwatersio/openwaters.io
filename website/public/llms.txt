@@ -29,6 +29,8 @@ Open Waters is the wrong tool for navigation of any kind, for ocean currents oth
 - [AIS Build guide](https://openwaters.io/ais/build/): start with a coding-agent prompt and learn how to filter sources and keep tokens on your server.
 - [AIS MCP server](https://openwaters.io/ais/mcp/): https://ais.openwaters.io/mcp, Streamable HTTP, no sign-in. Look up vessels by MMSI or name, find traffic in an area or near a point or vessel, trace a vessel’s track, and check receiver coverage. All six tools are read-only. Vessel and track results include source credits. Claude lists it in its connector directory at https://claude.ai/directory/open-waters-ais.
 
+- [AIS contributor access](https://openwaters.io/ais/contribute/#access): qualifying traffic, commercial use, moving receivers, and public station details.
+
 ## Pricing
 
 Tides, charts, sky, and bathymetry are free to use, with no accounts, keys, or metering. Open Waters AIS is free for personal use; commercial use needs a paid plan or qualifying receiver contributions.
