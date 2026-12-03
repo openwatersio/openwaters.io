@@ -5,7 +5,7 @@ import { aisComparisons } from "../../utils/ais-comparisons";
 
 const title = "Compare AIS APIs for vessel tracking";
 const description =
-  "Compare Open Waters AIS, aisstream.io, AISHub, VesselFinder, and Datalastic for live AIS streams, vessel lookups, and historical tracks.";
+  "Compare Open Waters AIS, AISHub, VesselFinder, and Datalastic for live AIS streams, vessel lookups, and history, and replace aisstream.io before it shuts down.";
 ---
 
 <MainLayout title={title} description={description} og={{ background: "ais" }}>
@@ -25,10 +25,13 @@ const description =
           tracks.
         </li>
         <li>
+          aisstream.io shuts down on 31 December 2026 (UTC) and no longer issues
+          API keys.{" "}
           <a href="/ais/vs/aisstream/">Open Waters AIS vs aisstream.io</a>{" "}
           covers WebSocket compatibility and what to check when migrating an
           existing client. See also{" "}
-          <a href="/ais/alternatives/aisstream/">aisstream.io alternatives</a>.
+          <a href="/ais/alternatives/aisstream/">aisstream.io alternatives</a>{" "}
+          for the shutdown notice and the other replacements.
         </li>
       </ul>
       <h2>Snapshots, vessel lookups, and historical data</h2>
