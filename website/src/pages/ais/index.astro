@@ -8,6 +8,7 @@ import AisStats from "../../components/ais/AisStats.astro";
 import SectionDivider from "../../components/ui/SectionDivider.astro";
 import { CONTACT_EMAIL } from "../../utils/constants";
 import { SITE, faqPage, publisher } from "../../utils/schema";
+import { Content as DataTerms } from "./_data-terms.md";
 
 const SERVER = "ais.openwaters.io";
 const REPO = "https://github.com/openwatersio/aiscast";
@@ -81,50 +82,6 @@ const health = [
   { key: "uptime", label: "Uptime, 30 days" },
 ];
 
-const licenses = [
-  {
-    source: "Kystverket",
-    license: "NLOD 2.0",
-    href: "https://data.norge.no/nlod/en/2.0",
-    obligation:
-      "Credit: “Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Coastal Administration.” NLOD is not sublicensable: you are bound by it directly.",
-  },
-  {
-    source: "BarentsWatch",
-    license: "NLOD 2.0",
-    href: "https://data.norge.no/nlod/en/2.0",
-    obligation:
-      "Credit: “Data delivered by BarentsWatch”. NLOD is not sublicensable: you are bound by it directly.",
-  },
-  {
-    source: "Fintraffic Digitraffic",
-    license: "CC BY 4.0",
-    href: "https://creativecommons.org/licenses/by/4.0/",
-    obligation:
-      "Credit: “Source: Fintraffic / digitraffic.fi, license CC 4.0 BY.”",
-  },
-  {
-    source: "Volunteer receivers",
-    license: "CC0 1.0",
-    href: "https://creativecommons.org/publicdomain/zero/1.0/",
-    obligation:
-      "Receptions are dedicated to the public domain under the contributor agreement; no attribution required. The aggregate database is published under ODbL.",
-  },
-  {
-    source: "AISHub",
-    license: "AISHub membership",
-    href: "https://www.aishub.net/join-us",
-    obligation:
-      "Credit AISHub contributors with a link to aishub.net; every event carries source: aishub. Reuse and redistribution follow AISHub’s terms and any applicable written agreement.",
-  },
-  {
-    source: "aisstream.io",
-    license: "no published terms",
-    obligation:
-      "Best effort. source: aisstream. The feed ends when aisstream.io shuts down on 31 December 2026.",
-  },
-];
-
 const faq = [
   {
     q: "Is Open Waters AIS free?",
@@ -158,7 +115,7 @@ const faq = [
   },
   {
     q: "Can I use the data commercially?",
-    a: "Qualifying receiver contributors can use the service commercially within contributor limits. Paid plans include commercial access. Licensing is per source, and the aggregate is not relicensed. If you display or redistribute the data, carry the source's attribution through. The license table on this page lists each source's terms.",
+    a: "Qualifying receiver contributors can use the service commercially within contributor limits. Paid plans include commercial access. Licensing is per source, and the aggregate is not relicensed. If you display or redistribute the data, carry the source's attribution through. The AIS data terms explain how to credit each source and what you can share.",
     pricing: true,
   },
 ];
@@ -469,95 +426,13 @@ const schema = {
         <h3 id="license" class="mb-4 scroll-mt-24">
           License
         </h3>
-        <p class="text-fg-muted">
-          Each source’s terms still apply when you access its data through Open
-          Waters. The source is identified by{" "}
-          <code class="text-fg">source</code> on every event and every vessel.
-          If you display or redistribute the data, include the required
-          attribution.
-        </p>
-      </div>
-      <div class="border-line mt-8 overflow-x-auto rounded-2xl border">
-        <table class="w-full min-w-lg text-sm">
-          <thead class="border-line bg-surface text-fg-faint border-b text-[11px] font-medium tracking-[0.12em] uppercase">
-            <tr>
-              <th scope="col" class="px-4 py-3 text-left font-medium">
-                Source
-              </th>
-              <th scope="col" class="px-4 py-3 text-left font-medium">
-                License
-              </th>
-              <th scope="col" class="px-4 py-3 text-left font-medium">
-                What you must do
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-line divide-y">
-            {licenses.map((row) => (
-              <tr>
-                <td class="text-fg-strong px-4 py-3 font-medium">
-                  {row.source}
-                </td>
-                <td class="px-4 py-3 whitespace-nowrap">
-                  {row.href ? (
-                    <a
-                      href={row.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {row.license}
-                    </a>
-                  ) : (
-                    row.license
-                  )}
-                </td>
-                <td class="text-fg-muted px-4 py-3">{row.obligation}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
       <section
         id="display-and-redistribution"
-        class="mt-10 max-w-3xl scroll-mt-24"
+        class="prose text-fg-muted mt-6 max-w-3xl scroll-mt-24"
       >
-        <h4 class="mb-4 text-xl font-semibold">
-          Displaying and redistributing AIS data
-        </h4>
-        <p class="text-fg-muted mb-4">
-          The source terms above apply to each feed. The{" "}
-          <a href="https://opendatacommons.org/licenses/odbl/1-0/">
-            Open Database License (ODbL)
-          </a>{" "}
-          applies to the volunteer aggregate. For that database, the obligations
-          depend on how you use it.
-        </p>
-        <ul class="text-fg-muted list-disc space-y-3 pl-5">
-          <li>
-            <strong>Show a map or publish a screenshot or report.</strong> If
-            your display uses the volunteer database, include a notice with the
-            map or in the caption or credits that travel with the image or
-            report. For example, “Contains information from the{" "}
-            <a href="#license">Open Waters AIS volunteer database</a>, available
-            under the{" "}
-            <a href="https://opendatacommons.org/licenses/odbl/1-0/">
-              Open Database License (ODbL)
-            </a>
-            .”
-          </li>
-          <li>
-            <strong>Keep data for internal use.</strong> An internal cache or
-            database used only within your organization does not by itself
-            trigger public share-alike obligations.
-          </li>
-          <li>
-            <strong>Publish an adapted database or a map made from it.</strong>{" "}
-            Public use of a derivative database triggers ODbL share-alike,
-            including when you publish a map made from that derivative database.
-            The license requires offering the derivative database or its changes
-            in machine-readable form.
-          </li>
-        </ul>
+        <h4>Displaying, storing, and redistributing AIS data</h4>
+        <DataTerms />
       </section>
       <p class="text-fg-faint mt-6 text-sm">
         The server and viewer are{" "}
