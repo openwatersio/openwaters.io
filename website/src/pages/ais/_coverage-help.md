@@ -7,3 +7,7 @@
 **How do I check whether a source is delayed?** The [network page](/ais/network) shows **Delay** by source and **Last** for when that source was last heard. A recent feed update can still carry an old position for a particular vessel. Check the vessel's timestamp as well. Partner snapshots, such as AISHub, can deliver positions later than a direct receiver.
 
 **Why does another provider show a different position?** Compare the same MMSI and report time. Providers can receive from different stations, refresh on different schedules, and use different rules for keeping or filtering old reports. The [API field guide](/api/ais/#interpreting-ais-fields) explains how to read the timestamp and handle position jumps.
+
+**Does a gap mean a ship went dark?** A gap means the network has no received position for that period. It can result from receiver coverage, missed messages, equipment problems, or a vessel ceasing to transmit. The last reported point only tells you where the vessel was heard. A gap alone cannot show that AIS was switched off deliberately.
+
+**Can a position or vessel identity be spoofed?** Yes. False AIS reports are possible, and sensor errors or duplicate MMSIs can also make a vessel appear to jump. Check the time and source, compare earlier and later reports, and corroborate with an independent source before drawing a conclusion. See the [U.S. Coast Guard AIS FAQ](https://www.navcen.uscg.gov/ais-frequently-asked-questions).
