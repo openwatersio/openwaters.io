@@ -3,6 +3,7 @@ import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
 import Icon from "../../components/Icon.astro";
 import AisNav from "../../components/ais/AisNav.astro";
+import { Content as AfterCheckout } from "./_after-checkout.md";
 import { formatPrice } from "../../utils/pricing-currency";
 import { CONTACT_EMAIL } from "../../utils/constants";
 
@@ -231,6 +232,10 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
   <section class="py-12 lg:py-16">
     <Container>
       <div class="max-w-3xl">
+        <h2 id="after-checkout" class="mb-4 scroll-mt-24">After checkout</h2>
+        <div class="prose text-fg-muted mb-12 max-w-none">
+          <AfterCheckout />
+        </div>
         <h2 class="mb-8">Questions</h2>
         <ul class="space-y-6">
           {questions.map((item) => (
