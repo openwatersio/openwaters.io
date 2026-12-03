@@ -120,7 +120,8 @@ const licenses = [
   {
     source: "aisstream.io",
     license: "no published terms",
-    obligation: "Best effort. source: aisstream.",
+    obligation:
+      "Best effort, until aisstream.io shuts down on 31 December 2026. source: aisstream.",
   },
 ];
 
@@ -132,7 +133,7 @@ const faq = [
   },
   {
     q: "How does coverage compare to aisstream.io?",
-    a: "Terrestrial coverage is strongest in the Nordics and wherever our volunteers run receivers. Elsewhere positions come from partner aggregates and run about a minute behind. Open Waters AIS also reads aisstream.io as an upstream when it is available. Check the map for local coverage and the network page for source delays.",
+    a: "Terrestrial coverage is strongest in the Nordics and wherever our volunteers run receivers. Elsewhere positions come from partner aggregates and run about a minute behind. Open Waters AIS also reads aisstream.io as an upstream until aisstream shuts down on 31 December 2026. Check the map for local coverage and the network page for source delays.",
   },
   {
     q: "How fresh are the positions?",
@@ -141,6 +142,11 @@ const faq = [
   {
     q: "Do I need an account or an API key?",
     a: "No account is required. The /v1/stream WebSocket accepts anonymous subscriptions without a token. The aisstream-compatible /v0/stream endpoint requires an Open Waters token as APIKey. Generate a token in your browser with no account or email; it never expires.",
+  },
+  {
+    q: "Is aisstream.io shutting down?",
+    a: "Yes. aisstream.io shuts down on 31 December 2026 (UTC) and has stopped issuing API keys. Open Waters AIS runs an aisstream-compatible endpoint, so an existing client keeps working with a new hostname and a free token.",
+    aisstream: true,
   },
   {
     q: "Can I switch from aisstream.io without rewriting my client?",
@@ -188,7 +194,7 @@ const schema = {
     description:
       "Live vessel positions from coastal authorities and volunteer receivers. Free for personal use.",
   }}
-  description="Open Waters AIS provides live ship positions from coastal authorities and volunteer receivers, an aisstream-compatible API, and an MCP server for Claude and ChatGPT."
+  description="Open Waters AIS provides live ship positions, an MCP server for Claude and ChatGPT, and a compatible API to switch to before aisstream.io shuts down on 31 Dec 2026."
   schema={schema}
 >
   <!-- Hero: the live map runs full bleed under the header and fades into the page -->
@@ -601,6 +607,15 @@ const schema = {
                   <>
                     {" "}
                     <a href="/ais/pricing/">See plans and pricing</a>.
+                  </>
+                )}
+                {item.aisstream && (
+                  <>
+                    {" "}
+                    <a href="/ais/alternatives/aisstream/">
+                      Compare the aisstream.io alternatives
+                    </a>
+                    .
                   </>
                 )}
               </p>
