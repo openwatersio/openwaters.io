@@ -1,0 +1,87 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Container from "./ui/Container.astro";
+import { aisComparisonHub, aisComparisons } from "../utils/ais-comparisons";
+
+interface Props {
+  competitor: keyof typeof aisComparisons;
+}
+
+const { competitor } = Astro.props;
+const { name, checked, intent, summary, rows, sections, sources } =
+  aisComparisons[competitor];
+const title = `Open Waters AIS vs ${name}`;
+---
+
+<MainLayout
+  title={title}
+  description={summary}
+  og={{ background: "ais", description: intent }}
+>
+  <Container class="max-w-4xl py-12 md:py-20">
+    <article class="prose max-w-none">
+      <h1>{title}</h1>
+      <p class="text-lead">{summary}</p>
+
+      <h2>At a glance</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-lg" aria-label={title}>
+          <thead>
+            <tr>
+              <th scope="col">What to compare</th>
+              <th scope="col">Open Waters AIS</th>
+              <th scope="col">{name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, openWaters, other]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td>
+                  <span aria-hidden="true" class="sr-only">
+                    Open Waters AIS:{" "}
+                  </span>
+                  {openWaters}
+                </td>
+                <td>
+                  <span aria-hidden="true" class="sr-only">
+                    {name}:{" "}
+                  </span>
+                  {other}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {sections.map(([heading, body]) => (
+        <section>
+          <h2>{heading}</h2>
+          <p>{body}</p>
+        </section>
+      ))}
+
+      <p>
+        <a href="/api/ais/">Try the Open Waters AIS API</a> or{" "}
+        <a href="/ais/pricing/">see plans and limits</a>.
+      </p>
+
+      <h2>Sources</h2>
+      <p>Documentation checked {checked}.</p>
+      <ul>
+        <li>
+          <a href="/api/ais/">Open Waters AIS API reference</a>
+        </li>
+        {sources.map(([label, href]) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <a href={aisComparisonHub}>See all AIS API comparisons</a>
+      </p>
+    </article>
+  </Container>
+</MainLayout>

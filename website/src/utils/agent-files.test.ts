@@ -217,7 +217,11 @@ for (const page of [
   "ais",
   "ais/signalk",
   "ais/ais-catcher",
+  "ais/compare",
+  "ais/vs/aishub",
   "ais/vs/aisstream",
+  "ais/vs/datalastic",
+  "ais/vs/vesselfinder",
   "ais/alternatives/aisstream",
   "ais/wikidata",
   "ais/contribute",
@@ -577,5 +581,21 @@ test(
     });
     if (withImages.length)
       assert.ok(local > 0, "no announcement image was built");
+  },
+);
+
+test(
+  "AIS comparison Markdown identifies the provider in table values",
+  { skip },
+  () => {
+    for (const [slug, name] of [
+      ["aishub", "AISHub"],
+      ["datalastic", "Datalastic"],
+      ["vesselfinder", "VesselFinder API"],
+    ]) {
+      const markdown = read(`ais/vs/${slug}/index.md`);
+      assert.ok(markdown.includes("Open Waters AIS: "));
+      assert.ok(markdown.includes(`${name}: `));
+    }
   },
 );
