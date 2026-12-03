@@ -4,6 +4,7 @@ import Container from "../../components/ui/Container.astro";
 import Icon from "../../components/Icon.astro";
 import AisNav from "../../components/ais/AisNav.astro";
 import { Content as AfterCheckout } from "./_after-checkout.md";
+import { Content as CommercialUse } from "./_commercial-use.md";
 import { formatPrice } from "../../utils/pricing-currency";
 import { CONTACT_EMAIL } from "../../utils/constants";
 
@@ -78,10 +79,6 @@ const questions = [
   {
     q: "Can I try it first?",
     a: "The anonymous stream is free without an account. Paid plans include a 30-day trial with full limits. Your card is charged when the trial ends unless you cancel.",
-  },
-  {
-    q: "Do I need to pay for a commercial product?",
-    a: "Commercial use requires a paid plan or qualifying receiver contributions. Contributors get free commercial use within contributor limits and a discount on higher limits.",
   },
   {
     q: "Is there a per-message charge?",
@@ -235,6 +232,12 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         <h2 id="after-checkout" class="mb-4 scroll-mt-24">After checkout</h2>
         <div class="prose text-fg-muted mb-12 max-w-none">
           <AfterCheckout />
+        </div>
+        <h2 id="commercial-use" class="mb-4 scroll-mt-24">
+          Do I need commercial access?
+        </h2>
+        <div class="prose text-fg-muted mb-12 max-w-none">
+          <CommercialUse />
         </div>
         <h2 class="mb-8">Questions</h2>
         <ul class="space-y-6">

@@ -31,6 +31,8 @@ Open Waters is the wrong tool for navigation of any kind, for ocean currents oth
 
 ## Pricing
 
+- [AIS commercial access](https://openwaters.io/ais/pricing/#commercial-use): examples of personal projects, cost-covering donations, and projects that should check their eligibility.
+
 Tides, charts, sky, and bathymetry are free to use, with no accounts, keys, or metering. Open Waters AIS is free for personal use; commercial use needs a paid plan or qualifying receiver contributions.
 
 - Code: the libraries (Slackwater engine, Almanac, Crowd Depth, the tide database's code) are MIT, which permits commercial use. The Slackwater and Open Waters apps are GPL-3.0. aiscast and Stillwell are AGPL-3.0, and aiscast's Signal K plugin is MIT. Seamap's pipeline is GPL-3.0 with an MIT style package whose chart symbols are used with permission, and Seascape's pipeline is BSD-3-Clause. Each project's code, data and service terms: https://openwaters.io/license/
