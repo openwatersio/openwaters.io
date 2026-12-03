@@ -1,6 +1,8 @@
 ## What you can ask
 
-**Track your fleet.** Where was MMSI 257123000 last heard? What destination and ETA did Viking Cinderella report? Where did she sail yesterday? Which of these ten vessels has not reported in the last half hour?
+**Track your fleet.** Where was MMSI 257123000 last heard? What destination and ETA did Viking Cinderella report? Which of these ten vessels has not reported in the last half hour?
+
+**Explore track history.** Where did Viking Cinderella sail yesterday? Show the track for MMSI 257123000 over the past week and mark gaps where the vessel went unheard. Plot that track from 08:00 to 12:00 UTC yesterday, with at most one position every five minutes.
 
 **Monitor your waters.** What is in the port of Rotterdam right now? List the tankers in the Great Belt. Is anything within five miles of 59.9 N, 10.7 E? What is around the ferry Pearl Seaways?
 
@@ -94,6 +96,8 @@ The server provides six read-only tools.
 | `search_vessels_by_name` | MMSIs and last known positions for vessels whose names contain the search text, regardless of when they last reported.                                                        |
 | `get_vessel_track`       | Positions heard from one vessel, oldest first, with gaps marked in the default track. Covers the last 24 hours by default or a requested span of up to 366 days.              |
 | `get_coverage`           | Reporting sources and stations, feed delays, and vessel counts for an area. Counts cover the last 30 minutes by default. Use `max_age` to include older reports.              |
+
+Track history by MMSI is available without a token. The 366-day limit is the maximum span of one request. The returned track covers only the positions the network recorded for that vessel and can have gaps. For anonymous and personal calls with evenly spaced intervals, requests reaching back more than 48 hours have their sampling interval rounded up to whole minutes.
 
 A track returns up to 50 positions by default. Set `limit` to request up to 200 positions per call, even for a 366-day range. The default track keeps the points that show the shape of the route. If the server simplifies it further or leaves out older positions to stay within its limits, it sets `truncated`. With `interval_minutes`, it keeps the newest positions when more match than the limit. Request a shorter time range for more detail.
 
