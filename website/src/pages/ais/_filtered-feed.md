@@ -107,3 +107,15 @@ The endpoint returns an empty array until an allowed live position arrives. Stat
 For a web app, route `/api/vessels` through the same origin as your frontend and call `fetch("/api/vessels")`. For mobile, use the HTTPS URL of your backend. The example binds to loopback for local use. Put it behind your application's HTTPS proxy and apply your app's access rules when deploying it.
 
 Keep `source` with each position for attribution. For this filtered feed, credit [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/terms-of-service/) and link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Indicate any changes you made to the data. See [display and redistribution](/ais/#display-and-redistribution) for where those credits belong.
+
+### Can each install have its own AIS token?
+
+Yes, for **personal access**. An app can generate an Ed25519 key pair on each install and register it with [`POST /v1/keys`](/api/ais/#post-v1-keys). AIS issues a personal token for that key. Sign registration requests with the private key, store the private key and token in the device's secure storage, and reuse them across launches. Personal tokens have no built-in expiry and are subject to [personal-tier limits](/api/ais/#limits).
+
+Self-serve registration issues personal tokens only. It cannot create a per-install credential with your paid plan's limits or transfer a receiver's contributor access to each install. For a web or mobile app using a shared paid or contributor token, keep that token in your backend's secret storage and authenticate users to your own API. Send the AIS token upstream in the `Authorization: Bearer <token>` header where supported. Keep it out of app bundles, source control, logs, and client-visible URLs.
+
+### When to use vessel tiles
+
+Use [vessel tiles](/api/ais/#get-v1-vessels-tiles-json) for a map that loads positions as users pan and zoom. For an anonymous map, point a vector source at `https://ais.openwaters.io/v1/vessels/tiles.json` and render the `vessels` source layer. Refresh the tiles periodically for newer positions and use `age_s` to show how old a report is. Tiles are snapshots and may thin crowded areas at low zoom.
+
+Use the [filtered backend feed](#filter-sources) when your app needs a source allowlist, individual reports for alerts, or control over what each client receives. Vessel tiles carry a `source` property but have no server-side source allowlist. Hiding features in a map style still sends those features to the client. If your use requires a token, avoid putting it in a client-side TileJSON URL. TileJSON forwards its `key` query parameter to every tile URL. Keep the token upstream of your backend and apply your app's access rules before serving data.
