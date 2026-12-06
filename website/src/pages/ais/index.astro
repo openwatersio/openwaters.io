@@ -1,5 +1,6 @@
 ---
 import { Content as CoverageHelp } from "./_coverage-help.md";
+import { aisStartingPriceUSD } from "./_plans";
 import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
 import Icon from "../../components/Icon.astro";
@@ -86,7 +87,7 @@ const health = [
 const faq = [
   {
     q: "Is Open Waters AIS free?",
-    a: "Personal use is free. Read the live stream anonymously or get a free personal token for higher limits. Qualifying receiver contributors get higher limits and can use the service commercially within those limits. Self-serve commercial plans start at $49 per month.",
+    a: `Personal use is free. Read the live stream anonymously or get a free personal token for higher limits. Qualifying receiver contributors get higher limits and can use the service commercially within those limits. Self-serve commercial plans start at ${aisStartingPriceUSD} per month.`,
     pricing: true,
   },
   {

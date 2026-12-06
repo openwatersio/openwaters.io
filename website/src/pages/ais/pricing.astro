@@ -6,79 +6,19 @@ import AisNav from "../../components/ais/AisNav.astro";
 import { Content as AfterCheckout } from "./_after-checkout.md";
 import { Content as CommercialUse } from "./_commercial-use.md";
 import { formatPrice } from "../../utils/pricing-currency";
+import {
+  aisPlans,
+  aisStartingPrice,
+  aisStartingPriceUSD,
+  aisTrialDays,
+} from "./_plans";
 import { CONTACT_EMAIL } from "../../utils/constants";
 
 const REPO = "https://github.com/openwatersio/aiscast";
-// Checkout goes through Stripe Payment Links, one per plan and billing period.
-// Stripe charges each buyer in their local currency.
-const plans = [
-  {
-    name: "Personal",
-    summary: "For hobby projects, students, and non-commercial research.",
-    vessels: "50 vessels",
-    area: "400 square degrees",
-    streams: "2 streams",
-    messages: "50 messages/s per stream",
-    price: 0,
-    cta: "Get a free token",
-    href: "/ais/token/",
-  },
-  {
-    name: "Fleet",
-    summary: "Specific vessels worldwide by MMSI or IMO.",
-    vessels: "500 vessel IDs",
-    area: "MMSI/IMO only",
-    streams: "5 streams",
-    messages: "unlimited messages",
-    price: 49,
-    annual: 490,
-    cta: "Start a trial",
-    href: "https://buy.stripe.com/aFa9AV50Tab47CT3ZLbo406",
-    yearlyHref: "https://buy.stripe.com/4gM3cxbph3MG2izfItbo407",
-  },
-  {
-    name: "Region",
-    summary: "Follow traffic in your region or subscribe by MMSI or IMO.",
-    vessels: "2,000 vessel IDs",
-    area: "2,500 square degrees",
-    streams: "10 streams",
-    messages: "unlimited messages",
-    price: 99,
-    annual: 990,
-    cta: "Start a trial",
-    href: "https://buy.stripe.com/28E4gB2SLgzs7CT67Tbo405",
-    yearlyHref: "https://buy.stripe.com/00wfZjald0AucXd1RDbo408",
-  },
-  {
-    name: "World",
-    summary: "All vessels worldwide without vessel or area limits.",
-    vessels: "Unlimited vessels",
-    area: "any area",
-    streams: "10 streams",
-    messages: "unlimited messages",
-    price: 199,
-    annual: 1990,
-    cta: "Start a trial",
-    href: "https://buy.stripe.com/6oU7sNdxpgzs6yPgMxbo403",
-    yearlyHref: "https://buy.stripe.com/3cI00lctl3MG9L1fItbo409",
-  },
-  {
-    name: "Custom",
-    summary: "Custom limits and an SLA for your business.",
-    vessels: "custom vessel limit",
-    area: "custom area",
-    streams: "custom stream limit",
-    messages: "unlimited messages",
-    price: 499,
-    cta: "Contact us",
-    href: "/contact/",
-  },
-];
-
 const questions = [
   {
     q: "Can I try it first?",
-    a: "The anonymous stream is free without an account. Fleet, Region, and World include a 30-day trial with the plan’s full limits. Your card is charged when the trial ends unless you cancel.",
+    a: `The anonymous stream is free without an account. Fleet, Region, and World include a ${aisTrialDays}-day trial with the plan’s full limits. Your card is charged when the trial ends unless you cancel.`,
   },
   {
     q: "Is there a per-message charge?",
@@ -90,7 +30,7 @@ const questions = [
   },
   {
     q: "Can I pay annually?",
-    a: "Yes. For Fleet, Region, and World, annual billing costs the equivalent of 10 monthly payments.",
+    a: "Yes. Select the annual price for Fleet, Region, or World to start an annual subscription.",
   },
   {
     q: "How do I arrange invoicing or a contract?",
@@ -104,7 +44,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
 <MainLayout
   title="Open Waters AIS pricing"
   image="/og/ais.png"
-  description="Free for personal use and qualifying receiver contributors. Commercial plans start at $49 per month."
+  description={`Free for personal use and qualifying receiver contributors. Commercial plans start at ${aisStartingPriceUSD} per month.`}
 >
   <section class="py-12 lg:py-16">
     <Container>
@@ -113,7 +53,9 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         <h1 class="mb-5">Pricing</h1>
         <p class="text-lead mb-8">
           Free for personal use and qualifying contributors. Commercial plans
-          start at <span data-price="49">$49</span> per month.
+          start at{" "}
+          <span data-price={aisStartingPrice}>{aisStartingPriceUSD}</span> per
+          month.
         </p>
       </div>
     </Container>
@@ -141,7 +83,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         />
       </a>
       <div class="grid xl:grid-cols-5 xl:gap-y-4">
-        {plans.map((plan) => (
+        {aisPlans.map((plan) => (
           <section
             class:list={[
               "border-line grid min-w-0 grid-cols-2 gap-5 px-5 py-6 xl:row-span-7 xl:grid-cols-1 xl:grid-rows-subgrid",
@@ -220,8 +162,8 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         ))}
       </div>
       <p class="text-fg-faint mt-4 text-sm text-center">
-        Paid plans include commercial use. Fleet, Region, and World include a
-        30-day trial. <a href="/api/ais/#limits">Full access limits</a>.
+        {`Paid plans include commercial use. Fleet, Region, and World include a ${aisTrialDays}-day trial.`}{" "}
+        <a href="/api/ais/#limits">Full access limits</a>.
       </p>
     </Container>
   </section>
@@ -233,6 +175,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
           After checkout
         </h2>
         <div class="prose text-fg-muted mb-12 max-w-none">
+          <p>{`Fleet, Region, and World include a ${aisTrialDays}-day trial with the plan’s full limits.`}</p>
           <AfterCheckout />
         </div>
         <h2 id="commercial-use" class="mb-4 scroll-mt-24">

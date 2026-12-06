@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { aisStartingPriceUSD, aisTrialDays } from "../pages/ais/_plans.ts";
 import { faqPage, jsonLd, organization, website } from "./schema.ts";
 
 test("jsonLd: a value cannot close the script tag", () => {
@@ -47,9 +48,8 @@ test("organization: public service offers distinguish free access from paid comm
   )!;
   assert.ok(commercial);
   assert.ok(!("price" in commercial));
-  assert.match(commercial.description, /Paid.*\$49/);
-  // Matches the trial length on the pricing page.
-  assert.match(commercial.description, /30-day trial/);
+  assert.ok(commercial.description.includes(`${aisStartingPriceUSD} a month`));
+  assert.ok(commercial.description.includes(`${aisTrialDays}-day trial`));
   assert.equal(commercial.url, "https://openwaters.io/ais/pricing/");
 });
 
