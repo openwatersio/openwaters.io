@@ -1,10 +1,10 @@
-Connect to `wss://ais.openwaters.io/v1/stream`, send a `subscribe` frame, and every AIS message from the area or vessels you asked for arrives as a JSON text frame. Add `?key=<token>` or `Authorization: Bearer` for higher limits and publishing.
+Connect to `wss://ais.openwaters.io/v1/stream`, send a `subscribe` frame, and every AIS message from the area or vessels you asked for arrives as a JSON text frame. Add `?key=<token>` or `Authorization: Bearer` for higher limits. Use a personal token to publish receiver data.
 
 ### Messages you send
 
 #### `subscribe`
 
-Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it is inside any box or from any listed vessel, and MMSI matches include positionless messages such as static data. No events arrive until the first subscribe, and sending another replaces the subscription.
+Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it is inside any box or from any listed vessel, and MMSI matches include positionless messages such as static data. Contributor and partner tokens can also subscribe by IMO number using `imo`. Each IMO counts toward the same list limit as an MMSI. No events arrive until the first subscribe, and sending another replaces the subscription.
 
 ```json
 {"type": "subscribe", "bbox": [[41.2, -71.2, 42.0, -70.0], [58.5, 9.5, 60.5, 11.5]]}
@@ -12,7 +12,7 @@ Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it i
 {"type": "subscribe", "bbox": [[41.2, -71.2, 42.0, -70.0]], "mmsi": [368168720], "snapshot": true}
 ```
 
-Bounding boxes are `[minLat, minLon, maxLat, maxLon]`. Total box area and the number of MMSIs are capped by your tier (see Limits); a subscription over the cap gets an `error` frame and leaves the current subscription unchanged. Omitting both `bbox` and `mmsi` means everything, which only a token without an `area` cap may do.
+Bounding boxes are `[minLat, minLon, maxLat, maxLon]`. Total box area and the number of MMSIs are capped by your tier (see Limits); a subscription over the cap gets an `error` frame and leaves the current subscription unchanged. Omitting `bbox`, `mmsi`, and `imo` means everything, which only a token without an `area` cap may do.
 
 Subscriptions have no source selector. To restrict what your application uses, [filter the events you receive by `source`](/ais/build/#filter-sources).
 

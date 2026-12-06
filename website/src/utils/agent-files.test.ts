@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { aisStartingPriceUSD, aisTrialDays } from "../pages/ais/_plans.ts";
 import { pageToMarkdown } from "./markdown.ts";
 
 // Checks the built site, so it only runs after `npm run build`. CI never
@@ -327,6 +328,18 @@ test("/ais/ describes the service and its questions", { skip }, () => {
       `answer not rendered: ${q.name}`,
     );
   }
+});
+
+test("AIS pages agree on the advertised starting price", { skip }, () => {
+  for (const route of ["ais", "ais/pricing", "ais/vs/aisstream"]) {
+    const visible = pageToMarkdown(read(`${route}/index.html`));
+    assert.ok(
+      visible.includes(`start at ${aisStartingPriceUSD} per month`),
+      route,
+    );
+  }
+  const pricing = pageToMarkdown(read("ais/pricing/index.html"));
+  assert.ok(pricing.includes(`World include a ${aisTrialDays}-day trial`));
 });
 
 test("/ais/mcp/ is the MCP server's page", { skip }, () => {

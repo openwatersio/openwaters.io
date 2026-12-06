@@ -2,7 +2,7 @@ To keep the service sustainable, we have limits on how much data you can request
 
 **Contributor** limits unlock when at least 1,000 messages the network had not already heard are credited to a token’s stations or to a UDP network in a rolling 24 hours. For UDP, feed and read using the same public IPv4 address or IPv6 /64. Stations sending their own position as `!AIVDO` over UDP must switch to an authenticated feed to earn the tier. The tier lapses below that threshold and returns when you qualify again. Operators whose own receiver contribution qualifies can use the service commercially at no cost within the tier limits. Follow each [data source’s license and attribution requirements](/ais/#license).
 
-**Need more?** [Email us](mailto:hello@openwaters.io) with what you are building.
+Anonymous and Personal access are free for non-commercial use. [Get a free personal token](/ais/token/) for higher limits. For commercial use or higher limits, [compare AIS plans](/ais/pricing/). You can start a Fleet, Region, or World trial online or contact us about a Custom plan.
 
 |                                        | Anonymous     | Personal | Contributor | Partner / admin |
 | -------------------------------------- | ------------- | -------- | ----------- | --------------- |
@@ -11,7 +11,9 @@ To keep the service sustainable, we have limits on how much data you can request
 | Subscribed area (sq °)                 | 100           | 400      | unlimited   | as issued       |
 | Vessels followed by MMSI per stream    | 10            | 50       | 200         | as issued       |
 | Raw NMEA feed                          | no            | no       | yes         | yes             |
-| Publish                                | no            | yes      | yes         | yes             |
+| Publish                                | no            | yes      | yes         | admin only      |
+
+Paid plans use partner tokens. Fleet follows specific vessels by MMSI or IMO. Region and World also support area subscriptions. See the [pricing page](/ais/pricing/#plans) for each plan’s stream, area, and vessel-list limits. The `welcome` frame reports the limits on your token.
 
 - 32 concurrent streams per network address across all tokens, and 20 WebSocket connects per minute per address.
 - 120 requests per minute per address on the HTTP endpoints, and 10 per minute on `POST /v1/keys` and in-band `register`.

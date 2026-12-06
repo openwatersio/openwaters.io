@@ -1,4 +1,5 @@
 ---
+import { aisStartingPriceUSD } from "../_plans";
 import MainLayout from "../../../layouts/MainLayout.astro";
 import Container from "../../../components/ui/Container.astro";
 import Icon from "../../../components/Icon.astro";
@@ -152,8 +153,9 @@ const article = {
         needs a hostname change and an Open Waters AIS token in its{" "}
         <code class="bg-surface rounded px-1">APIKey</code> field. Beyond the
         live WebSocket feed both services offer, Open Waters AIS adds historical
-        vessel tracks over REST, current vessel lookups, and commercial access
-        by arrangement.
+        vessel tracks over REST and current vessel lookups. Personal access is
+        free, and <a href="/ais/pricing/">commercial plans</a>{" "}
+        {`start at ${aisStartingPriceUSD} per month.`}
       </p>
       <p class="text-fg-muted mb-8">
         aisstream.io shuts down on 31 December 2026 (UTC) and has stopped

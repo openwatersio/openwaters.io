@@ -44,8 +44,9 @@ import { CONTACT_EMAIL } from "../utils/constants";
         <hr />
 
         <p>
-          If you want to learn more or talk about ways to contribute,{" "}
-          <a href="/contact/">get in touch.</a>
+          If you want to learn more or talk about ways to contribute, email{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or visit the{" "}
+          <a href="/contact/">contact page</a>.
         </p>
         <p>
           Cheers!
@@ -57,14 +58,12 @@ import { CONTACT_EMAIL } from "../utils/constants";
 
         <h2 class="mt-12 mb-6">Is it free?</h2>
         <p class="mb-4">
-          Yes. Everything on this site is free to use: the tide predictions and
-          the API behind them, the live AIS stream, the chart tiles, and the
-          code for all of it. There are no plans or accounts to set up. The
-          tides API has a per-address limit that keeps it healthy, and the AIS
-          stream has a free personal token that raises yours and never expires.
-          If you are building a product on it and need more,{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`}>email me</a> and we'll work
-          something out.
+          Tide predictions, the tides API, and chart tiles are free to use. Open
+          Waters AIS is free for personal use, and you can{" "}
+          <a href="/ais/token/">get a free personal token</a> for higher API
+          limits. Qualifying receiver contributors get free commercial access
+          within contributor limits. For other commercial use,{" "}
+          <a href="/ais/pricing/">compare AIS plans and pricing</a>.
         </p>
         <p class="mb-4">
           All of the code is open source and usable commercially. Most libraries
