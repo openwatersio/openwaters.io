@@ -14,19 +14,19 @@ const REPO = "https://github.com/openwatersio/aiscast";
 const plans = [
   {
     name: "Personal",
-    summary: "Free for non-commercial use, hobbyists, and researchers.",
+    summary: "For hobby projects, students, and non-commercial research.",
     vessels: "50 vessels",
-    area: "400° square",
+    area: "400 square degrees",
     streams: "2 streams",
     messages: "50 messages/s per stream",
     price: 0,
-    cta: "Get a token",
+    cta: "Get a free token",
     href: "/ais/token/",
   },
   {
     name: "Fleet",
     summary: "Specific vessels worldwide by MMSI or IMO.",
-    vessels: "500 vessels",
+    vessels: "500 vessel IDs",
     area: "MMSI/IMO only",
     streams: "5 streams",
     messages: "unlimited messages",
@@ -38,9 +38,9 @@ const plans = [
   },
   {
     name: "Region",
-    summary: "All vessels within your specified region.",
-    vessels: "2,000 vessels",
-    area: "2,500° square",
+    summary: "Follow traffic in your region or subscribe by MMSI or IMO.",
+    vessels: "2,000 vessel IDs",
+    area: "2,500 square degrees",
     streams: "10 streams",
     messages: "unlimited messages",
     price: 99,
@@ -78,7 +78,7 @@ const plans = [
 const questions = [
   {
     q: "Can I try it first?",
-    a: "The anonymous stream is free without an account. Paid plans include a 30-day trial with full limits. Your card is charged when the trial ends unless you cancel.",
+    a: "The anonymous stream is free without an account. Fleet, Region, and World include a 30-day trial with the plan’s full limits. Your card is charged when the trial ends unless you cancel.",
   },
   {
     q: "Is there a per-message charge?",
@@ -90,7 +90,7 @@ const questions = [
   },
   {
     q: "Can I pay annually?",
-    a: "Yes. Annual billing costs the equivalent of 10 monthly payments.",
+    a: "Yes. For Fleet, Region, and World, annual billing costs the equivalent of 10 monthly payments.",
   },
   {
     q: "How do I arrange invoicing or a contract?",
@@ -220,8 +220,8 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         ))}
       </div>
       <p class="text-fg-faint mt-4 text-sm text-center">
-        Paid plans include commercial use and a 30-day trial.{" "}
-        <a href="/api/ais/#limits">Full access limits</a>.
+        Paid plans include commercial use. Fleet, Region, and World include a
+        30-day trial. <a href="/api/ais/#limits">Full access limits</a>.
       </p>
     </Container>
   </section>
@@ -229,7 +229,9 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
   <section class="py-12 lg:py-16">
     <Container>
       <div class="max-w-3xl">
-        <h2 id="after-checkout" class="mb-4 scroll-mt-24">After checkout</h2>
+        <h2 id="after-checkout" class="mb-4 scroll-mt-24">
+          After checkout
+        </h2>
         <div class="prose text-fg-muted mb-12 max-w-none">
           <AfterCheckout />
         </div>
