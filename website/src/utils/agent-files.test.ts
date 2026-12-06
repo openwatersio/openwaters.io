@@ -259,7 +259,7 @@ for (const [page, image] of [
   });
 }
 
-test("homepage Organization schema has a contactPoint", { skip }, () => {
+test("homepage Organization contact and profiles", { skip }, () => {
   const html = read("index.html");
   const blocks = [
     ...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
@@ -269,6 +269,10 @@ test("homepage Organization schema has a contactPoint", { skip }, () => {
   assert.equal(org.contactPoint["@type"], "ContactPoint");
   assert.ok(org.contactPoint.email);
   assert.ok(org.contactPoint.contactType);
+  assert.deepEqual(org.sameAs, [
+    "https://github.com/openwatersio",
+    "https://www.linkedin.com/company/openwatersio/",
+  ]);
 });
 
 test(

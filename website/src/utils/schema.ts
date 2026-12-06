@@ -55,7 +55,10 @@ export const organization = (email: string) => ({
   },
   description:
     "Open source tools and data for understanding and navigating the sea.",
-  sameAs: ["https://github.com/openwatersio"],
+  sameAs: [
+    "https://github.com/openwatersio",
+    "https://www.linkedin.com/company/openwatersio/",
+  ],
   makesOffer: [
     {
       "@type": "Offer",
