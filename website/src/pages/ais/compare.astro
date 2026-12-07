@@ -11,7 +11,7 @@ export const prerender = true;
 
 const title = "Compare AIS APIs and receiver networks";
 const description =
-  "Compare vessel tracking APIs and find where to feed your AIS receiver. Check signup, free and contributor access, and AIS data rights by network.";
+  "Compare vessel tracking APIs and find where to feed your AIS receiver. Check feed methods, AIS data access, and contributor rights by network.";
 const comparisonLinks = new Map([
   ["aishub", aisComparisons.aishub.href],
   ["vesselfinder", aisComparisons.vesselfinder.href],
@@ -23,10 +23,8 @@ const aisAggregators = (await loadAisAggregators()).map((entry) => ({
 const accessColumns = [
   ["free", "Free access"],
   ["research", "Research access"],
-  ["contributors", "Contributor API or feed"],
-  ["commercial", "Commercial use"],
-  ["shareElsewhere", "Your data rights"],
-  ["redistribute", "Redistribute network data"],
+  ["contributors", "Contributor API"],
+  ["shareElsewhere", "Data rights"],
 ] as const;
 const statusLabels = {
   yes: "Yes",
@@ -99,13 +97,7 @@ const statusLabels = {
         </p>
         <h2 id="ais-aggregators">Where to feed your AIS receiver</h2>
         <p>
-          Compare AIS aggregators that take reports from volunteer receivers.
-          Some offer network data in return, while others provide station
-          statistics or a subscription. Use the provider’s setup instructions
-          for the current host and port.
-        </p>
-        <p>
-          <a href={aisAggregatorRepository}>View directory source</a>
+          <a href={aisAggregatorRepository}>Full directory on GitHub</a>
           {" · "}
           <a
             href={`${aisAggregatorRepository}/issues/new?template=ais-aggregator.yml`}
@@ -114,27 +106,25 @@ const statusLabels = {
           </a>
         </p>
         <p>
-          Free access describes what you can use without feeding or paying.
-          Contributor access describes what you get back for feeding.
+          Free access covers what you can use without feeding or paying.
           Unconfirmed means we could not verify the answer in public
           documentation.
         </p>
       </div>
       <div
-        class="overflow-x-auto"
+        class="mx-auto max-w-6xl overflow-x-auto"
         tabindex="0"
         role="region"
         aria-labelledby="ais-aggregators"
       >
-        <table class="min-w-[72rem]">
+        <table class="min-w-[48rem]">
           <thead>
             <tr>
               <th scope="col">Network</th>
-              <th scope="col">Feed method &amp; signup</th>
+              <th scope="col">Feed method</th>
               {accessColumns.map(([, heading]) => (
                 <th scope="col">{heading}</th>
               ))}
-              <th scope="col">Other benefits</th>
             </tr>
           </thead>
           <tbody>
@@ -142,9 +132,6 @@ const statusLabels = {
               ({
                 name,
                 protocols,
-                signup,
-                benefit,
-                benefitSourceUrl,
                 setupUrl,
                 comparison,
                 access,
@@ -166,10 +153,11 @@ const statusLabels = {
                     )}
                   </th>
                   <td>
-                    <strong>{protocols}</strong>
-                    <div>{signup}</div>
-                    <a href={setupUrl} aria-label={`Setup for ${name}`}>
-                      Setup
+                    <a
+                      href={setupUrl}
+                      aria-label={`${protocols} setup for ${name}`}
+                    >
+                      {protocols}
                     </a>
                   </td>
                   {accessColumns.map(([key]) => {
@@ -198,13 +186,6 @@ const statusLabels = {
                       </td>
                     );
                   })}
-                  <td>
-                    {benefitSourceUrl ? (
-                      <a href={benefitSourceUrl}>{benefit}</a>
-                    ) : (
-                      benefit
-                    )}
-                  </td>
                 </tr>
               ),
             )}

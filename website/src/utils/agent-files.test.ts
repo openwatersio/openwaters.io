@@ -639,16 +639,22 @@ test(
       );
     }
     assert.doesNotMatch(html, /Needs verification/);
-    for (const heading of [
+    const headings = [...html.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(
+      ([, heading]) => heading,
+    );
+    assert.deepEqual(headings, [
+      "Network",
+      "Feed method",
       "Free access",
       "Research access",
-      "Your data rights",
-      "Redistribute network data",
-    ]) {
-      assert.ok(html.includes(`scope="col">${heading}</th>`), heading);
-    }
+      "Contributor API",
+      "Data rights",
+    ]);
+    assert.match(
+      html,
+      /href="https:\/\/github\.com\/openwatersio\/awesome-ais-aggregators">Full directory on GitHub<\/a>/,
+    );
     assert.match(html, /Unconfirmed/);
-    assert.doesNotMatch(html, /scope="col">Last checked/);
     assert.match(
       html,
       /github\.com\/openwatersio\/awesome-ais-aggregators\/issues\/new\?template=ais-aggregator\.yml/,
