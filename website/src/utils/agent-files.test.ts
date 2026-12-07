@@ -615,3 +615,51 @@ test(
     }
   },
 );
+
+test(
+  "AIS aggregator directory connects setup, comparisons and corrections",
+  { skip },
+  () => {
+    const html = read("ais/compare/index.html");
+    assert.match(html, /id="ais-aggregators"/);
+    const firstNetwork = html.match(
+      /<tbody>\s*<tr>\s*<th scope="row">([^<]+)/,
+    )?.[1];
+    assert.equal(firstNetwork?.trim(), "Open Waters AIS");
+    assert.match(
+      html,
+      /href="https:\/\/docs\.airframes\.io\/docs\/feeding\/ais\/"/,
+    );
+    for (const slug of ["aishub", "vesselfinder"]) {
+      assert.match(
+        html,
+        new RegExp(
+          `href="/ais/vs/${slug}/" aria-label="Compare Open Waters AIS and`,
+        ),
+      );
+    }
+    assert.doesNotMatch(html, /Needs verification/);
+    for (const heading of [
+      "Free access",
+      "Research access",
+      "Your data rights",
+      "Redistribute network data",
+    ]) {
+      assert.ok(html.includes(`scope="col">${heading}</th>`), heading);
+    }
+    assert.match(html, /Unconfirmed/);
+    assert.doesNotMatch(html, /scope="col">Last checked/);
+    assert.match(
+      html,
+      /github\.com\/openwatersio\/awesome-ais-aggregators\/issues\/new\?template=ais-aggregator\.yml/,
+    );
+    assert.match(
+      read("ais/contribute/index.html"),
+      /href="\/ais\/compare\/#ais-aggregators"/,
+    );
+    assert.match(
+      read("ais/compare/index.md"),
+      /Where to feed your AIS receiver/,
+    );
+  },
+);

@@ -6,6 +6,7 @@ import Icon from "../../components/Icon.astro";
 import AisNav from "../../components/ais/AisNav.astro";
 import AisStationDiagram from "../../components/ais/AisStationDiagram.astro";
 import AisCatcherGuiSetup from "../../components/ais/AisCatcherGuiSetup.astro";
+import { aisComparisonHub } from "../../utils/ais-comparisons";
 import { CONTACT_EMAIL } from "../../utils/constants";
 import { Content as ContributorAccess } from "./_contributor-access.md";
 
@@ -59,7 +60,11 @@ const methods = [
           network back.
         </p>
         <p class="text-fg-muted">
-          Choose the path that matches where you are starting.
+          Choose the path that matches where you are starting, or{" "}
+          <a class="underline" href={`${aisComparisonHub}#ais-aggregators`}>
+            compare networks that accept AIS feeds
+          </a>
+          .
         </p>
       </div>
       <div class="mt-8 grid gap-4 md:grid-cols-2">
