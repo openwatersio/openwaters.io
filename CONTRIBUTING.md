@@ -73,11 +73,17 @@ Before adding an Astro integration, check its Astro 7 peer dependency and licens
 
 ## Deployment
 
-Cloudflare Workers Builds creates preview versions for pull requests and deploys `main` for all three workers, each when its own directory changes. Each worker has its own Wrangler configuration:
+Cloudflare Workers Builds creates preview versions for pull requests and deploys `main` for all three workers, each when its own directory changes. Each has its own Wrangler configuration:
 
 - `website/wrangler.jsonc` deploys `openwaters-io` for `openwaters.io` and `www.openwaters.io`.
 - `api/wrangler.jsonc` deploys `openwaters-api` without a public route. The gateway reaches it through a service binding.
 - `gateway/wrangler.jsonc` deploys `openwaters-api-gateway`, which owns `api.openwaters.io`.
+
+The private `openwaters-og` renderer lives in `website/og-worker`. Run `npm run og:deploy -w website` to deploy it before releasing either caller. It has no public route. The website keeps serving `/share-card` and AIS keeps serving its existing `.png` routes. Each calls the renderer through its `OG` service binding and applies its own cache policy.
+
+A binding call posts JSON to `https://og.internal/render`. A site card supplies `title`, optional `description`, and an optional `background` of `bathymetry` or `ais`. AIS sends `layout: "ais"` with its stats, optional photo data URL, and credit. Slackwater can send `site: "slackwater"` and its `renderChartArtwork` result as `artwork`. PNG artwork preserves the React chart's text and fonts. The renderer also accepts inline SVG artwork and JPEG data URLs. Inputs are capped at 3 MB, with inline SVG capped at 250 KB.
+
+Run `npm run og:build -w website` and `npm run og:preview -w website -- --port 8797` to test the built worker. In another terminal run `TEST_OG_URL=http://localhost:8797 node --test website/og-worker/worker.test.ts`.
 
 A release in another repository doesn't push here, so `.github/workflows/updates-rebuild.yml` rebuilds production every six hours through a Workers Builds deploy hook, whose URL is the `CLOUDFLARE_DEPLOY_HOOK_URL` secret in the `deploy` environment. Run the workflow by hand to publish a release sooner.
 

@@ -12,6 +12,9 @@
     "astro": "^7.4.8",
     "prepare": "husky",
     "test": "node --test \"src/**/*.test.ts\"",
+    "og:build": "vite build --config og-worker/vite.config.ts",
+    "og:preview": "vite preview --config og-worker/vite.config.ts",
+    "og:deploy": "npm run og:build && wrangler deploy -c og-worker/dist/openwaters_og/wrangler.json",
     "og:ais": "node scripts/og-ais.mjs",
     "check:station-redirects": "node scripts/check-station-redirects.mjs",
     "check:codeblock": "node scripts/check-codeblock-token.mjs"
@@ -48,6 +51,7 @@
     "workers-og": "^0.0.27"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.69.1",
     "@cloudflare/workers-types": "^5.20261129.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -58,7 +62,8 @@
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "turndown": "^7.2.5"
+    "turndown": "^7.2.5",
+    "vite": "^8.3.8"
   },
   "lint-staged": {
     "**/*": "prettier --write --ignore-unknown"
