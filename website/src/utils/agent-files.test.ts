@@ -622,6 +622,10 @@ test(
   () => {
     const html = read("ais/compare/index.html");
     assert.match(html, /id="ais-aggregators"/);
+    const firstNetwork = html.match(
+      /<tbody>\s*<tr>\s*<th scope="row">([^<]+)/,
+    )?.[1];
+    assert.equal(firstNetwork?.trim(), "Open Waters AIS");
     assert.match(
       html,
       /href="https:\/\/docs\.airframes\.io\/docs\/feeding\/ais\/"/,

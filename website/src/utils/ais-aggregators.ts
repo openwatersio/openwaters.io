@@ -2,7 +2,7 @@ import { z } from "astro/zod";
 
 export const aisAggregatorRepository =
   "https://github.com/openwatersio/awesome-ais-aggregators";
-const release = "v1.1.0";
+const release = "v1.1.1";
 const directoryUrl = `${aisAggregatorRepository}/releases/download/${release}/aggregators.json`;
 
 const text = z.string().trim().min(1);
