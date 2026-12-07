@@ -11,7 +11,7 @@ export const prerender = true;
 
 const title = "Compare AIS APIs and receiver networks";
 const description =
-  "Compare vessel tracking APIs and find where to feed your AIS receiver. See feed protocols, signup requirements, and contributor benefits by network.";
+  "Compare vessel tracking APIs and find where to feed your AIS receiver. Check signup, free and contributor access, and AIS data rights by network.";
 const comparisonLinks = new Map([
   ["aishub", aisComparisons.aishub.href],
   ["vesselfinder", aisComparisons.vesselfinder.href],
@@ -20,99 +20,121 @@ const aisAggregators = (await loadAisAggregators()).map((entry) => ({
   ...entry,
   comparison: comparisonLinks.get(entry.id),
 }));
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
+const accessColumns = [
+  ["free", "Free access"],
+  ["research", "Research access"],
+  ["contributors", "Contributor API or feed"],
+  ["commercial", "Commercial use"],
+  ["shareElsewhere", "Your data rights"],
+  ["redistribute", "Redistribute network data"],
+] as const;
+const statusLabels = {
+  yes: "Yes",
+  conditional: "Conditional",
+  no: "No",
+  unconfirmed: "Unconfirmed",
+};
 ---
 
 <MainLayout title={title} description={description} og={{ background: "ais" }}>
-  <Container class="max-w-4xl py-12 md:py-20">
+  <Container class="max-w-7xl py-12 md:py-20">
     <article class="prose max-w-none">
-      <h1>{title}</h1>
-      <p class="text-lead">
-        Choose an AIS API based on what your application needs to do. A live
-        dashboard needs fresh reports, a lookup needs the right data for a known
-        ship, and a replay needs an archive that covers the route and dates.
-      </p>
-      <p>
-        Have an AIS receiver?{" "}
-        <a href="#ais-aggregators">Compare networks that accept AIS feeds</a>.
-      </p>
-      <h2>Live AIS streams and alternatives</h2>
-      <ul>
-        <li>
-          <a href="/api/ais/">Open Waters AIS</a> offers WebSocket and
-          server-sent events for live updates, plus HTTP snapshots and vessel
-          tracks.
-        </li>
-        <li>
-          aisstream.io shuts down on 31 December 2026 (UTC) and no longer issues
-          API keys.{" "}
-          <a href="/ais/vs/aisstream/">Open Waters AIS vs aisstream.io</a>{" "}
-          covers WebSocket compatibility and what to check when migrating an
-          existing client. See also{" "}
-          <a href="/ais/alternatives/aisstream/">aisstream.io alternatives</a>{" "}
-          for the shutdown notice and the other replacements.
-        </li>
-      </ul>
-      <h2>Snapshots, vessel lookups, and historical data</h2>
-      <ul>
-        {Object.values(aisComparisons).map(({ name, href, intent }) => (
+      <div class="mx-auto max-w-4xl">
+        <h1>{title}</h1>
+        <p class="text-lead">
+          Choose an AIS API based on what your application needs to do. A live
+          dashboard needs fresh reports, a lookup needs the right data for a
+          known ship, and a replay needs an archive that covers the route and
+          dates.
+        </p>
+        <p>
+          Have an AIS receiver?{" "}
+          <a href="#ais-aggregators">Compare networks that accept AIS feeds</a>.
+        </p>
+        <h2>Live AIS streams and alternatives</h2>
+        <ul>
           <li>
-            <a href={href}>Open Waters AIS vs {name}</a> — {intent}.
+            <a href="/api/ais/">Open Waters AIS</a> offers WebSocket and
+            server-sent events for live updates, plus HTTP snapshots and vessel
+            tracks.
           </li>
-        ))}
-      </ul>
-      <h2>What to check before choosing an AIS API</h2>
-      <ul>
-        <li>
-          <strong>Coverage and freshness.</strong> Sample the actual ports and
-          routes you care about. Compare position timestamps and check whether
-          offshore coverage requires satellite access.
-        </li>
-        <li>
-          <strong>Cost at your update rate.</strong> Calculate how many vessels,
-          reports, or polling requests your app will use on a typical day.
-        </li>
-        <li>
-          <strong>Data permissions.</strong> Check the terms for public display,
-          storage, and redistribution, and confirm any required attribution.
-        </li>
-      </ul>
-      <p>
-        <a href="/api/ais/">Try the Open Waters AIS API</a>
-      </p>
-      <h2 id="ais-aggregators">Where to feed your AIS receiver</h2>
-      <p>
-        Compare AIS aggregators that take reports from volunteer receivers. Some
-        offer network data in return, while others provide station statistics or
-        a subscription. Use the provider’s setup instructions for the current
-        host and port.
-      </p>
-      <p>
-        <a href={aisAggregatorRepository}>View directory source</a>
-        {" · "}
-        <a
-          href={`${aisAggregatorRepository}/issues/new?template=ais-aggregator.yml`}
-        >
-          Report a correction
-        </a>
-      </p>
+          <li>
+            aisstream.io shuts down on 31 December 2026 (UTC) and no longer
+            issues API keys.{" "}
+            <a href="/ais/vs/aisstream/">Open Waters AIS vs aisstream.io</a>{" "}
+            covers WebSocket compatibility and what to check when migrating an
+            existing client. See also{" "}
+            <a href="/ais/alternatives/aisstream/">aisstream.io alternatives</a>{" "}
+            for the shutdown notice and the other replacements.
+          </li>
+        </ul>
+        <h2>Snapshots, vessel lookups, and historical data</h2>
+        <ul>
+          {Object.values(aisComparisons).map(({ name, href, intent }) => (
+            <li>
+              <a href={href}>Open Waters AIS vs {name}</a> — {intent}.
+            </li>
+          ))}
+        </ul>
+        <h2>What to check before choosing an AIS API</h2>
+        <ul>
+          <li>
+            <strong>Coverage and freshness.</strong> Sample the actual ports and
+            routes you care about. Compare position timestamps and check whether
+            offshore coverage requires satellite access.
+          </li>
+          <li>
+            <strong>Cost at your update rate.</strong> Calculate how many
+            vessels, reports, or polling requests your app will use on a typical
+            day.
+          </li>
+          <li>
+            <strong>Data permissions.</strong> Check the terms for public
+            display, storage, and redistribution, and confirm any required
+            attribution.
+          </li>
+        </ul>
+        <p>
+          <a href="/api/ais/">Try the Open Waters AIS API</a>
+        </p>
+        <h2 id="ais-aggregators">Where to feed your AIS receiver</h2>
+        <p>
+          Compare AIS aggregators that take reports from volunteer receivers.
+          Some offer network data in return, while others provide station
+          statistics or a subscription. Use the provider’s setup instructions
+          for the current host and port.
+        </p>
+        <p>
+          <a href={aisAggregatorRepository}>View directory source</a>
+          {" · "}
+          <a
+            href={`${aisAggregatorRepository}/issues/new?template=ais-aggregator.yml`}
+          >
+            Report a correction
+          </a>
+        </p>
+        <p>
+          Free access describes what you can use without feeding or paying.
+          Contributor access describes what you get back for feeding.
+          Unconfirmed means we could not verify the answer in public
+          documentation.
+        </p>
+      </div>
       <div
         class="overflow-x-auto"
         tabindex="0"
         role="region"
         aria-labelledby="ais-aggregators"
       >
-        <table class="min-w-[42rem]">
+        <table class="min-w-[72rem]">
           <thead>
             <tr>
               <th scope="col">Network</th>
-              <th scope="col">Feed methods</th>
-              <th scope="col">How to join</th>
-              <th scope="col">Contributor benefits</th>
-              <th scope="col">Last checked</th>
+              <th scope="col">Feed method &amp; signup</th>
+              {accessColumns.map(([, heading]) => (
+                <th scope="col">{heading}</th>
+              ))}
+              <th scope="col">Other benefits</th>
             </tr>
           </thead>
           <tbody>
@@ -122,14 +144,15 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
                 protocols,
                 signup,
                 benefit,
+                benefitSourceUrl,
                 setupUrl,
-                checkedOn,
                 comparison,
-                needsVerification,
+                access,
+                receptionLicense,
               }) => (
                 <tr>
                   <th scope="row">
-                    <a href={setupUrl}>{name}</a>
+                    {name}
                     {comparison && (
                       <div>
                         <a
@@ -142,15 +165,44 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
                       </div>
                     )}
                   </th>
-                  <td>{protocols}</td>
-                  <td>{signup}</td>
-                  <td>{benefit}</td>
                   <td>
-                    <time datetime={checkedOn} class="whitespace-nowrap">
-                      {dateFormat.format(new Date(checkedOn))}
-                    </time>
-                    {needsVerification && (
-                      <div class="text-sm">Needs verification</div>
+                    <strong>{protocols}</strong>
+                    <div>{signup}</div>
+                    <a href={setupUrl} aria-label={`Setup for ${name}`}>
+                      Setup
+                    </a>
+                  </td>
+                  {accessColumns.map(([key]) => {
+                    const { status, detail, sourceUrl } = access[key];
+                    return (
+                      <td>
+                        {key === "shareElsewhere" && <div>Share elsewhere</div>}
+                        {sourceUrl ? (
+                          <a href={sourceUrl}>{statusLabels[status]}</a>
+                        ) : (
+                          <strong>{statusLabels[status]}</strong>
+                        )}
+                        {detail && <div>{detail}</div>}
+                        {key === "shareElsewhere" && (
+                          <div>
+                            Reception license{" · "}
+                            {receptionLicense ? (
+                              <a href={receptionLicense.sourceUrl}>
+                                {receptionLicense.detail}
+                              </a>
+                            ) : (
+                              "Unconfirmed"
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td>
+                    {benefitSourceUrl ? (
+                      <a href={benefitSourceUrl}>{benefit}</a>
+                    ) : (
+                      benefit
                     )}
                   </td>
                 </tr>
@@ -159,7 +211,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
           </tbody>
         </table>
       </div>
-      <p class="text-sm">
+      <p class="mx-auto max-w-4xl text-sm">
         Directory started from a{" "}
         <a href="https://docs.google.com/spreadsheets/d/1W9uuuS2tGHcNENm7Ze3M1UPl2u8tMZv2N_bID6x060Y/edit">
           community AIS aggregators spreadsheet

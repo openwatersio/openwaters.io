@@ -10,6 +10,19 @@ const entry = {
   benefit: "Station statistics.",
   setupUrl: "https://example.org/ais",
   checkedOn: "2026-12-07",
+  access: {
+    free: {
+      status: "yes",
+      detail: "Public map.",
+      sourceUrl: "https://example.org/map",
+    },
+    research: { status: "unconfirmed" },
+    contributors: { status: "unconfirmed" },
+    commercial: { status: "unconfirmed" },
+    shareElsewhere: { status: "unconfirmed" },
+    redistribute: { status: "unconfirmed" },
+  },
+  receptionLicense: null,
 };
 
 test("loads directory entries from a versioned GitHub release", async (t) => {
@@ -33,6 +46,16 @@ test("rejects a missing release or invalid directory entries", async (t) => {
     Response.json([{ ...entry, setupUrl: "javascript:alert(1)" }]),
     Response.json([{ ...entry, checkedOn: "2026-02-30" }]),
     Response.json([entry, { ...entry, name: "Another network" }]),
+    Response.json([{ ...entry, access: undefined }]),
+    Response.json([
+      {
+        ...entry,
+        access: {
+          ...entry.access,
+          free: { status: "yes", detail: "Public map." },
+        },
+      },
+    ]),
   ];
   t.mock.method(globalThis, "fetch", async () => responses.shift());
 
@@ -42,6 +65,8 @@ test("rejects a missing release or invalid directory entries", async (t) => {
     /setupUrl/,
     /checkedOn/,
     /unique/,
+    /access/,
+    /sourceUrl/,
   ]) {
     await assert.rejects(directory.loadAisAggregators(), message);
   }

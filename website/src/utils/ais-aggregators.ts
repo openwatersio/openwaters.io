@@ -2,10 +2,20 @@ import { z } from "astro/zod";
 
 export const aisAggregatorRepository =
   "https://github.com/openwatersio/awesome-ais-aggregators";
-const release = "v1.0.0";
+const release = "v1.1.0";
 const directoryUrl = `${aisAggregatorRepository}/releases/download/${release}/aggregators.json`;
 
 const text = z.string().trim().min(1);
+const httpsUrl = z.url({ protocol: /^https$/ });
+const evidence = z.object({ detail: text, sourceUrl: httpsUrl });
+const availability = z.discriminatedUnion("status", [
+  evidence.extend({ status: z.enum(["yes", "conditional", "no"]) }),
+  z.object({
+    status: z.literal("unconfirmed"),
+    detail: text.optional(),
+    sourceUrl: httpsUrl.optional(),
+  }),
+]);
 const directory = z
   .array(
     z.object({
@@ -14,9 +24,18 @@ const directory = z
       protocols: text,
       signup: text,
       benefit: text,
-      setupUrl: z.url({ protocol: /^https$/ }),
+      setupUrl: httpsUrl,
       checkedOn: z.iso.date(),
-      needsVerification: z.boolean().optional(),
+      benefitSourceUrl: httpsUrl.optional(),
+      access: z.object({
+        free: availability,
+        research: availability,
+        contributors: availability,
+        commercial: availability,
+        shareElsewhere: availability,
+        redistribute: availability,
+      }),
+      receptionLicense: evidence.nullable(),
     }),
   )
   .nonempty()

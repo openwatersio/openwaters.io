@@ -634,7 +634,17 @@ test(
         ),
       );
     }
-    assert.match(html, /Needs verification/);
+    assert.doesNotMatch(html, /Needs verification/);
+    for (const heading of [
+      "Free access",
+      "Research access",
+      "Your data rights",
+      "Redistribute network data",
+    ]) {
+      assert.ok(html.includes(`scope="col">${heading}</th>`), heading);
+    }
+    assert.match(html, /Unconfirmed/);
+    assert.doesNotMatch(html, /scope="col">Last checked/);
     assert.match(
       html,
       /github\.com\/openwatersio\/awesome-ais-aggregators\/issues\/new\?template=ais-aggregator\.yml/,
