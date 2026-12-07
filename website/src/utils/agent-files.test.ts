@@ -615,3 +615,34 @@ test(
     }
   },
 );
+
+test(
+  "AIS aggregator directory connects setup, comparisons and corrections",
+  { skip },
+  () => {
+    const html = read("ais/compare/index.html");
+    assert.match(html, /id="ais-aggregators"/);
+    assert.match(
+      html,
+      /href="https:\/\/docs\.airframes\.io\/docs\/feeding\/ais\/"/,
+    );
+    for (const slug of ["aishub", "vesselfinder"]) {
+      assert.match(
+        html,
+        new RegExp(
+          `href="/ais/vs/${slug}/" aria-label="Compare Open Waters AIS and`,
+        ),
+      );
+    }
+    assert.match(html, /Needs verification/);
+    assert.match(html, /issues\/new\?template=ais-aggregator\.yml/);
+    assert.match(
+      read("ais/contribute/index.html"),
+      /href="\/ais\/compare\/#ais-aggregators"/,
+    );
+    assert.match(
+      read("ais/compare/index.md"),
+      /Where to feed your AIS receiver/,
+    );
+  },
+);

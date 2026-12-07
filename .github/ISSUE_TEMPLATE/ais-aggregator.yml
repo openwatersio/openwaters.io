@@ -1,0 +1,22 @@
+name: AIS aggregator directory correction
+description: Suggest a new AIS network or correct an existing directory entry.
+title: "[AIS aggregator] "
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Network or service name
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should change?
+      description: Tell us if a service is missing, a link broke, or the setup or contributor benefits changed.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: Link to the provider’s documentation or another public source, if available.

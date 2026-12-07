@@ -1,11 +1,17 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
+import { aisAggregators } from "../../utils/ais-aggregators";
 import { aisComparisons } from "../../utils/ais-comparisons";
 
-const title = "Compare AIS APIs for vessel tracking";
+const title = "Compare AIS APIs and receiver networks";
 const description =
-  "Compare Open Waters AIS, AISHub, VesselFinder, and Datalastic for live AIS streams, vessel lookups, and history, and replace aisstream.io before it shuts down.";
+  "Compare vessel tracking APIs and find where to feed your AIS receiver. See feed protocols, signup requirements, and contributor benefits by network.";
+const repository = "https://github.com/openwatersio/openwaters.io";
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
 ---
 
 <MainLayout title={title} description={description} og={{ background: "ais" }}>
@@ -16,6 +22,10 @@ const description =
         Choose an AIS API based on what your application needs to do. A live
         dashboard needs fresh reports, a lookup needs the right data for a known
         ship, and a replay needs an archive that covers the route and dates.
+      </p>
+      <p>
+        Have an AIS receiver?{" "}
+        <a href="#ais-aggregators">Compare networks that accept AIS feeds</a>.
       </p>
       <h2>Live AIS streams and alternatives</h2>
       <ul>
@@ -60,6 +70,91 @@ const description =
       </ul>
       <p>
         <a href="/api/ais/">Try the Open Waters AIS API</a>
+      </p>
+      <h2 id="ais-aggregators">Where to feed your AIS receiver</h2>
+      <p>
+        Compare AIS aggregators that take reports from volunteer receivers. Some
+        offer network data in return, while others provide station statistics or
+        a subscription. Use the provider’s setup instructions for the current
+        host and port.
+      </p>
+      <p>
+        <a
+          href={`${repository}/blob/main/website/src/utils/ais-aggregators.ts`}
+        >
+          View directory source
+        </a>
+        {" · "}
+        <a href={`${repository}/issues/new?template=ais-aggregator.yml`}>
+          Report a correction
+        </a>
+      </p>
+      <div
+        class="overflow-x-auto"
+        tabindex="0"
+        role="region"
+        aria-labelledby="ais-aggregators"
+      >
+        <table class="min-w-[42rem]">
+          <thead>
+            <tr>
+              <th scope="col">Network</th>
+              <th scope="col">Feed methods</th>
+              <th scope="col">How to join</th>
+              <th scope="col">Contributor benefits</th>
+              <th scope="col">Last checked</th>
+            </tr>
+          </thead>
+          <tbody>
+            {aisAggregators.map(
+              ({
+                name,
+                protocols,
+                signup,
+                benefit,
+                setupUrl,
+                checkedOn,
+                comparison,
+                needsVerification,
+              }) => (
+                <tr>
+                  <th scope="row">
+                    <a href={setupUrl}>{name}</a>
+                    {comparison && (
+                      <div>
+                        <a
+                          class="text-sm font-normal"
+                          href={aisComparisons[comparison].href}
+                          aria-label={`Compare Open Waters AIS and ${name}`}
+                        >
+                          API comparison
+                        </a>
+                      </div>
+                    )}
+                  </th>
+                  <td>{protocols}</td>
+                  <td>{signup}</td>
+                  <td>{benefit}</td>
+                  <td>
+                    <time datetime={checkedOn} class="whitespace-nowrap">
+                      {dateFormat.format(new Date(checkedOn))}
+                    </time>
+                    {needsVerification && (
+                      <div class="text-sm">Needs verification</div>
+                    )}
+                  </td>
+                </tr>
+              ),
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm">
+        Directory started from a{" "}
+        <a href="https://docs.google.com/spreadsheets/d/1W9uuuS2tGHcNENm7Ze3M1UPl2u8tMZv2N_bID6x060Y/edit">
+          community AIS aggregators spreadsheet
+        </a>
+        . Check each network’s terms before sharing your receiver’s data.
       </p>
     </article>
   </Container>
