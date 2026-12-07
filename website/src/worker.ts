@@ -3,12 +3,14 @@ import { handle } from "@astrojs/cloudflare/handler";
 import { analyticsPages } from "./utils/analytics-pages.ts";
 import { proxyAnalytics } from "./utils/analytics-proxy.ts";
 import { serve } from "./utils/negotiate.ts";
+import { serveShareCard } from "./utils/serve-share-card.ts";
 
 declare const Response: typeof import("@cloudflare/workers-types").Response;
 declare const HTMLRewriter: typeof import("@cloudflare/workers-types").HTMLRewriter;
 
 type Env = Parameters<typeof handle>[1] & {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
+  OG: Parameters<typeof serveShareCard>[2];
 };
 
 // Every page is served as HTML or Markdown depending on Accept (acceptmarkdown.com).
@@ -20,7 +22,8 @@ export default {
     if (analytics) return analytics;
 
     const url = new URL(request.url);
-    if (url.pathname === "/share-card") return handle(request, env, ctx);
+    if (url.pathname === "/share-card")
+      return serveShareCard(request, url, env.OG);
     const response = await serve(
       request,
       (req) => handle(req, env, ctx),

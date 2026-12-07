@@ -27,5 +27,13 @@ jobs:
           # Release fetches exceed the anonymous API limit on shared runner IPs.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm test -w website
+      - run: npm run og:build -w website
+      - name: Test the shared OG Worker
+        run: |
+          npx --no-install wrangler dev -c website/og-worker/dist/openwaters_og/wrangler.json --port 8797 > "$RUNNER_TEMP/og-worker.log" 2>&1 &
+          og_pid=$!
+          trap 'kill "$og_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 3 http://127.0.0.1:8797/
+          TEST_OG_URL=http://127.0.0.1:8797 node --test website/og-worker/worker.test.ts || { cat "$RUNNER_TEMP/og-worker.log"; exit 1; }
       - run: npm run build -w api
       - run: npm run check:gateway

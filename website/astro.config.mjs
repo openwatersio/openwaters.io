@@ -150,6 +150,11 @@ export default defineConfig({
   // Images are optimized at build time into static files, so they don't depend on the
   // Cloudflare Images binding at request time. Only prerendered pages get optimized
   // images; an <Image> on an on-demand route would not be.
-  adapter: cloudflare({ imageService: "compile" }),
+  adapter: cloudflare({
+    imageService: "compile",
+    auxiliaryWorkers: [
+      { configPath: "./og-worker/wrangler.jsonc", devOnly: true },
+    ],
+  }),
   output: "static",
 });
