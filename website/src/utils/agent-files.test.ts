@@ -635,7 +635,10 @@ test(
       );
     }
     assert.match(html, /Needs verification/);
-    assert.match(html, /issues\/new\?template=ais-aggregator\.yml/);
+    assert.match(
+      html,
+      /github\.com\/openwatersio\/awesome-ais-aggregators\/issues\/new\?template=ais-aggregator\.yml/,
+    );
     assert.match(
       read("ais/contribute/index.html"),
       /href="\/ais\/compare\/#ais-aggregators"/,

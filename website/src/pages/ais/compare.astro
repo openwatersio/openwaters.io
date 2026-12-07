@@ -1,13 +1,25 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
-import { aisAggregators } from "../../utils/ais-aggregators";
+import {
+  aisAggregatorRepository,
+  loadAisAggregators,
+} from "../../utils/ais-aggregators";
 import { aisComparisons } from "../../utils/ais-comparisons";
+
+export const prerender = true;
 
 const title = "Compare AIS APIs and receiver networks";
 const description =
   "Compare vessel tracking APIs and find where to feed your AIS receiver. See feed protocols, signup requirements, and contributor benefits by network.";
-const repository = "https://github.com/openwatersio/openwaters.io";
+const comparisonLinks = new Map([
+  ["aishub", aisComparisons.aishub.href],
+  ["vesselfinder", aisComparisons.vesselfinder.href],
+]);
+const aisAggregators = (await loadAisAggregators()).map((entry) => ({
+  ...entry,
+  comparison: comparisonLinks.get(entry.id),
+}));
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeZone: "UTC",
@@ -79,13 +91,11 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
         host and port.
       </p>
       <p>
-        <a
-          href={`${repository}/blob/main/website/src/utils/ais-aggregators.ts`}
-        >
-          View directory source
-        </a>
+        <a href={aisAggregatorRepository}>View directory source</a>
         {" · "}
-        <a href={`${repository}/issues/new?template=ais-aggregator.yml`}>
+        <a
+          href={`${aisAggregatorRepository}/issues/new?template=ais-aggregator.yml`}
+        >
           Report a correction
         </a>
       </p>
@@ -124,7 +134,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
                       <div>
                         <a
                           class="text-sm font-normal"
-                          href={aisComparisons[comparison].href}
+                          href={comparison}
                           aria-label={`Compare Open Waters AIS and ${name}`}
                         >
                           API comparison
