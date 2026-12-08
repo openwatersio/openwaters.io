@@ -146,23 +146,27 @@ const article = {
         API documentation checked 8 October 2026
       </p>
 
-      <p class="text-lead mb-4">
-        Open Waters AIS speaks the aisstream.io API. Its{" "}
-        <code class="bg-surface rounded px-1">/v0/stream</code> endpoint accepts
-        aisstream subscriptions and sends the same frames, so an existing client
-        needs a hostname change and an Open Waters AIS token in its{" "}
-        <code class="bg-surface rounded px-1">APIKey</code> field. Beyond the
-        live WebSocket feed both services offer, Open Waters AIS adds historical
-        vessel tracks over REST and current vessel lookups. Personal access is
-        free, and <a href="/ais/pricing/">commercial plans</a>{" "}
-        {`start at ${aisStartingPriceUSD} per month.`}
-      </p>
-      <p class="text-fg-muted mb-8">
-        aisstream.io shuts down on 31 December 2026 (UTC) and has stopped
-        issuing API keys.{" "}
-        <a href={ALTERNATIVES}>Read what the shutdown notice says</a> and
-        compare every alternative.
-      </p>
+      <ul class="text-lead mb-8 list-disc space-y-2 pl-6">
+        <li>
+          aisstream.io <a href={ALTERNATIVES}>shuts down on 31 December 2026</a>
+        </li>
+        <li>
+          Swap{" "}
+          <code class="bg-surface rounded px-1">
+            wss://stream.aisstream.io/v0/stream
+          </code>{" "}
+          for{" "}
+          <code class="bg-surface rounded px-1">
+            wss://ais.openwaters.io/v0/stream
+          </code>{" "}
+          to <a href="#migration">migrate</a>
+        </li>
+        <li>
+          Free plans for contributors,{" "}
+          <a href="/ais/pricing/">commercial plans</a>{" "}
+          {`start at ${aisStartingPriceUSD} per month`}
+        </li>
+      </ul>
 
       <nav
         data-nosnippet
