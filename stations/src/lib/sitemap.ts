@@ -1,16 +1,13 @@
 import type { Station } from './station'
+import { pageUrl, type Lang } from './site'
 
-const ORIGIN = 'https://slackwater.xyz'
-/** Pages outside the station tree that the sitemap lists; the places are passed in by the build. */
-export const STATIC_PATHS: string[] = []
-
-/** A W3C date (YYYY-MM-DD) for a site path such as `/support/`. */
+/** A W3C date (YYYY-MM-DD) for a database path such as `/tides/us/wa/`. */
 export type Lastmod = (path: string) => string
 
-const urlset = (paths: string[], lastmod: Lastmod) =>
+const urlset = (paths: string[], lang: Lang, lastmod: Lastmod) =>
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  paths.map((p) => `  <url><loc>${ORIGIN}${p}</loc><lastmod>${lastmod(p)}</lastmod></url>\n`).join('') +
+  paths.map((p) => `  <url><loc>${pageUrl(lang, p)}</loc><lastmod>${lastmod(p)}</lastmod></url>\n`).join('') +
   '</urlset>\n'
 
 // No /currents/<slug>/<instant> URLs here on purpose: that path is unbounded
@@ -18,32 +15,24 @@ const urlset = (paths: string[], lastmod: Lastmod) =>
 // them would just hand crawlers an infinite space to fall into.
 
 /**
- * Four files, not three: a <sitemapindex> may only contain <sitemap><loc>
- * entries pointing at other sitemaps, so the static pages need their own
- * urlset rather than being tucked into the index — a urlset there is
- * invalid and Search Console rejects the whole file.
+ * One urlset per kind, keyed by where it is served: `tides/en/sitemap.xml` and
+ * `currents/en/sitemap.xml`. Each language folder carries its own, so no index
+ * file is needed. `places` are database paths (the browse pages); `lastmod`
+ * is asked for the same database path.
  */
 export function buildSitemaps(
+  lang: Lang,
   stations: Station[],
-  extraStatic: string[],
+  places: string[],
   lastmod: Lastmod,
 ): Record<string, string> {
-  const children = {
-    'sitemap-static.xml': [...STATIC_PATHS, ...extraStatic],
-    'sitemap-tides.xml': stations.filter((s) => s.kind === 'tide').map((s) => s.path),
-    'sitemap-currents.xml': stations.filter((s) => s.kind === 'current').map((s) => s.path),
+  const files: Record<string, string> = {}
+  for (const [root, kind] of [['tides', 'tide'], ['currents', 'current']] as const) {
+    const paths = [
+      ...places.filter((p) => p.startsWith(`/${root}/`)),
+      ...stations.filter((s) => s.kind === kind).map((s) => s.path),
+    ]
+    files[`${root}/${lang}/sitemap.xml`] = urlset(paths, lang, lastmod)
   }
-  // ISO dates compare as strings, so the newest is the lexical maximum.
-  const newest = (paths: string[]) => paths.map(lastmod).reduce((a, b) => (b > a ? b : a), '')
-
-  return {
-    ...Object.fromEntries(Object.entries(children).map(([f, paths]) => [f, urlset(paths, lastmod)])),
-    'sitemap.xml':
-      '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      Object.entries(children)
-        .map(([f, paths]) => `  <sitemap><loc>${ORIGIN}/${f}</loc><lastmod>${newest(paths)}</lastmod></sitemap>\n`)
-        .join('') +
-      '</sitemapindex>\n',
-  }
+  return files
 }

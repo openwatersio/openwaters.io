@@ -49,7 +49,7 @@ export const Route = createRootRoute({
     ],
     // Both paths are the first-party proxy rules in vite.config.ts, not plausible.io.
     scripts: [
-      { src: `${APP_BASE}js/script.js`, defer: true, 'data-domain': 'slackwater.xyz', 'data-api': `${APP_BASE}api/event` },
+      { src: `${APP_BASE}js/script.js`, defer: true, 'data-domain': 'openwaters.io', 'data-api': `${APP_BASE}api/event` },
     ],
   }),
   shellComponent: RootDocument,

@@ -3,48 +3,47 @@ import { buildSitemaps } from './sitemap'
 import { loadCatalogue } from './catalogue'
 
 describe('buildSitemaps', () => {
-  const maps = buildSitemaps(loadCatalogue(), ['/tides/us/wa/'], (path) => (path === '/tides/us/wa/' ? '2026-09-01' : '2026-10-14'))
+  const catalogue = loadCatalogue()
+  const maps = buildSitemaps('en', catalogue, ['/tides/', '/tides/us/wa/', '/currents/'], (path) =>
+    path === '/tides/us/wa/' ? '2026-09-01' : '2026-10-14',
+  )
 
-  it('splits by kind, keeps the static pages separate, and indexes all three', () => {
-    expect(Object.keys(maps).sort()).toEqual([
-      'sitemap-currents.xml', 'sitemap-static.xml', 'sitemap-tides.xml', 'sitemap.xml',
-    ])
+  it('writes one plain urlset per kind under the language folder', () => {
+    expect(Object.keys(maps).sort()).toEqual(['currents/en/sitemap.xml', 'tides/en/sitemap.xml'])
+    for (const xml of Object.values(maps)) {
+      expect(xml).toContain('<urlset')
+      expect(xml).not.toContain('<sitemapindex')
+    }
   })
 
-  it('makes the root an index, not a urlset', () => {
-    // A sitemapindex may only reference other sitemaps. Page URLs in it are
-    // invalid and Search Console rejects the file outright.
-    expect(maps['sitemap.xml']).toContain('<sitemapindex')
-    expect(maps['sitemap.xml']).not.toContain('<urlset')
-    expect(maps['sitemap.xml']).toContain('<loc>https://slackwater.xyz/sitemap-tides.xml</loc>')
-    expect(maps['sitemap-static.xml']).toContain('<loc>https://slackwater.xyz/tides/us/wa/</loc>')
+  it('lists English pages on openwaters.io, each kind in its own file', () => {
+    const tides = maps['tides/en/sitemap.xml']
+    expect(tides).toContain('<loc>https://openwaters.io/tides/en/us/wa/seattle/</loc>')
+    expect(tides).toContain('<loc>https://openwaters.io/tides/en/us/wa/</loc>')
+    expect(tides).toContain('<loc>https://openwaters.io/tides/en/</loc>')
+    expect(tides).not.toContain('/currents/')
+    expect(tides).not.toContain('slackwater.xyz')
+    expect(maps['currents/en/sitemap.xml']).toContain('<loc>https://openwaters.io/currents/en/</loc>')
+    expect(maps['currents/en/sitemap.xml']).not.toContain('/tides/')
   })
 
-  it('lists every station exactly once, at its canonical URL', () => {
-    const tides = maps['sitemap-tides.xml']
-    expect((tides.match(/<loc>/g) ?? []).length).toBe(6931)
-    expect(tides).toContain('<loc>https://slackwater.xyz/tides/us/wa/seattle/</loc>')
+  it('lists every station exactly once', () => {
+    const locs = [...maps['tides/en/sitemap.xml'].matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    expect(new Set(locs).size).toBe(locs.length)
+    const stations = catalogue.filter((s) => s.kind === 'tide')
+    expect(locs.length).toBe(stations.length + 2)
   })
 
-  it('lists no instant URLs — they canonicalise to the station', () => {
+  it('lists no instant URLs, which canonicalise to the station', () => {
     for (const xml of Object.values(maps)) expect(xml).not.toMatch(/\d{4}-\d{2}-\d{2}T/)
   })
 
   it('dates every URL with the lastmod it is given', () => {
-    for (const xml of Object.values(maps)) {
-      expect((xml.match(/<lastmod>/g) ?? []).length).toBe((xml.match(/<loc>/g) ?? []).length)
-    }
-    expect(maps['sitemap-static.xml']).toContain(
-      '<url><loc>https://slackwater.xyz/tides/us/wa/</loc><lastmod>2026-09-01</lastmod></url>',
+    expect(maps['tides/en/sitemap.xml']).toContain(
+      '<url><loc>https://openwaters.io/tides/en/us/wa/</loc><lastmod>2026-09-01</lastmod></url>',
     )
-    expect(maps['sitemap-tides.xml']).toContain(
-      '<url><loc>https://slackwater.xyz/tides/us/wa/seattle/</loc><lastmod>2026-10-14</lastmod></url>',
-    )
-  })
-
-  it('dates each child sitemap in the index by its newest URL', () => {
-    expect(maps['sitemap.xml']).toContain(
-      '<sitemap><loc>https://slackwater.xyz/sitemap-static.xml</loc><lastmod>2026-09-01</lastmod></sitemap>',
+    expect(maps['tides/en/sitemap.xml']).toContain(
+      '<url><loc>https://openwaters.io/tides/en/us/wa/seattle/</loc><lastmod>2026-10-14</lastmod></url>',
     )
   })
 })

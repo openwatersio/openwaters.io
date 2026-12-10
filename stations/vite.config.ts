@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
@@ -13,6 +14,7 @@ import { kindRoot, placeTree } from './src/lib/places'
 import { APP_BASE, localPath } from './src/lib/site'
 import { buildSitemaps } from './src/lib/sitemap'
 import { buildRedirects } from './src/lib/redirects'
+import { buildHeaders } from './src/lib/robots'
 import { buildStationIndex } from './src/lib/station-index'
 import type { Kind } from './src/lib/station'
 
@@ -44,19 +46,25 @@ const lastmod = (path: string) => {
   return commitDate(PLACE_SOURCES)
 }
 
-// Written straight into public/ so Vite's static copy ships them as
-// .output/public/sitemap*.xml — same mechanism as the old hand-written file.
-// The sitemaps are gitignored: station pages carry the build date, so every
-// build rewrites them. _redirects is generated the same way and gitignored too.
-for (const [name, xml] of Object.entries(buildSitemaps(catalogue, PLACE_PATHS, lastmod))) {
-  writeFileSync(`./public/${name}`, xml)
+// Written straight into public/ so Vite's static copy ships them under
+// .output/public: the sitemaps beside their pages, the station index under the
+// app prefix, and `_headers` for the static files the Worker never sees. All
+// are gitignored: station pages carry the build date, so every build rewrites
+// them. _redirects is generated the same way. IndexNow is not part of this
+// build; the launch plan restores it.
+const writePublic = (name: string, contents: string) => {
+  mkdirSync(dirname(`./public/${name}`), { recursive: true })
+  writeFileSync(`./public/${name}`, contents)
+}
+for (const [name, xml] of Object.entries(buildSitemaps('en', catalogue, PLACE_PATHS, lastmod))) {
+  writePublic(name, xml)
 }
 // The same station pages with their IDs, positions and whether Slackwater
 // predicts them, so another site (Open Waters AIS's vessel pages) can link a
-// place to the stations near it and draw the nearest tide. Gitignored
-// for the same reason the sitemaps are: every build regenerates it.
-writeFileSync('./public/stations.json', buildStationIndex(catalogue, stationAttribution))
-writeFileSync('./public/_redirects', buildRedirects('en', catalogue.map((s) => s.path), PLACE_PATHS))
+// place to the stations near it and draw the nearest tide.
+writePublic(`${APP_BASE.slice(1)}stations.json`, buildStationIndex(catalogue, stationAttribution))
+writePublic('_headers', buildHeaders())
+writePublic('_redirects', buildRedirects('en', catalogue.map((s) => s.path), PLACE_PATHS))
 
 // The prerender crawl runs against `wrangler dev`, and wrangler dev watches its
 // assets directory — which is .output/public, the directory the crawl is writing

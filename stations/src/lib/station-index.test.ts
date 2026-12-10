@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { loadCatalogue, stationAttribution } from './catalogue'
+import { localPath } from './site'
 import { buildSitemaps } from './sitemap'
 import { buildStationIndex, type StationIndex } from './station-index'
 
@@ -8,14 +9,14 @@ describe('buildStationIndex', () => {
   const index: StationIndex = JSON.parse(buildStationIndex(catalogue, stationAttribution))
 
   it('lists exactly the stations the sitemaps list', () => {
-    const maps = buildSitemaps(catalogue, [], () => '2026-11-06')
-    const sitemapPaths = [maps['sitemap-tides.xml'], maps['sitemap-currents.xml']]
-      .flatMap((xml) => [...xml.matchAll(/<loc>https:\/\/slackwater\.xyz([^<]+)<\/loc>/g)].map((m) => m[1]))
+    const maps = buildSitemaps('en', catalogue, [], () => '2026-11-06')
+    const sitemapPaths = [maps['tides/en/sitemap.xml'], maps['currents/en/sitemap.xml']]
+      .flatMap((xml) => [...xml.matchAll(/<loc>https:\/\/openwaters\.io([^<]+)<\/loc>/g)].map((m) => m[1]))
     expect(index.stations.map((s) => s.path).sort()).toEqual(sitemapPaths.sort())
   })
 
   it('gives each station its kind, name and position, rounded to about 10 m', () => {
-    const seattle = index.stations.find((s) => s.path === '/tides/us/wa/seattle/')
+    const seattle = index.stations.find((s) => s.path === '/tides/en/us/wa/seattle/')
     expect(seattle).toMatchObject({ kind: 'tide', name: expect.stringMatching(/Seattle/) })
     for (const s of index.stations) {
       expect(['tide', 'current']).toContain(s.kind)
@@ -31,14 +32,14 @@ describe('buildStationIndex', () => {
 
   // aiscast hands a station's ID to `@slackwater/react`, which asks the tides API for it.
   it("gives each station its database ID, once, and says whether the API predicts it", () => {
-    const seattle = index.stations.find((s) => s.path === '/tides/us/wa/seattle/')
+    const seattle = index.stations.find((s) => s.path === '/tides/en/us/wa/seattle/')
     expect(seattle).toMatchObject({ id: 'noaa/9447130', predictions: true })
-    const adams = index.stations.find((s) => s.path === '/tides/ca/bc/adams-harbour/')
+    const adams = index.stations.find((s) => s.path === '/tides/en/ca/bc/adams-harbour/')
     expect(adams).toMatchObject({ id: expect.stringMatching(/^(chs-adams-harbour|chs\/08865)$/), predictions: false })
     // A route the database merged with a CHS record keeps its provider's ID and predictions.
-    expect(index.stations.find((s) => s.path === '/tides/ca/bc/mill-bay/')).toMatchObject({ id: 'noaa/8218617', predictions: true })
+    expect(index.stations.find((s) => s.path === '/tides/en/ca/bc/mill-bay/')).toMatchObject({ id: 'noaa/8218617', predictions: true })
     expect(new Set(index.stations.map((s) => `${s.kind}:${s.id}`)).size).toBe(index.stations.length)
-    const byPath = new Map(catalogue.map((s) => [s.path, s]))
+    const byPath = new Map(catalogue.map((s) => [localPath('en', s.path), s]))
     for (const s of index.stations) {
       const station = byPath.get(s.path)!
       expect(s.id, s.path).toBe(station.id)
@@ -47,7 +48,8 @@ describe('buildStationIndex', () => {
   })
 
   it('names its origin, so a consumer can build absolute links', () => {
-    expect(index.origin).toBe('https://slackwater.xyz')
+    expect(index.origin).toBe('https://openwaters.io')
+    expect(index.stations.every((s) => /^\/(tides|currents)\/en\//.test(s.path))).toBe(true)
   })
 
   it('points at the licence the station data carries, as the OpenCPN dataset does', () => {
@@ -58,7 +60,7 @@ describe('buildStationIndex', () => {
   it("carries every station's attribution, each notice listed once", () => {
     expect(new Set(index.attributions).size).toBe(index.attributions.length)
     for (const s of index.stations) expect(index.attributions[s.attribution], s.path).toMatch(/\S/)
-    const andenes = index.stations.find((s) => s.path === '/tides/no/andenes/')!
+    const andenes = index.stations.find((s) => s.path === '/tides/en/no/andenes/')!
     expect(index.attributions[andenes.attribution]).toMatch(/Kartverket/)
   })
 

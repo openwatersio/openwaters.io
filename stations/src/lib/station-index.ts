@@ -1,11 +1,11 @@
+import { localPath, ORIGIN } from './site'
 import { hasPredictions, type Kind, type Station } from './station'
 
-const ORIGIN = 'https://slackwater.xyz'
 // The database's own section, as the OpenCPN dataset cites it: the sources carry different
 // licences and attribution requirements, and that section names them.
 const LICENSE = 'https://github.com/openwatersio/slackwater-database#license'
 
-/** One station page, as `/stations.json` lists it. */
+/** One station page, as `/tides/_app/stations.json` lists it. */
 export interface IndexedStation {
   /**
    * The station's ID in the Slackwater database: `noaa/9447130`, `chs-dodd-narrows`. The Open
@@ -29,7 +29,7 @@ export interface IndexedStation {
   attribution: number
 }
 
-/** The document at `/stations.json`. */
+/** The document at `/tides/_app/stations.json`. */
 export interface StationIndex {
   origin: string
   license: string
@@ -74,7 +74,7 @@ export function buildStationIndex(stations: Station[], attributionOf: (id: strin
     id: s.id,
     kind: s.kind,
     predictions: hasPredictions(s),
-    path: s.path,
+    path: localPath('en', s.path),
     name: s.name,
     latitude: round(s.latitude),
     longitude: round(s.longitude),

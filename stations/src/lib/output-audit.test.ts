@@ -9,23 +9,11 @@ const OUT = '.output/public'
 
 /**
  * Files at the top of the output that are not served at a URL of their own:
- * Cloudflare reads `_redirects` and `_headers` from the assets directory as
- * configuration.
+ * Cloudflare reads `_redirects` (the canonical redirects) and `_headers` (the
+ * noindex header and the immutable asset cache rule) from the assets
+ * directory as configuration.
  */
 const ASSET_CONFIG = ['_headers', '_redirects']
-
-/**
- * Files the build still writes at the top level. Task 6 moves the sitemaps
- * under the language folders and the station index under /tides/_app/; delete
- * this list there.
- */
-const MOVED_IN_TASK_6 = [
-  'sitemap-currents.xml',
-  'sitemap-static.xml',
-  'sitemap-tides.xml',
-  'sitemap.xml',
-  'stations.json',
-]
 
 const ROOT_RELATIVE = /^\/(?!\/)/
 
@@ -66,7 +54,7 @@ describe('rootRelativeRefs', () => {
 describe('build output', () => {
   it('emits nothing outside the three prefixes', () => {
     const top = readdirSync(OUT).sort()
-    expect(top.filter((name) => !ASSET_CONFIG.includes(name) && !MOVED_IN_TASK_6.includes(name))).toEqual([
+    expect(top.filter((name) => !ASSET_CONFIG.includes(name))).toEqual([
       'currents',
       'tides',
     ])
@@ -98,5 +86,18 @@ describe('build output', () => {
     expect(html).toMatch(
       /<meta property="og:image" content="https:\/\/openwaters\.io\/tides\/_app\/og\/tides\/victoria\.png\?v=[^"]+"/,
     )
+  })
+
+  it('writes a sitemap per kind beside its pages and the station index under the app prefix', () => {
+    expect(readFileSync(`${OUT}/tides/en/sitemap.xml`, 'utf8')).toContain('<loc>https://openwaters.io/tides/en/')
+    expect(readFileSync(`${OUT}/currents/en/sitemap.xml`, 'utf8')).toContain('<loc>https://openwaters.io/currents/en/')
+    const index = JSON.parse(readFileSync(`${OUT}/tides/_app/stations.json`, 'utf8'))
+    expect(index.origin).toBe('https://openwaters.io')
+  })
+
+  it('serves static files noindex without losing the immutable cache rule for built assets', () => {
+    const headers = readFileSync(`${OUT}/_headers`, 'utf8')
+    expect(headers).toMatch(/^\/\*\n {2}X-Robots-Tag: noindex$/m)
+    expect(headers).toContain('/tides/_app/assets/*\n  cache-control: public, max-age=31536000, immutable')
   })
 })
