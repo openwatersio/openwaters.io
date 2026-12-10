@@ -52,11 +52,17 @@ let done = 0
 async function worker() {
   while (next < paths.length) {
     const path = paths[next++]
-    const [a, b] = await Promise.all([get(OLD + path), get(base + localPath('en', path))])
     const lines = []
+    let a = { status: 0 }
+    let b = { status: 0 }
+    try {
+    ;[a, b] = await Promise.all([get(OLD + path), get(base + localPath('en', path))])
     if (a.status !== 200) lines.push(`slackwater.xyz answered ${a.status}${a.error ? ' ' + a.error : ''}`)
     if (b.status !== 200) lines.push(`${base} answered ${b.status}${b.error ? ' ' + b.error : ''}`)
     if (a.status === 200 && b.status === 200) lines.push(...comparePages(a.body, b.body))
+    } catch (e) {
+      lines.push(`threw: ${e}`)
+    }
     if (a.status !== 200 || b.status !== 200) notOk++
     if (lines.length) {
       differing++

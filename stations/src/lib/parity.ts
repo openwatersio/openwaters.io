@@ -16,7 +16,9 @@ function all(html: string, tag: string): string[] {
 
 function structuredTypes(html: string): string[] {
   const types: string[] = []
+  let blocks = 0
   for (const m of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    blocks++
     try {
       const walk = (v: unknown): void => {
         if (Array.isArray(v)) v.forEach(walk)
@@ -32,7 +34,7 @@ function structuredTypes(html: string): string[] {
       types.push('(unparseable)')
     }
   }
-  return types
+  return [`${blocks} block(s)`, ...types]
 }
 
 function listDiff(label: string, a: string[], b: string[]): string[] {
@@ -47,13 +49,18 @@ function listDiff(label: string, a: string[], b: string[]): string[] {
 /** One line per difference; empty when the pages match. */
 export function comparePages(old: string, moved: string): string[] {
   const out: string[] = []
+  for (const [label, html] of [['slackwater.xyz', old], ['here', moved]] as const) {
+    const n = all(html, 'h1').length
+    if (n !== 1) out.push(`page sanity: ${n} h1 elements on ${label}, expected exactly 1`)
+  }
   out.push(...listDiff('h1', all(old, 'h1'), all(moved, 'h1')))
   out.push(...listDiff('table', all(old, 'table'), all(moved, 'table')))
   out.push(...listDiff('station facts', all(old, 'dl'), all(moved, 'dl')))
   const a = structuredTypes(old)
   const b = structuredTypes(moved)
   if (a.join(',') !== b.join(',')) out.push(`structured data: [${a.join(', ')}] vs [${b.join(', ')}]`)
-  const warn = (h: string) => /Not for navigation/i.test(text(h))
+  // Only the page content counts: the Open Waters footer carries the phrase on every page.
+  const warn = (h: string) => /Not for navigation/i.test(all(h, 'main').join(' '))
   if (warn(old) !== warn(moved)) out.push(`Not for navigation: ${warn(old) ? 'present' : 'absent'} on slackwater.xyz, ${warn(moved) ? 'present' : 'absent'} here`)
   return out
 }
