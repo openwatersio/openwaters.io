@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comparePages } from './parity'
+import { comparePages, parityPaths } from './parity'
 
 interface Opts {
   header?: string
@@ -53,5 +53,20 @@ describe('comparePages', () => {
   it('counts structured-data blocks that have no type', () => {
     const extra = page({}).replace('</head>', '<script type="application/ld+json">{}</script></head>')
     expect(comparePages(page({}), extra)).toEqual([expect.stringContaining('structured data')])
+  })
+})
+
+describe('parityPaths', () => {
+  it('keeps tide and current paths from any sitemap and drops everything else', () => {
+    const locs = [
+      'https://slackwater.xyz/tides/',
+      'https://slackwater.xyz/tides/ca/bc/',
+      'https://slackwater.xyz/currents/us/wa/',
+      'https://slackwater.xyz/tides/ca/bc/',
+      'https://slackwater.xyz/pricing/',
+      'https://slackwater.xyz/tidesmith/',
+      'https://slackwater.xyz/learn/tides/',
+    ]
+    expect(parityPaths(locs)).toEqual(['/tides/', '/tides/ca/bc/', '/currents/us/wa/'])
   })
 })

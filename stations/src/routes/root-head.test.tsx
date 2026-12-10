@@ -14,6 +14,10 @@ describe('the root head', () => {
     expect(meta('og:image')).toMatch(/^https:\/\/openwaters\.io\/og\/[a-z-]+\.png$/)
   })
 
+  it('asks crawlers not to index while the site is not launched', () => {
+    expect(meta('robots')).toBe('noindex')
+  })
+
   it('keeps the App Store banner', () => {
     expect(meta('apple-itunes-app')).toMatch(/^app-id=\d+$/)
   })

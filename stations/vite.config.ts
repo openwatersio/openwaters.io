@@ -11,6 +11,7 @@ import { nitro } from 'nitro/vite'
 import { loadCatalogue, stationAttribution } from './src/lib/catalogue'
 import { prerenderPath } from './src/lib/prerender'
 import { kindRoot, placeTree } from './src/lib/places'
+import { analyticsRouteRules } from './src/lib/analytics-proxy'
 import { APP_BASE, localPath } from './src/lib/site'
 import { buildSitemaps } from './src/lib/sitemap'
 import { buildRedirects } from './src/lib/redirects'
@@ -132,9 +133,7 @@ export default defineConfig({
     }),
     // Plausible served first-party: ad blockers list plausible.io by domain, so a
     // third-party snippet loses a chunk of visitors. These two rules make the script
-    // and the event endpoint same-origin. Cookies are stripped on the way out (per
-    // Plausible's proxy guide); every other header — including the CF-set
-    // X-Forwarded-For that Plausible reads for unique-visitor counting — passes through.
+    // and the event endpoint same-origin. Headers dropped on the way out are listed in src/lib/analytics-proxy.ts.
     // Only resolves in a real Worker: vite dev claims `.js` URLs before these rules run.
     nitro({
       entry: fileURLToPath(new URL('./src/worker.ts', import.meta.url)),
@@ -143,12 +142,7 @@ export default defineConfig({
         '#cloudflare-handler': fileURLToPath(new URL('./dist/presets/cloudflare/runtime/cloudflare-module.mjs', import.meta.resolve('nitro/package.json'))),
       },
       commands: { preview: `npx wrangler --cwd ./ dev --assets ${PRERENDER_ASSETS}` },
-      routeRules: {
-        [`${APP_BASE}js/script.js`]: { proxy: 'https://plausible.io/js/script.outbound-links.js' },
-        [`${APP_BASE}api/event`]: {
-          proxy: { to: 'https://plausible.io/api/event', filterHeaders: ['cookie'] },
-        },
-      },
+      routeRules: analyticsRouteRules(APP_BASE),
     }),
     viteReact(),
   ],

@@ -2,14 +2,17 @@
   "name": "openwaters-stations",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "imports": {
     "#/*": "./src/*"
   },
   "scripts": {
     "dev": "vite dev --port 5174",
     "build": "NITRO_PRESET=cloudflare_module vite build",
+    "build:cloudflare": "if [ \"$(git rev-parse --is-shallow-repository)\" = true ]; then git fetch --unshallow; fi && npm run build",
     "preview": "wrangler dev -c .output/server/wrangler.json",
-    "deploy": "npm run build && wrangler deploy -c .output/server/wrangler.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

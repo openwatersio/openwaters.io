@@ -64,3 +64,9 @@ export function comparePages(old: string, moved: string): string[] {
   if (warn(old) !== warn(moved)) out.push(`Not for navigation: ${warn(old) ? 'present' : 'absent'} on slackwater.xyz, ${warn(moved) ? 'present' : 'absent'} here`)
   return out
 }
+
+/** The tide and current pages among sitemap <loc> URLs, as paths. Every other page of slackwater.xyz stays there; the sitemaps list no tide or current page that was dropped in the move. */
+export function parityPaths(locs: string[]): string[] {
+  const paths = locs.map((loc) => new URL(loc).pathname).filter((p) => /^\/(tides|currents)\//.test(p))
+  return [...new Set(paths)]
+}

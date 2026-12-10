@@ -1,6 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { APP_STORE_ID, slackwaterUrl } from '#/lib/links'
-import { APP_BASE, DEFAULT_LANG, localPath, ORIGIN } from '#/lib/site'
+import { APP_BASE, DEFAULT_LANG, INDEXABLE, localPath, ORIGIN } from '#/lib/site'
 import { SiteFooter } from '#/components/SiteFooter'
 import { SiteHeader } from '#/components/SiteHeader'
 import appCss from '../styles.css?url'
@@ -18,6 +18,7 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: SITE_TITLE },
       { name: 'theme-color', content: '#00121f' },
+      ...(INDEXABLE ? [] : [{ name: 'robots', content: 'noindex' }]),
       { name: 'description', content: SITE_DESCRIPTION },
       // Safari on iOS shows the App Store banner, or Open when the app is installed.
       { name: 'apple-itunes-app', content: `app-id=${APP_STORE_ID}` },
@@ -47,7 +48,7 @@ export const Route = createRootRoute({
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${APP_BASE}favicon-32.png` },
       { rel: 'apple-touch-icon', href: `${APP_BASE}apple-touch-icon.png` },
     ],
-    // Both paths are the first-party proxy rules in vite.config.ts, not plausible.io.
+    // Both paths are the first-party proxy rules in src/lib/analytics-proxy.ts, not plausible.io.
     scripts: [
       { src: `${APP_BASE}js/script.js`, defer: true, 'data-domain': 'openwaters.io', 'data-api': `${APP_BASE}api/event` },
     ],

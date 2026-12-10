@@ -85,15 +85,18 @@ Before adding an Astro integration, check its Astro 7 peer dependency and licens
 
 ## Deployment
 
-Cloudflare Workers Builds creates preview versions for pull requests and deploys `main` for the website, API, and gateway workers, each when its own directory changes. Each has its own Wrangler configuration:
+Cloudflare Workers Builds creates preview versions for pull requests and deploys `main` for the website, API, gateway, and stations workers, each when its own directory changes. Each has its own Wrangler configuration:
 
 - `website/wrangler.jsonc` deploys `openwaters-io` for `openwaters.io` and `www.openwaters.io`.
 - `api/wrangler.jsonc` deploys `openwaters-api` without a public route. The gateway reaches it through a service binding.
 - `gateway/wrangler.jsonc` deploys `openwaters-api-gateway`, which owns `api.openwaters.io`.
+- `stations/wrangler.jsonc` deploys `openwaters-stations` on the routes `openwaters.io/tides/en/*`, `openwaters.io/currents/en/*`, and `openwaters.io/tides/_app/*`.
 
-`stations/wrangler.jsonc` deploys `openwaters-stations` on the routes `openwaters.io/tides/en/*`, `openwaters.io/currents/en/*`, and `openwaters.io/tides/_app/*`. It is deployed by GitHub Actions rather than Workers Builds. `.github/workflows/stations-deploy.yml` publishes it on a merge to `main` that touches `stations/` and every night, since page dates and station data come from the build. `.github/workflows/stations-preview.yml` uploads a preview version for each pull request that touches `stations/` and comments its URL. Both need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the `deploy` environment. They build with no secret, then publish from a separate job that installs Wrangler from `stations/tools/deploy`.
+Set these Workers Builds settings on `openwaters-stations`: root directory `stations`, build command `npm run build:cloudflare`, deploy command `npx wrangler deploy -c .output/server/wrangler.json`, non-production branch deploy command `npx wrangler versions upload -c .output/server/wrangler.json`, and build watch path `stations/*`. `build:cloudflare` fetches the full git history first when the clone is shallow, because the sitemap dates the place pages by the last commit to touch their source.
 
-`stations/` is not a root npm workspace. It has its own `package-lock.json` and dependency set, and its own Node version in `stations/mise.toml`, and the workflows install it with `npm ci` in that directory. `stations/tools/parity.mjs` compares the moved pages with slackwater.xyz; see [stations/README.md](stations/README.md).
+Each station page prints the day's predictions, so `.github/workflows/stations-rebuild.yml` rebuilds production every night at 09:15 UTC through a Workers Builds deploy hook for `main`, whose URL is the `STATIONS_DEPLOY_HOOK_URL` secret in the `deploy` environment. Run the workflow by hand to publish sooner.
+
+`stations/` is not a root npm workspace. It has its own `package-lock.json` and dependency set, and its own Node version in `stations/mise.toml`. `stations/tools/parity.mjs` compares the moved pages with slackwater.xyz; see [stations/README.md](stations/README.md).
 
 The private `openwaters-og` renderer lives in `website/og-worker`. Run `npm run og:deploy -w website` to deploy it before releasing either caller. It has no public route. The website keeps serving `/share-card` and AIS keeps serving its existing `.png` routes. Each calls the renderer through its `OG` service binding and applies its own cache policy.
 

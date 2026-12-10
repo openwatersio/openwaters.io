@@ -24,13 +24,13 @@ npm run typecheck
 npm test
 ```
 
-`npm run dev` serves on `http://localhost:5174`. Run `npm run typecheck` after `npm run build`: `src/routeTree.gen.ts` is gitignored and only exists as a build side effect. `npm run preview` runs the built Worker with Wrangler, and `npm run deploy` builds and deploys it.
+`npm run dev` serves on `http://localhost:5174`. Run `npm run typecheck` after `npm run build`: `src/routeTree.gen.ts` is gitignored and only exists as a build side effect. `npm run preview` runs the built Worker with Wrangler.
 
 The Worker needs the Workers Paid plan, and it calls the `openwaters-og` renderer through its `OG` service binding. See `wrangler.jsonc`.
 
 ## Parity check
 
-`tools/parity.mjs` fetches every page in slackwater.xyz's `sitemap-tides.xml` and `sitemap-currents.xml`, fetches the same page at `localPath('en', path)` under a base URL, and compares them with `comparePages` in `src/lib/parity.ts`. It compares content only: the `h1`, tables, station facts, structured data types, and the "Not for navigation" warning. Header, footer, links, and asset URLs are not compared. It takes the base URL as an argument, so it can check a local preview, a pull request preview, or production:
+`tools/parity.mjs` fetches every tide and current page listed in slackwater.xyz's `sitemap-tides.xml`, `sitemap-currents.xml` and `sitemap-static.xml` (station pages, and place and browse pages from the static one; `parityPaths` keeps only paths under `/tides/` and `/currents/`), fetches the same page at `localPath('en', path)` under a base URL, and compares them with `comparePages` in `src/lib/parity.ts`. It compares content only: the `h1`, tables, station facts, structured data types, and the "Not for navigation" warning. Header, footer, links, and asset URLs are not compared. It takes the base URL as an argument, so it can check a local preview, a pull request preview, or production:
 
 ```sh
 node tools/parity.mjs https://pr-NNN-openwaters-stations.<account>.workers.dev
@@ -41,4 +41,4 @@ node tools/parity.mjs http://localhost:8787 --sample 200
 
 ## Deployment
 
-`.github/workflows/stations-deploy.yml` publishes the Worker on a merge to `main` that touches `stations/` and every night, because each page's `lastmod` and the station data come from the build. `.github/workflows/stations-preview.yml` uploads a preview version for pull requests that touch `stations/` and comments its URL. Both build with no secret, then publish from a second job using the Wrangler pinned in `tools/deploy`, after `tools/deploy/check-config.mjs` confirms the built Worker config is the reviewed one.
+Cloudflare Workers Builds deploys the Worker on a merge to `main` that touches `stations/`, and builds a preview version for each pull request that touches it. `.github/workflows/stations-rebuild.yml` triggers a production build every night through a Workers Builds deploy hook, because each page's `lastmod` and the station data come from the build. The build fetches the full git history when the clone is shallow (`npm run build:cloudflare`), since the place pages' `lastmod` is the date of the last commit to touch their source. Settings are in [CONTRIBUTING.md](../CONTRIBUTING.md#deployment).

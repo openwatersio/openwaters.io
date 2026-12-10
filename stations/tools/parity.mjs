@@ -1,6 +1,6 @@
-// Compares every tide and current page on slackwater.xyz with its copy under
+// Compares every tide and current station, place and browse page on slackwater.xyz with its copy under
 // a base URL: node tools/parity.mjs <base-url> [--sample N]
-import { comparePages } from '../src/lib/parity.ts'
+import { comparePages, parityPaths } from '../src/lib/parity.ts'
 import { localPath } from '../src/lib/site.ts'
 
 const OLD = 'https://slackwater.xyz'
@@ -34,11 +34,15 @@ async function get(url, tries = 3) {
 async function sitemap(name) {
   const { status, body } = await get(`${OLD}/${name}`)
   if (status !== 200) throw new Error(`${name}: ${status}`)
-  return [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
+  return [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
 }
 
-let paths = [...(await sitemap('sitemap-tides.xml')), ...(await sitemap('sitemap-currents.xml'))]
-  .filter((p) => /^\/(tides|currents)\/./.test(p))
+// Station pages from the tide and current sitemaps, place and browse pages from the static one.
+let paths = parityPaths([
+  ...(await sitemap('sitemap-tides.xml')),
+  ...(await sitemap('sitemap-currents.xml')),
+  ...(await sitemap('sitemap-static.xml')),
+])
 const total = paths.length
 if (sample && sample < total) {
   const step = total / sample

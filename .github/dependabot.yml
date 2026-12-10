@@ -24,11 +24,3 @@ updates:
       npm:
         update-types: [minor, patch]
         patterns: ["*"]
-  - package-ecosystem: npm
-    directory: /stations/tools/deploy
-    schedule:
-      interval: weekly
-    groups:
-      npm:
-        update-types: [minor, patch]
-        patterns: ["*"]
