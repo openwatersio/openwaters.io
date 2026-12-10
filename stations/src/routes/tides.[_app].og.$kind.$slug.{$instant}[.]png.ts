@@ -3,14 +3,14 @@ import { stationBySlug } from '#/lib/catalogue-server'
 import { serveStationCard, stationKindFromUrl } from '#/lib/og-image'
 import { parseInstant } from './instant-url'
 
-// The instant card: /og/<kind>/<slug>/<instant>.png - matches the og:image
-// the instant page route ships. Separate file from the bare route above
-// because one route file can only match one URL shape.
+// The instant card: /tides/_app/og/<kind>/<slug>/<instant>.png - matches the
+// og:image the instant page route ships. Separate file from the bare route
+// above because one route file can only match one URL shape.
 //
 // `{$instant}.png`, not `$instant.png`: see the sibling bare-card route for
 // why - the router only splits a param from a literal suffix in the same
 // segment when the param is brace-wrapped.
-export const Route = createFileRoute('/og/$kind/$slug/{$instant}.png')({
+export const Route = createFileRoute('/tides/_app/og/$kind/$slug/{$instant}.png')({
   server: {
     handlers: {
       GET: async ({ params, request }) => {

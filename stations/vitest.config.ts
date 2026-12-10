@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 // for a unit test spins up a Worker preview server that then won't shut down.
 
 /**
- * Six suites assert against real artifacts rather than mocks: the prerendered
+ * These suites assert against real artifacts rather than mocks: the prerendered
  * pages under `.output/public`, the client bundle, and `src/routeTree.gen.ts`,
  * which is generated and git-ignored. None of it exists on a fresh clone, so
  * `npm test` failed there with three errors that read like a broken checkout.
@@ -28,6 +28,7 @@ const NEEDS_BUILD = [
   'src/routes/station-routes.test.ts',
   'src/routes/instant-page.test.tsx',
   'src/router.test.ts',
+  'src/lib/output-audit.test.ts',
 ]
 const BUILT = existsSync('.output/public') && existsSync('src/routeTree.gen.ts')
 

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { loadCatalogue } from './catalogue'
 
-const ASSETS = '.output/public/assets'
+const ASSETS = '.output/public/tides/_app/assets'
 
 describe('client bundle', () => {
   const js = () => readdirSync(ASSETS).filter((f) => f.endsWith('.js'))

@@ -10,7 +10,7 @@ import { nitro } from 'nitro/vite'
 import { loadCatalogue, stationAttribution } from './src/lib/catalogue'
 import { prerenderPath } from './src/lib/prerender'
 import { kindRoot, placeTree } from './src/lib/places'
-import { localPath } from './src/lib/site'
+import { APP_BASE, localPath } from './src/lib/site'
 import { buildSitemaps } from './src/lib/sitemap'
 import { buildRedirects } from './src/lib/redirects'
 import { buildStationIndex } from './src/lib/station-index'
@@ -78,6 +78,15 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   // The React package imports CSS, which native Node cannot load during SSR.
   ssr: { noExternal: ['@slackwater/react'] },
+  // On openwaters.io this Worker owns only /tides/en/*, /currents/en/* and
+  // /tides/_app/*, so scripts, styles and fonts are emitted under
+  // /tides/_app/assets/. Vite's `assetsDir`, not its `base`: Start derives the
+  // router's basepath from `base`, which would move the pages too. Set for
+  // every environment, not just the client: the server build resolves the
+  // stylesheets' `?url` imports, and with its own default it printed
+  // /assets/ links. Nitro reads the client's assetsDir for its immutable
+  // cache-control rule. Icons sit under public/tides/_app/ for the same reason.
+  build: { assetsDir: `${APP_BASE.slice(1)}assets` },
   // One clock for the whole build, so the server and client bundles agree on it
   // and every prerendered page is dated the day it was built. Freshness comes
   // from the nightly rebuild in .github/workflows/deploy.yml.
@@ -127,8 +136,8 @@ export default defineConfig({
       },
       commands: { preview: `npx wrangler --cwd ./ dev --assets ${PRERENDER_ASSETS}` },
       routeRules: {
-        '/js/script.js': { proxy: 'https://plausible.io/js/script.outbound-links.js' },
-        '/api/event': {
+        [`${APP_BASE}js/script.js`]: { proxy: 'https://plausible.io/js/script.outbound-links.js' },
+        [`${APP_BASE}api/event`]: {
           proxy: { to: 'https://plausible.io/api/event', filterHeaders: ['cookie'] },
         },
       },

@@ -1,5 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { APP_STORE_ID } from '#/lib/links'
+import { APP_BASE } from '#/lib/site'
 import { SiteFooter } from '#/components/SiteFooter'
 import appCss from '../styles.css?url'
 
@@ -44,12 +45,12 @@ export const Route = createRootRoute({
       { rel: 'describedby', href: '/llms.txt' },
       // Cut from the app's icon-1024.png (slackwater-ios AppIcon.appiconset) with
       // sips. Regenerate from that file if the app icon ever changes.
-      { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
-      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${APP_BASE}favicon-32.png` },
+      { rel: 'apple-touch-icon', href: `${APP_BASE}apple-touch-icon.png` },
     ],
     // Both paths are the first-party proxy rules in vite.config.ts, not plausible.io.
     scripts: [
-      { src: '/js/script.js', defer: true, 'data-domain': 'slackwater.xyz', 'data-api': '/api/event' },
+      { src: `${APP_BASE}js/script.js`, defer: true, 'data-domain': 'slackwater.xyz', 'data-api': `${APP_BASE}api/event` },
     ],
   }),
   shellComponent: RootDocument,

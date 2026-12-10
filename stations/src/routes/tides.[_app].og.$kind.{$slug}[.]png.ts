@@ -2,16 +2,18 @@ import { createFileRoute } from '@tanstack/react-router'
 import { stationBySlug } from '#/lib/catalogue-server'
 import { serveStationCard, stationKindFromUrl } from '#/lib/og-image'
 
-// The canonical card: /og/<kind>/<slug>.png - matches the og:image the page
-// route ships for its bare (non-instant) URL. Separate file from the instant
-// route below because one route file can only match one URL shape.
+// The canonical card: /tides/_app/og/<kind>/<slug>.png - matches the og:image
+// the page route ships for its bare (non-instant) URL. Separate file from the instant
+// route below because one route file can only match one URL shape. Under
+// /tides/_app/ with every other non-page URL; `[_app]` in the file name keeps
+// the router from reading the leading underscore as a pathless layout.
 //
 // `{$slug}.png`, not `$slug.png`: the router only splits a param from a
 // literal suffix in the same segment when the param is brace-wrapped - plain
 // `$slug.png` parses as one param literally named "slug.png" that swallows
 // the whole segment, `.png` included, and the lookup below then 404s on
 // every request.
-export const Route = createFileRoute('/og/$kind/{$slug}.png')({
+export const Route = createFileRoute('/tides/_app/og/$kind/{$slug}.png')({
   server: {
     handlers: {
       GET: async ({ params, request }) => {

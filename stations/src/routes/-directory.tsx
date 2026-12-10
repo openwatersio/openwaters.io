@@ -11,7 +11,7 @@ import { APP_STORE_ID } from '#/lib/links'
 import type { PassGuide } from '#/lib/passes'
 import { placeHead } from '#/lib/place-head'
 import { kindRoot } from '#/lib/places'
-import { isLang, localizeLinks, localPath, ORIGIN, pageUrl, SHARE_ORIGIN, type Lang } from '#/lib/site'
+import { APP_BASE, isLang, localizeLinks, localPath, ORIGIN, pageUrl, SHARE_ORIGIN, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { useLiveNow } from '#/lib/use-live-now'
 import stripCss from '#/components/station-strip.css?url'
@@ -73,7 +73,7 @@ export function directoryHead(kind: Kind, page: Page | undefined) {
   const title = pageTitle(s)
   // A pass guide describes the water; without one a CHS page can promise only its identity.
   const description = page.guide?.description ?? pageDescription(s)
-  const card = `${ORIGIN}/og/${kind === 'tide' ? 'tides' : 'currents'}/${s.slug}`
+  const card = `${ORIGIN}${APP_BASE}og/${kind === 'tide' ? 'tides' : 'currents'}/${s.slug}`
   // The flat share form, not the page's own path: shipped app builds parse
   // only `/<kind>/<slug>[/<instant>]` (`stationLink(from:)` in slackwater-ios).
   const opens = `${SHARE_ORIGIN}${kindRoot(kind)}${s.slug}/${page.instant?.raw ?? ''}`
