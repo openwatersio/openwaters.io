@@ -49,7 +49,7 @@ export function FindWater({ lang = DEFAULT_LANG }: { lang?: Lang }) {
     <section className="mt-8 rounded-xl border border-sw-steel/25 p-5 print:hidden" aria-labelledby="find-water-heading">
       <h2 id="find-water-heading" className="text-xl font-semibold text-sw-paper">Find tides and currents near you</h2>
       <p className="mt-2 text-sm text-sw-steel">Find a station for your own water. Location stays on your device. Typing a station name searches all stations.</p>
-      {!ready && <p className="mt-4 text-sm"><a className="underline" href="/stations/">Browse stations</a></p>}
+      {!ready && <p className="mt-4 text-sm">Browse <a className="underline" href={localPath(lang, '/tides/')}>tide stations</a> or <a className="underline" href={localPath(lang, '/currents/')}>current stations</a>.</p>}
       {ready && <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" onClick={locate} className="rounded-md bg-sw-leaf px-4 py-2 font-medium text-sw-navy-deep">Use my location</button>
         <button type="button" onClick={() => { locationRequest.current++; setLocation(undefined); setLocationError(''); setError(''); void load() }} className="rounded-md border border-sw-steel/50 px-4 py-2 text-sw-paper">Search station names</button>

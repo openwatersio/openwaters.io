@@ -11,8 +11,8 @@ import { fetchGateCurrent, fetchPortTides } from '#/lib/iwls'
 import { dfoLive, stillwellLive, type LiveFetcher } from '#/lib/live-source'
 import { STILLWELL_REACH_MS, stillwellGauge } from '#/lib/stillwell'
 import { useLiveReadings } from '#/lib/use-live-readings'
-import { APP_STORE, REQUIREMENT, TESTFLIGHT_BETA } from '#/lib/links'
-import { DEFAULT_LANG, localPath, pageUrl, type Lang } from '#/lib/site'
+import { APP_STORE, REQUIREMENT, slackwaterUrl, TESTFLIGHT_BETA } from '#/lib/links'
+import { DEFAULT_LANG, localPath, ORIGIN, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
 import type { PassGuide } from '#/lib/passes'
 import { findEvents, tideExtremes, type Sample, type StationEvent, type TideExtreme } from '#/lib/predict'
@@ -50,7 +50,8 @@ const NEAR_NOW_MS = 200_000
 const URL_DEBOUNCE_MS = 500
 
 /** Where a current page sends a reader who doesn't know what its slack times mean. */
-const SLACK_GUIDE = '/learn/slack-water/'
+/** slackwater.xyz's slack water explainer, tagged with the spot on the page that links to it. */
+const slackGuide = (spot: string) => slackwaterUrl('/learn/slack-water/', `station-${spot}`)
 
 interface Props {
   station: Station
@@ -171,7 +172,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
       </h1>
       <p className="mt-3 text-sw-steel print:mt-1 print:text-sm">
         {station.kind === 'tide' ? 'Tide times & tide chart' : (
-          <>Tidal currents &amp; <a href={SLACK_GUIDE} className="underline decoration-sw-steel/60 underline-offset-4 hover:text-sw-foam">slack water</a></>
+          <>Tidal currents &amp; <a href={slackGuide('heading')} className="underline decoration-sw-steel/60 underline-offset-4 hover:text-sw-foam">slack water</a></>
         )}
       </p>
       {/* Above the curve rather than below it: at these stations the annual
@@ -254,7 +255,7 @@ function Breadcrumb({ station, lang, crumbs }: { station: Station; lang: Lang; c
   return (
     <nav aria-label="Breadcrumb" className="text-sm text-sw-steel print:hidden">
       <ol className="flex flex-wrap gap-x-2">
-        <li><a href="/" className="hover:text-sw-paper">Slackwater</a></li>
+        <li><a href={`${ORIGIN}/`} className="hover:text-sw-paper">Open Waters</a></li>
         {trail.map((c) => (
           <li key={c.href} className="contents">
             <span aria-hidden="true">›</span>
@@ -586,7 +587,7 @@ function WeekTable({ station, at, refined }: { station: BundledStation; at: Date
           {!tide && (
             <>
               {' '}
-              <a href={SLACK_GUIDE} className="underline underline-offset-4 hover:text-sw-foam print:no-underline">
+              <a href={slackGuide('table')} className="underline underline-offset-4 hover:text-sw-foam print:no-underline">
                 What slack water is, and why it isn&rsquo;t high or low tide
               </a>
               .
@@ -688,7 +689,7 @@ function Facts({ station, credit }: {
       {credit && <p className="mt-3 text-sm text-sw-steel/70 print:hidden">{credit}</p>}
       {bundled && station.attribution && <p className="mt-3 break-words text-sm text-sw-steel/70">{station.attribution}</p>}
       <p className="mt-3 text-sm text-sw-steel print:hidden">
-        <a href="/accuracy/" className="underline underline-offset-4 hover:text-sw-paper">How we check predictions</a>
+        <a href={slackwaterUrl('/accuracy/', 'station-accuracy')} className="underline underline-offset-4 hover:text-sw-paper">How we check predictions</a>
         {' '}— dated samples and their limits.
       </p>
     </section>
@@ -987,8 +988,8 @@ function Guide({ guide }: { guide: PassGuide }) {
 /**
  * Neighbouring stations, which are the question a reader actually has next:
  * the water at the next headland, not the same water again. Also the only
- * thing linking station pages to each other — without it all 5,624 are
- * reachable from the sitemap and nothing else.
+ * thing linking station pages to each other — without it thousands of them
+ * are reachable from the sitemap and nothing else.
  */
 function Nearby({ station, lang, rows }: { station: Station; lang: Lang; rows: NearbyRow[] }) {
   if (!rows.length) return null
@@ -1047,7 +1048,7 @@ function Cta({ station }: { station: Station }) {
           {beta ? 'Join the TestFlight beta' : 'Download on the App Store'}
         </a>}
         <a
-          href="/"
+          href={slackwaterUrl('/', 'station-app')}
           className="whitespace-nowrap text-sw-steel underline underline-offset-4 transition hover:text-sw-paper"
         >
           Slackwater

@@ -48,7 +48,7 @@ describe('stationJsonLd', () => {
     const [, crumbs] = stationJsonLd(CURRENT, 'en', TRAIL) as Record<string, any>[]
     expect(crumbs['@type']).toBe('BreadcrumbList')
     expect(crumbs.itemListElement.map((i: any) => [i.position, i.name, i.item])).toEqual([
-      [1, 'Slackwater', 'https://openwaters.io/'],
+      [1, 'Open Waters', 'https://openwaters.io/'],
       [2, 'Current stations', 'https://openwaters.io/currents/en/'],
       [3, 'United States', 'https://openwaters.io/currents/en/us/'],
       [4, 'Washington', 'https://openwaters.io/currents/en/us/wa/'],
@@ -82,7 +82,7 @@ describe('placeJsonLd', () => {
 
   it('breadcrumbs home, the pages above, then the page by the name its stations know it by', () => {
     expect(crumbs.itemListElement.map((i: any) => [i.position, i.name, i.item])).toEqual([
-      [1, 'Slackwater', 'https://openwaters.io/'],
+      [1, 'Open Waters', 'https://openwaters.io/'],
       [2, 'Current stations', 'https://openwaters.io/currents/en/'],
       [3, 'United States', 'https://openwaters.io/currents/en/us/'],
       [4, 'Washington', PAGE],
@@ -123,10 +123,10 @@ describe('articleJsonLd', () => {
 
 describe('collectionJsonLd', () => {
   it('lists links without a breadcrumb trail', () => {
-    const page = collectionJsonLd('Stations', 'https://slackwater.xyz/stations/', [{ href: '/tides/', name: 'Tide stations' }])
+    const page = collectionJsonLd('Tide stations', 'https://openwaters.io/tides/en/', [{ href: '/tides/en/us/', name: 'United States' }])
     expect(page['@type']).toBe('CollectionPage')
     expect((page.mainEntity as any).itemListElement).toEqual([
-      { '@type': 'ListItem', position: 1, name: 'Tide stations', item: 'https://openwaters.io/tides/' },
+      { '@type': 'ListItem', position: 1, name: 'United States', item: 'https://openwaters.io/tides/en/us/' },
     ])
   })
 })

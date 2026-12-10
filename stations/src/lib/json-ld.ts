@@ -111,13 +111,16 @@ const listItem = (position: number, name: string, item: string) => ({
   item,
 })
 
-/** Home, every page above this one, then this one: the trail the page draws, every item a real page. Crumb hrefs are public paths. */
+/**
+ * Open Waters, the kind's root and every page below it down to this one: the
+ * trail the page draws, every item a real page. Crumb hrefs are public paths.
+ */
 function breadcrumbs(crumbs: Crumb[], name: string, url: string): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      listItem(1, 'Slackwater', `${ORIGIN}/`),
+      listItem(1, ORGANIZATION.name, ORGANIZATION.url),
       ...crumbs.map((c, i) => listItem(i + 2, c.label, ORIGIN + c.href)),
       listItem(crumbs.length + 2, name, url),
     ],

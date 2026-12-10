@@ -5,7 +5,9 @@ import { FindWater, StationResults } from './FindWater'
 it('offers explicit location and station search without requesting either on render', () => {
   const html = renderToStaticMarkup(<FindWater />)
   expect(html).not.toContain('Use my location')
-  expect(html).toContain('Browse stations')
+  expect(html).toContain('Browse ')
+  expect(html).toContain('href="/tides/en/"')
+  expect(html).toContain('href="/currents/en/"')
   expect(html).toContain('Location stays on your device')
   expect(html).not.toContain('Loading stations')
 })

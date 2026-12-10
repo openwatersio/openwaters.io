@@ -7,7 +7,7 @@ import { DirectoryNav } from './DirectoryNav'
 
 /**
  * Five regions in the tide database are bare numbers - "02", "08", "10" - NOAA
- * codes for Great Lakes and border waters, covering 58 stations. As a heading a
+ * codes for Great Lakes and border waters, covering a few dozen stations. As a heading a
  * reader can read, "02" is worse than nothing, and they sort ahead of every real
  * place, so the page opened on them. Treated as unplaced.
  */
@@ -19,16 +19,16 @@ const isPlace = (region: string) => !/^\d+$/.test(region)
  * `rows.some((r) => r.region && isPlace(r.region))` was the original rule:
  * group if ANY row has a placeable region. That held while no current
  * station had one at all. Then `boundary-pass` gained a curated region and
- * 24 CHS gates carry one each — and `.some()`
+ * the CHS gates carry one each — and `.some()`
  * fired on that alone, sorting one-station headings ahead of an
- * `Elsewhere` bucket holding the other 841. A reader looking for a US
+ * `Elsewhere` bucket holding the hundreds of others. A reader looking for a US
  * current station scrolled past two dozen Canadian headings to reach the
  * site's entire bulk under a heading that isn't a place.
  *
  * Half is the line, and it is the same guarantee said as a threshold: group
  * and `Elsewhere` can never hold more of the page than the real headings do.
  * Below it a page stays one flat list — the current index at 2.8% placed,
- * Alaska at 49%, where 283 of 559 stations would otherwise pile up under a
+ * Alaska at 49%, where about half its stations would otherwise pile up under a
  * heading that isn't a place. Above it the water names enough of the page to
  * be worth reading — Japan at 99%, Florida at 63%.
  */
@@ -59,7 +59,7 @@ function group(rows: StationRow[]): [string, StationRow[]][] {
  * with no state code reachable from somewhere other than the sitemap.
  *
  * Within a page, stations still group under `region` — the water rather than
- * the jurisdiction. Those regions are a long tail (286 of 542 name a single
+ * the jurisdiction. Those regions are a long tail (about half name a single
  * station), which is why region labels a list here and is never a route; see
  * `placeTree` in `places.ts`.
  *
@@ -92,7 +92,12 @@ export function StationIndex({
   const placed = rows.filter((r) => r.region && isPlace(r.region)).length
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
   const label = title ?? (kind === 'tide' ? 'Tide stations' : 'Current stations')
-  const back = up ? { ...up, href: localPath(lang, up.href) } : { href: '/stations/', label: 'All stations' }
+  // A kind's root has no page above it here; it offers the other kind's instead.
+  const back = up
+    ? { ...up, href: localPath(lang, up.href) }
+    : kind === 'tide'
+      ? { href: localPath(lang, '/currents/'), label: 'Current stations' }
+      : { href: localPath(lang, '/tides/'), label: 'Tide stations' }
   const blurb = lede ?? (
     <p>{`${rows.length.toLocaleString()} stations${kind === 'tide' ? ' worldwide' : ' across the US and Canada'}.`}</p>
   )
@@ -111,8 +116,8 @@ export function StationIndex({
         </p>
       )}
       {/* Water labels a list rather than heading a section: Washington's
-          page names 93 waters, and 93 headings say nothing about the
-          page's structure. */}
+          page names dozens of waters, and dozens of headings say nothing
+          about the page's structure. */}
       {grouped ? (
         <ul className="mt-10 space-y-10">
           {group(rows).map(([region, list]) => (

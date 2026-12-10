@@ -90,7 +90,7 @@ describe('prerendered station pages', () => {
       expect(html, `${path} has no App Store CTA`).toContain(
         'https://apps.apple.com/app/slackwater-tides-current/id6813654837',
       )
-      expect(html, `${path} has no link home`).toMatch(/<a[^>]+href="\/"/)
+      expect(html, `${path} has no link home`).toMatch(/<a[^>]+href="https:\/\/openwaters\.io\/"/)
     }
   })
 
@@ -116,8 +116,9 @@ describe('prerendered station pages', () => {
     // answered: the budget binds every page the tree mints, so a country or
     // subdivision quietly growing past it fails here rather than on the wire.
     // Raised from 250,000 for Florida (#262), which needs a level below the
-    // state in its station paths before it can split.
-    const BUDGET = 260_000
+    // state in its station paths before it can split, and from 260,000 for
+    // the Open Waters header and footer, which add about 7 KB to every page.
+    const BUDGET = 270_000
     const pages = (['tide', 'current'] as Kind[]).flatMap((kind) => [
       kindRoot(kind),
       ...placeTree(loadCatalogue().filter((s) => s.kind === kind)).keys(),
@@ -191,7 +192,7 @@ describe('prerendered station pages', () => {
   it('links home and offers the app from every station directory', () => {
     for (const path of ['tides', 'currents']) {
       const html = readFileSync(`${OUT}/${path}/en/index.html`, 'utf8')
-      expect(html, `${path} has no link home`).toMatch(/<a[^>]+href="\/"/)
+      expect(html, `${path} has no link home`).toMatch(/<a[^>]+href="https:\/\/openwaters\.io\/"/)
       expect(html, `${path} has no App Store CTA`).toContain(
         'https://apps.apple.com/app/slackwater-tides-current/id6813654837',
       )

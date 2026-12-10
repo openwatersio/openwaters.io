@@ -1,16 +1,15 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-import { APP_STORE_ID } from '#/lib/links'
-import { APP_BASE } from '#/lib/site'
+import { APP_STORE_ID, slackwaterUrl } from '#/lib/links'
+import { APP_BASE, DEFAULT_LANG, localPath, ORIGIN } from '#/lib/site'
 import { SiteFooter } from '#/components/SiteFooter'
+import { SiteHeader } from '#/components/SiteHeader'
 import appCss from '../styles.css?url'
 
-// Brand first: other iOS tide apps share the name, and the bare query must
-// land here rather than on /support/.
-export const SITE_TITLE = 'Slackwater — Free Offline Tide & Current App for iPhone'
+export const SITE_TITLE = 'Tide and current predictions — Open Waters'
 
 /** Shared by the meta description, og:description and the JSON-LD. */
 export const SITE_DESCRIPTION =
-  'Free, open-source iPhone app for tides worldwide and currents in the US and Canada. Bundled stations work offline; Canadian stations need setup first.'
+  'Tide predictions for stations worldwide and tidal current predictions across the US and Canada, from Open Waters. Not for navigation.'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -26,23 +25,23 @@ export const Route = createRootRoute({
       // Unfurl card. Child routes override og:title/og:description by
       // property; every route sets its own og:url next to its canonical.
       { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: 'Slackwater' },
+      { property: 'og:site_name', content: 'Open Waters' },
       { property: 'og:title', content: SITE_TITLE },
       { property: 'og:description', content: SITE_DESCRIPTION },
-      { property: 'og:image', content: 'https://slackwater.xyz/og.png' },
+      { property: 'og:image', content: `${ORIGIN}/og/openwaters.png` },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       {
         property: 'og:image:alt',
-        content:
-          'Slackwater showing Friday Harbor at low tide under a full moon, with the tide curve below.',
+        content: 'Open Waters: open source marine software and data.',
       },
       // Twitter falls back to the og: tags for everything but the card type.
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
-      { rel: 'describedby', href: '/llms.txt' },
+      // The website's agent guidance, which covers these pages.
+      { rel: 'describedby', href: `${ORIGIN}/llms.txt` },
       // Cut from the app's icon-1024.png (slackwater-ios AppIcon.appiconset) with
       // sips. Regenerate from that file if the app icon ever changes.
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${APP_BASE}favicon-32.png` },
@@ -68,16 +67,10 @@ function NotFound() {
         There is no page here. If you followed a link to a station, that station isn't published
         yet. Browse the station directory to find the stations this website publishes.
       </p>
-      <p className="mt-6">
-        <a className="text-sw-leaf underline underline-offset-4" href="/">
-          Slackwater — tides and currents
-        </a>
-      </p>
       <p className="mt-6 flex flex-wrap gap-4 text-sw-leaf underline underline-offset-4">
-        <a href="/stations/">Station directory</a>
-        <a href="/sitemap.xml">Sitemap</a>
-        <a href="/llms.txt">Agent guidance</a>
-        <a href="/support/">Support</a>
+        <a href={localPath(DEFAULT_LANG, '/tides/')}>Tide stations</a>
+        <a href={localPath(DEFAULT_LANG, '/currents/')}>Current stations</a>
+        <a href={slackwaterUrl('/support/', 'not-found')}>Slackwater support</a>
       </p>
     </main>
   )
@@ -90,6 +83,7 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="bg-sw-page text-sw-foam font-sans antialiased">
+        <SiteHeader />
         {children}
         <SiteFooter />
         <Scripts />

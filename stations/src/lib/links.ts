@@ -1,4 +1,19 @@
+import { SLACKWATER_SITE } from './site'
+
 export const APP_STORE_ID = '6813654837'
+
+/**
+ * A slackwater.xyz URL tagged with the openwaters.io placement that links to it.
+ * Matches `slackwaterLink` in website/src/utils/slackwater-link.ts, so both
+ * sites' referrals read the same in slackwater.xyz's analytics.
+ */
+export function slackwaterUrl(path: string, placement: string): string {
+  const url = new URL(path, SLACKWATER_SITE)
+  url.searchParams.set('utm_source', 'openwaters.io')
+  url.searchParams.set('utm_medium', 'referral')
+  url.searchParams.set('utm_content', placement)
+  return url.toString()
+}
 
 /** The listing's minimum OS for iPhone and iPad, which install buttons state. */
 export const MINIMUM_IOS = '26'

@@ -75,6 +75,31 @@
   }
 }
 
+/* ─────────────────────────────────────────────────────────────
+   Open Waters tokens, for the header and footer only. Copied from
+   website/src/styles/global.css, whose names they keep under an `ow-`
+   prefix; if a value here disagrees with that file, that file wins.
+   The page body keeps the Slackwater tokens above.
+
+   The website loads Geist as a webfont. These pages load none (see the
+   type note above), so the header and footer name Geist first and fall
+   back to the system font where it isn't installed.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --font-ow: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-ow-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-ow-canvas: #05122a;
+  --color-ow-well: #00101f;
+  --color-ow-surface: color-mix(in srgb, #ffffff 5%, transparent);
+  --color-ow-fg-strong: #fcfcfc;
+  --color-ow-fg-muted: color-mix(in srgb, #e4f0e4 62%, transparent);
+  --color-ow-fg-faint: color-mix(in srgb, #e4f0e4 40%, transparent);
+  --color-ow-line: color-mix(in srgb, #e4f0e4 8%, transparent);
+  --color-ow-accent: #38bdf8;
+  --color-ow-accent-hover: #7dd3fc;
+}
+
 /* Dark-only, matching the app (.preferredColorScheme(.dark)). */
 html {
   color-scheme: dark;

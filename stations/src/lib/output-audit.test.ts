@@ -27,39 +27,6 @@ const MOVED_IN_TASK_6 = [
   'stations.json',
 ]
 
-/**
- * Links to slackwater.xyz pages this package does not serve. The first four
- * are the ones Task 1 left (see links-audit.test.ts); the rest are the
- * slackwater.xyz footer and the root `describedby` link, which links-audit's
- * page bodies do not include. Task 5 replaces the footer and rewrites these
- * links; delete this list there, with the one in links-audit.test.ts.
- */
-const REPLACED_IN_TASK_5 = new Set([
-  '/',
-  '/accuracy/',
-  '/learn/slack-water/',
-  '/stations/',
-  '/about/',
-  '/alternatives/tide-guide/',
-  '/alternatives/tides-near-me/',
-  '/boating/',
-  '/compare/best-tide-and-current-apps-iphone/',
-  '/compare/slackwater-vs-actual-currents/',
-  '/compare/slackwater-vs-ayetides/',
-  '/compare/slackwater-vs-tide-alert/',
-  '/contact/',
-  '/kayak/',
-  '/king-tides/',
-  '/learn/tides/',
-  '/llms.txt',
-  '/opencpn/',
-  '/pricing/',
-  '/privacy/',
-  '/support/',
-  '/support/#help',
-  '/tide-pools/',
-])
-
 const ROOT_RELATIVE = /^\/(?!\/)/
 
 /**
@@ -119,7 +86,7 @@ describe('build output', () => {
       // Scripts and styles at least, so a parser that finds nothing cannot pass.
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.js'))).toBe(true)
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.css'))).toBe(true)
-      for (const ref of refs.filter((r) => !REPLACED_IN_TASK_5.has(r))) {
+      for (const ref of refs) {
         expect(ref, file).toMatch(/^\/(tides\/(en|_app)|currents\/en)\//)
       }
       expect(html).toContain('<link rel="canonical" href="https://openwaters.io/')

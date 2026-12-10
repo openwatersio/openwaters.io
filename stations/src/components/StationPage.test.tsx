@@ -66,7 +66,7 @@ describe('StationPage for a CHS station', () => {
   })
 
   it('links the slack water guide without a slack table to sit beside', () => {
-    expect(html).toContain('href="/learn/slack-water/"')
+    expect(html).toContain('href="https://slackwater.xyz/learn/slack-water/?utm_source=openwaters.io&amp;utm_medium=referral&amp;utm_content=station-heading"')
   })
 
   it('claims no computation', () => {
@@ -515,10 +515,11 @@ describe('StationPage for a bundled tide station', () => {
     expect(html).not.toMatch(/<h1[^>]*>[^<]*tide times/i)
   })
 
-  it('walks a breadcrumb of real pages, home first', () => {
-    expect(html).toMatch(/<nav aria-label="Breadcrumb"/)
-    expect(html).toMatch(/<a href="\/"/)
-    expect(html).toMatch(/<a href="\/tides\/en\/"/)
+  it('walks a breadcrumb of real pages, Open Waters first, then the tide root', () => {
+    const trail = html.match(/<nav aria-label="Breadcrumb"[\s\S]*?<\/nav>/)![0]
+    const hrefs = [...trail.matchAll(/href="([^"]*)"/g)].map((m) => m[1])
+    expect(hrefs.slice(0, 2)).toEqual(['https://openwaters.io/', '/tides/en/'])
+    expect(trail).toContain('>Open Waters</a>')
   })
 
   it('draws one strip and no day pager', () => {
@@ -694,7 +695,7 @@ describe('StationPage for a bundled current station', () => {
   it('sends a reader who meets the slack table to the slack water guide', () => {
     const html = renderToStaticMarkup(<StationPage station={station} now={actualNow} />)
     const table = html.match(/<table[\s\S]*?<\/table>/)![0]
-    expect(table).toContain('href="/learn/slack-water/"')
+    expect(table).toContain('href="https://slackwater.xyz/learn/slack-water/?utm_source=openwaters.io&amp;utm_medium=referral&amp;utm_content=station-table"')
   })
 
   it('names a subordinate current table reduction in the station facts', () => {

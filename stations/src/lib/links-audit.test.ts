@@ -20,12 +20,6 @@ function internalHrefs(html: string): string[] {
 const insideFolder = (href: string) =>
   href.startsWith('/tides/en/') || href.startsWith('/currents/en/') || href.startsWith('/tides/_app/')
 
-/**
- * Links Task 1 left pointing at pages that were deleted from this package.
- * Task 5 rewrites them; delete this list, and the `it.fails` below, there.
- */
-const DELETED_PAGES = new Set(['/', '/accuracy/', '/learn/slack-water/', '/stations/'])
-
 const render = async (kind: 'tide' | 'current', splat: string | undefined) =>
   renderToStaticMarkup(createElement(Directory, { kind, page: await loadDirectory(kind, 'en', splat) }))
 
@@ -40,20 +34,12 @@ const pages = {
 
 describe('internal links', () => {
   for (const [name, html] of Object.entries(pages)) {
-    it(`${name} links only into the language folder, apart from pages deleted in Task 1`, async () => {
+    it(`${name} links only into the language folder`, async () => {
       const hrefs = internalHrefs(await html())
       expect(hrefs.length).toBeGreaterThan(0)
-      expect(hrefs.filter((href) => !insideFolder(href) && !DELETED_PAGES.has(href))).toEqual([])
+      expect(hrefs.filter((href) => !insideFolder(href))).toEqual([])
     })
   }
-
-  // Task 5 rewrites the links to deleted pages; when it does, this starts
-  // passing, and the marker comes off.
-  it.fails('every page links only into the language folder (Task 5 removes the links to deleted pages)', async () => {
-    for (const html of Object.values(pages)) {
-      expect(internalHrefs(await html()).filter((href) => !insideFolder(href))).toEqual([])
-    }
-  })
 })
 
 describe('a CHS-only station page', () => {

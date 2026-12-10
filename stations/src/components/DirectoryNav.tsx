@@ -1,9 +1,13 @@
-import { APP_STORE } from '#/lib/links'
+import { APP_STORE, slackwaterUrl } from '#/lib/links'
 
+/** The app these predictions come from, offered under the site header: its page on slackwater.xyz, and the App Store. */
 export function DirectoryNav() {
   return (
-    <nav aria-label="Site" className="mb-12 flex flex-wrap items-center justify-between gap-4">
-      <a href="/" className="whitespace-nowrap text-lg font-semibold tracking-tight text-sw-paper">
+    <nav aria-label="Slackwater" className="mb-12 flex flex-wrap items-center justify-between gap-4">
+      <a
+        href={slackwaterUrl('/', 'directory-nav')}
+        className="whitespace-nowrap text-lg font-semibold tracking-tight text-sw-paper"
+      >
         Slackwater
       </a>
       <a
