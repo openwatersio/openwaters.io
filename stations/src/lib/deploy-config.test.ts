@@ -13,7 +13,12 @@ const built = (): Config => {
 describe('parseJsonc', () => {
   it('reads the repository wrangler.jsonc, comments and trailing commas included', () => {
     expect(source).toMatchObject({ name: 'openwaters-stations', workers_dev: true })
-    expect(source.routes).toBeUndefined()
+    expect(source.routes).toEqual([
+      { pattern: 'openwaters.io/tides/en/*', zone_name: 'openwaters.io' },
+      { pattern: 'openwaters.io/currents/en/*', zone_name: 'openwaters.io' },
+      { pattern: 'openwaters.io/tides/_app/*', zone_name: 'openwaters.io' },
+    ])
+    expect(source.preview_urls).toBe(true)
   })
 
   it('keeps a // inside a string', () => {
@@ -54,7 +59,11 @@ describe('configProblems', () => {
   it('refuses another Worker, hostname or binding', () => {
     expect(configProblems(source, { ...built(), name: 'open-waters-ais' })).toEqual(['`name` differs from wrangler.jsonc'])
     expect(configProblems(source, { ...built(), routes: [{ pattern: 'openwaters.io', custom_domain: true }] }))
-      .toEqual(['`routes` is not in wrangler.jsonc'])
+      .toEqual(['`routes` differs from wrangler.jsonc'])
+    expect(configProblems(source, { ...built(), routes: [{ pattern: 'openwaters.io/*', zone_name: 'openwaters.io' }] }))
+      .toEqual(['`routes` differs from wrangler.jsonc'])
+    expect(configProblems(source, { ...built(), services: [{ binding: 'OG', service: 'elsewhere' }] }))
+      .toEqual(['`services` differs from wrangler.jsonc'])
     expect(configProblems(source, { ...built(), kv_namespaces: [{ binding: 'KV', id: 'abc' }] }))
       .toEqual(['`kv_namespaces` is not in wrangler.jsonc'])
     expect(configProblems(source, { ...built(), assets: { ...(built().assets as object), directory: '/' } }))

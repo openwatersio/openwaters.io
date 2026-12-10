@@ -1,7 +1,7 @@
 {
-  "name": "slackwater-xyz-deploy",
+  "name": "openwaters-stations-deploy",
   "private": true,
-  "description": "The wrangler the Deploy and Preview workflows publish with, installed from this lockfile alone, apart from the site's dependencies. See CONTRIBUTING.md, Deploying.",
+  "description": "The wrangler the Stations Deploy and Stations Preview workflows publish with, installed from this lockfile alone, apart from the stations package dependencies.",
   "dependencies": {
     "wrangler": "4.169.1"
   },
