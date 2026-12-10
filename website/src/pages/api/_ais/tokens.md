@@ -2,7 +2,7 @@ You can read without a token. See [Limits](#limits) for anonymous access and the
 
 **Send a `User-Agent`.** All requests require a valid `User-Agent` header that names your app, version, and a URL or email address, such as `my-app/1.2 (you@example.org)`. See the [User-Agent policy](/api/user-agent/).
 
-**Get a token.** Create a personal token [in the browser](/ais/token/), or via the API with [`POST /v1/keys`](#post-v1-keys). Tokens never expire. See [Limits](#limits) for what a personal token allows.
+**Get a token.** Create a personal token [in the browser](/ais/token/), or via the API with [`POST /v1/keys`](#post-v1-keys). The request must be signed with your device key, an Ed25519 or ML-DSA-44 key, and unsigned requests are refused. A token never expires unless the request asks for a `ttl`. See [Limits](#limits) for what a personal token allows.
 
 **Claim UDP credit.** The browser option to credit UDP from your public address and the API’s `bind_ip` option attach UDP station credit to a personal token. The personal token can still be used from another network. An explicit `cidr` restriction on an operator-issued token limits where that token can be used.
 

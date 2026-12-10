@@ -28,7 +28,7 @@ Stops events and keeps the socket open for publishing.
 
 #### `register`
 
-Creates a personal token in-band, equivalent to [`POST /v1/keys`](#post-v1-keys), with the same fields: sign it with the key, and name the station if you like. Works on an anonymous socket only and shares that endpoint's rate limit.
+Creates a personal token in-band, equivalent to [`POST /v1/keys`](#post-v1-keys), with the same fields: sign it with the key, choose the key type with `alg`, ask for an expiry with `ttl`, and name the station if you like. An unsigned `register` is refused. Works on an anonymous socket only and shares that endpoint's rate limit.
 
 ```json
 {
