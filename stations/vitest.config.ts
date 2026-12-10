@@ -43,11 +43,8 @@ if (!BUILT) {
 export default defineConfig({
   // Mirrors vite.config.ts: `__BUILD_NOW__` is a build-time define, so without
   // it here every module reading the build clock throws under test.
-  // `__LASTMOD__` is empty here; the built pages' dates are checked against the
-  // sitemap in content-routes.test.ts.
   define: {
     __BUILD_NOW__: JSON.stringify(new Date().toISOString()),
-    __LASTMOD__: '{}',
     __DATABASE_VERSION__: JSON.stringify(createRequire(import.meta.url)('@slackwater/database/package.json').version),
   },
   test: {

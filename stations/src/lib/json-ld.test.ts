@@ -10,7 +10,7 @@ const base = {
 const CURRENT: Station = { ...base, kind: 'current' }
 const TIDE: Station = { ...base, kind: 'tide', slug: 'seattle', path: '/tides/us/wa/seattle/', name: 'Seattle' }
 
-const URL = 'https://slackwater.xyz/currents/us/wa/deception-pass/'
+const URL = 'https://openwaters.io/currents/en/us/wa/deception-pass/'
 const TRAIL = [
   { href: '/currents/', label: 'Current stations' },
   { href: '/currents/us/', label: 'United States' },
@@ -19,7 +19,7 @@ const TRAIL = [
 
 describe('stationJsonLd', () => {
   it('describes the Place with its coordinates', () => {
-    const [place] = stationJsonLd(CURRENT, URL, TRAIL) as Record<string, any>[]
+    const [place] = stationJsonLd(CURRENT, 'en', TRAIL) as Record<string, any>[]
     expect(place['@type']).toBe('Place')
     expect(place['@context']).toBe('https://schema.org')
     expect(place.name).toBe(CURRENT.name)
@@ -30,39 +30,40 @@ describe('stationJsonLd', () => {
   it('omits the address entirely when the station has neither state nor country', () => {
     // An empty PostalAddress is worse than no address: it asserts a place we
     // do not know, and Search Console flags it rather than ignoring it.
-    const [place] = stationJsonLd(CURRENT, URL, TRAIL) as Record<string, any>[]
+    const [place] = stationJsonLd(CURRENT, 'en', TRAIL) as Record<string, any>[]
     expect(place).not.toHaveProperty('address')
   })
 
   it('carries the country alone when that is all we know', () => {
-    const [place] = stationJsonLd({ ...TIDE, country: 'CA' }, URL, TRAIL) as Record<string, any>[]
+    const [place] = stationJsonLd({ ...TIDE, country: 'CA' }, 'en', TRAIL) as Record<string, any>[]
     expect(place.address).toEqual({ '@type': 'PostalAddress', addressCountry: 'CA' })
   })
 
   it('carries both when both are known', () => {
-    const [place] = stationJsonLd({ ...TIDE, country: 'US', state: 'WA' }, URL, TRAIL) as Record<string, any>[]
+    const [place] = stationJsonLd({ ...TIDE, country: 'US', state: 'WA' }, 'en', TRAIL) as Record<string, any>[]
     expect(place.address).toEqual({ '@type': 'PostalAddress', addressRegion: 'WA', addressCountry: 'US' })
   })
 
   it('breadcrumbs home, every place above the station, then the station itself', () => {
-    const [, crumbs] = stationJsonLd(CURRENT, URL, TRAIL) as Record<string, any>[]
+    const [, crumbs] = stationJsonLd(CURRENT, 'en', TRAIL) as Record<string, any>[]
     expect(crumbs['@type']).toBe('BreadcrumbList')
     expect(crumbs.itemListElement.map((i: any) => [i.position, i.name, i.item])).toEqual([
-      [1, 'Slackwater', 'https://slackwater.xyz/'],
-      [2, 'Current stations', 'https://slackwater.xyz/currents/'],
-      [3, 'United States', 'https://slackwater.xyz/currents/us/'],
-      [4, 'Washington', 'https://slackwater.xyz/currents/us/wa/'],
+      [1, 'Slackwater', 'https://openwaters.io/'],
+      [2, 'Current stations', 'https://openwaters.io/currents/en/'],
+      [3, 'United States', 'https://openwaters.io/currents/en/us/'],
+      [4, 'Washington', 'https://openwaters.io/currents/en/us/wa/'],
       [5, CURRENT.name, URL],
     ])
   })
 })
 
 describe('placeJsonLd', () => {
-  const PAGE = 'https://slackwater.xyz/currents/us/wa/'
+  const PAGE = 'https://openwaters.io/currents/en/us/wa/'
   const links = Array.from({ length: LISTED + 5 }, (_, i) => ({ href: `/currents/us/wa/s${i}/`, name: `Station ${i}` }))
   const [collection, crumbs] = placeJsonLd(
     { title: 'Washington, United States', name: 'Washington', crumbs: TRAIL.slice(0, 2), links },
-    PAGE,
+    'en',
+    '/currents/us/wa/',
   ) as Record<string, any>[]
 
   it('lists what the page links to, counting all of it while listing the first hundred', () => {
@@ -75,15 +76,15 @@ describe('placeJsonLd', () => {
       '@type': 'ListItem',
       position: 1,
       name: 'Station 0',
-      item: 'https://slackwater.xyz/currents/us/wa/s0/',
+      item: 'https://openwaters.io/currents/en/us/wa/s0/',
     })
   })
 
   it('breadcrumbs home, the pages above, then the page by the name its stations know it by', () => {
     expect(crumbs.itemListElement.map((i: any) => [i.position, i.name, i.item])).toEqual([
-      [1, 'Slackwater', 'https://slackwater.xyz/'],
-      [2, 'Current stations', 'https://slackwater.xyz/currents/'],
-      [3, 'United States', 'https://slackwater.xyz/currents/us/'],
+      [1, 'Slackwater', 'https://openwaters.io/'],
+      [2, 'Current stations', 'https://openwaters.io/currents/en/'],
+      [3, 'United States', 'https://openwaters.io/currents/en/us/'],
       [4, 'Washington', PAGE],
     ])
   })
@@ -125,7 +126,7 @@ describe('collectionJsonLd', () => {
     const page = collectionJsonLd('Stations', 'https://slackwater.xyz/stations/', [{ href: '/tides/', name: 'Tide stations' }])
     expect(page['@type']).toBe('CollectionPage')
     expect((page.mainEntity as any).itemListElement).toEqual([
-      { '@type': 'ListItem', position: 1, name: 'Tide stations', item: 'https://slackwater.xyz/tides/' },
+      { '@type': 'ListItem', position: 1, name: 'Tide stations', item: 'https://openwaters.io/tides/' },
     ])
   })
 })

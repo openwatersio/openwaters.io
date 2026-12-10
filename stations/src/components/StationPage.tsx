@@ -11,7 +11,8 @@ import { fetchGateCurrent, fetchPortTides } from '#/lib/iwls'
 import { dfoLive, stillwellLive, type LiveFetcher } from '#/lib/live-source'
 import { STILLWELL_REACH_MS, stillwellGauge } from '#/lib/stillwell'
 import { useLiveReadings } from '#/lib/use-live-readings'
-import { APP_STORE, ORIGIN, REQUIREMENT, TESTFLIGHT_BETA } from '#/lib/links'
+import { APP_STORE, REQUIREMENT, TESTFLIGHT_BETA } from '#/lib/links'
+import { DEFAULT_LANG, localPath, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
 import type { PassGuide } from '#/lib/passes'
 import { findEvents, tideExtremes, type Sample, type StationEvent, type TideExtreme } from '#/lib/predict'
@@ -53,6 +54,8 @@ const SLACK_GUIDE = '/learn/slack-water/'
 
 interface Props {
   station: Station
+  /** The language folder the page is served in; every link it draws stays inside it. */
+  lang?: Lang
   /** The reader's clock, or `useLiveNow`'s build-time placeholder until `live`. */
   now: Date
   /** A fixed moment from a shared URL: the strip opens on it. Omit to open on now. */
@@ -110,7 +113,7 @@ interface Props {
  * Order is the argument: the strip first, the app, then everything a
  * reader or a crawler goes on to want.
  */
-export function StationPage({ station, now, selectedAt, live = false, settled = live, nearby = [], crumbs = [], guide, refined: initialRefined, fetched, liveReadings, liveAttribution }: Props) {
+export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, live = false, settled = live, nearby = [], crumbs = [], guide, refined: initialRefined, fetched, liveReadings, liveAttribution }: Props) {
   const [curve, setCurve] = useState<Curve | undefined>(fetched)
   const more = useChsWindows(station, curve, setCurve, Boolean(fetched))
   const layer = useRefinement(station, now, settled, initialRefined)
@@ -132,7 +135,7 @@ export function StationPage({ station, now, selectedAt, live = false, settled = 
     : { by: 'dfo' }
   const asked = useLiveReadings({ source: source?.source, covered: source?.covered, enabled: Boolean(source) && !liveReadings })
   const gauge = liveReadings ?? asked
-  const follow = useUrlSync(station, setAbout, live ? now.getTime() : undefined)
+  const follow = useUrlSync(station, lang, setAbout, live ? now.getTime() : undefined)
   const curveReadings = useMemo(() => curve && publishedReadings(curve), [curve])
   // Where the strip reads, for the tiles under it; it opens on the shared moment.
   const reading = useMomentStore(selectedAt?.getTime())
@@ -153,7 +156,7 @@ export function StationPage({ station, now, selectedAt, live = false, settled = 
       // is then the station's own page, loaded afresh: its request for
       // today's day starts when that page loads, as the privacy policy says,
       // and the day on screen stays until it does.
-      if (curve && !covers(curve.samples, time)) return window.location.assign(station.path)
+      if (curve && !covers(curve.samples, time)) return window.location.assign(localPath(lang, station.path))
       follow.onNow(time)
     },
   }
@@ -162,7 +165,7 @@ export function StationPage({ station, now, selectedAt, live = false, settled = 
   const lead = note?.place === 'lead' ? note : undefined
   return (
     <main className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-6 sm:pt-14 print:max-w-none print:p-0">
-      <Breadcrumb station={station} crumbs={crumbs} />
+      <Breadcrumb station={station} lang={lang} crumbs={crumbs} />
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-sw-paper sm:text-5xl print:mt-0 print:text-2xl">
         {stationHeading(station)}
       </h1>
@@ -224,17 +227,17 @@ export function StationPage({ station, now, selectedAt, live = false, settled = 
         Predictions are not observations — conditions vary with weather and river flow.{' '}
         <strong className="font-semibold text-sw-foam">Not for navigation.</strong>
       </p>
-      <FindWater />
+      <FindWater lang={lang} />
       {guide && <Guide guide={guide} />}
       <Cta station={station} />
       {station.source === 'bundled' && <WeekTable station={station} at={at} refined={layer.refined} />}
       <Facts station={station} credit={strip ? strip.credit : drawsLive(gauge, moment.now) ? liveCredit(liveBy) : undefined} />
-      <Nearby station={station} rows={nearby} />
+      <Nearby station={station} lang={lang} rows={nearby} />
       {/* Paper loses the address bar, so the sheet carries the link back. The
           date waits for the reader's own clock: a served page would otherwise
           print the day the site was built. */}
       <p className="mt-4 hidden text-sm text-sw-steel print:block">
-        {ORIGIN}{station.path}
+        {pageUrl(lang, station.path)}
         {live && <> · Printed {dayLabel(now, station.timezone)}</>}
       </p>
     </main>
@@ -246,7 +249,7 @@ export function StationPage({ station, now, selectedAt, live = false, settled = 
  * country, the subdivision where there is one. `json-ld.ts` emits the same
  * items — keep them in step.
  */
-function Breadcrumb({ station, crumbs }: { station: Station; crumbs: Crumb[] }) {
+function Breadcrumb({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
   const trail = crumbs.length ? crumbs : [kindIndex(station)]
   return (
     <nav aria-label="Breadcrumb" className="text-sm text-sw-steel print:hidden">
@@ -255,7 +258,7 @@ function Breadcrumb({ station, crumbs }: { station: Station; crumbs: Crumb[] }) 
         {trail.map((c) => (
           <li key={c.href} className="contents">
             <span aria-hidden="true">›</span>
-            <a href={c.href} className="hover:text-sw-paper">{c.label}</a>
+            <a href={localPath(lang, c.href)} className="hover:text-sw-paper">{c.label}</a>
           </li>
         ))}
         <li aria-hidden="true">›</li>
@@ -265,6 +268,7 @@ function Breadcrumb({ station, crumbs }: { station: Station; crumbs: Crumb[] }) 
   )
 }
 
+/** The kind's index, as a database path like every crumb; the breadcrumb and Nearby list localize it. */
 const kindIndex = (station: Station): Crumb =>
   station.kind === 'tide'
     ? { href: '/tides/', label: 'Tide stations' }
@@ -518,10 +522,10 @@ export function liveSource(
  * Where the strip resting at `time` puts the page: the instant path away from
  * now, the station's own path at it, and the moment the page is then about.
  */
-export function restingPlace(station: Station, time: number, clock: number): { path: string; about?: Date } {
+export function restingPlace(station: Station, time: number, clock: number, lang: Lang = DEFAULT_LANG): { path: string; about?: Date } {
   return Math.abs(time - clock) <= NEAR_NOW_MS
-    ? { path: station.path }
-    : { path: instantPath(station.path, new Date(time), station.timezone), about: new Date(time) }
+    ? { path: localPath(lang, station.path) }
+    : { path: localPath(lang, instantPath(station.path, new Date(time), station.timezone)), about: new Date(time) }
 }
 
 /** Whether DFO's samples reach `time`; Now on a CHS-only page loads the station's own page when they don't. */
@@ -541,11 +545,11 @@ export const covers = (samples: { time: Date }[], time: number) =>
  * follows the clock at once, so a window that can't reach now moves before
  * the strip tries to.
  */
-function useUrlSync(station: Station, setAbout: (about: Date | undefined) => void, now?: number) {
+function useUrlSync(station: Station, lang: Lang, setAbout: (about: Date | undefined) => void, now?: number) {
   const clock = useRef(now)
   clock.current = now
   const write = useDebouncedCallback((time: number) => {
-    const { path, about } = restingPlace(station, time, clock.current ?? Date.now())
+    const { path, about } = restingPlace(station, time, clock.current ?? Date.now(), lang)
     setAbout(about)
     if (decodeURI(window.location.pathname) !== path) window.history.replaceState(window.history.state, '', path)
   }, URL_DEBOUNCE_MS)
@@ -986,9 +990,9 @@ function Guide({ guide }: { guide: PassGuide }) {
  * thing linking station pages to each other — without it all 5,624 are
  * reachable from the sitemap and nothing else.
  */
-function Nearby({ station, rows }: { station: Station; rows: NearbyRow[] }) {
+function Nearby({ station, lang, rows }: { station: Station; lang: Lang; rows: NearbyRow[] }) {
   if (!rows.length) return null
-  const all = kindIndex(station).href
+  const all = localPath(lang, kindIndex(station).href)
   return (
     <section className="mt-14 print:hidden">
       <h2 className="text-xl font-semibold text-sw-paper">Nearby</h2>
@@ -996,7 +1000,7 @@ function Nearby({ station, rows }: { station: Station; rows: NearbyRow[] }) {
         {rows.map((r) => (
           <li key={r.slug} className="flex items-baseline justify-between gap-3">
             <span>
-              <a href={r.path} className="text-sw-paper/90 underline underline-offset-4 decoration-sw-steel/40 hover:text-sw-leaf">
+              <a href={localPath(lang, r.path)} className="text-sw-paper/90 underline underline-offset-4 decoration-sw-steel/40 hover:text-sw-leaf">
                 {r.name}
               </a>
               {r.region && <span className="ml-2 text-sm text-sw-steel">{r.region}</span>}
@@ -1009,7 +1013,7 @@ function Nearby({ station, rows }: { station: Station; rows: NearbyRow[] }) {
       </ul>
       <NearbyMap
         station={station}
-        rows={rows.map((r) => ({ name: r.name, latitude: r.latitude, longitude: r.longitude, href: r.path }))}
+        rows={rows.map((r) => ({ name: r.name, latitude: r.latitude, longitude: r.longitude, href: localPath(lang, r.path) }))}
       />
       <p className="mt-4">
         <a href={all} className="text-sw-steel underline underline-offset-4 hover:text-sw-paper">

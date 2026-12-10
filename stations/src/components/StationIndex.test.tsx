@@ -25,11 +25,24 @@ describe('StationIndex', () => {
     const html = renderToStaticMarkup(<StationIndex kind="tide" rows={rows} />)
     expect(html.match(/data-live(?!-)/g)).toHaveLength(1)
     // The mark is inside Oslo's link, named for a reader who can't see it.
-    const oslo = /<a href="\/tides\/no\/oslo\/"[^>]*>(.*?)<\/a>/.exec(html)![1]
+    const oslo = /<a href="\/tides\/en\/no\/oslo\/"[^>]*>(.*?)<\/a>/.exec(html)![1]
     expect(oslo).toContain('data-live')
     expect(oslo).toContain('live readings')
-    expect(/<a href="\/tides\/no\/moss\/"[^>]*>(.*?)<\/a>/.exec(html)![1]).toBe('Moss')
+    expect(/<a href="\/tides\/en\/no\/moss\/"[^>]*>(.*?)<\/a>/.exec(html)![1]).toBe('Moss')
     expect(html.match(/data-live-key/g)).toHaveLength(1)
+  })
+
+  it('links every page it lists inside the language folder', () => {
+    const html = renderToStaticMarkup(
+      <StationIndex
+        kind="tide"
+        up={{ href: '/tides/us/', label: 'United States' }}
+        places={[{ href: '/tides/us/wa/', name: 'Washington', count: 1 }]}
+        rows={[{ slug: 'oslo', name: 'Oslo', path: '/tides/no/oslo/' }]}
+      />,
+    )
+    const hrefs = [...html.matchAll(/<a href="(\/tides\/[^"]*)"/g)].map((m) => m[1])
+    expect(hrefs).toEqual(['/tides/en/us/', '/tides/en/us/wa/', '/tides/en/no/oslo/'])
   })
 
   it('says nothing about live readings on a page with none', () => {

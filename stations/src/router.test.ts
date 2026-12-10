@@ -22,17 +22,17 @@ async function serve(url: string) {
 }
 
 /**
- * `public/_redirects` sends `/tides/us/pa/x` to `/tides/us/pa/x/` with a 308
+ * `public/_redirects` sends `/tides/en/us/pa/x` to `/tides/en/us/pa/x/` with a 308
  * before the Worker sees it. Prerendered pages answer the slashed URL as a
  * static asset, so only paths without one reach the router. If the router
  * then canonicalises the slash away, it 307s back to `/x` and the two loop.
  */
 describe('slashed paths the Worker answers', () => {
-  it.each(['/tides/us/pa/nonexistent/', '/currents/zz/', '/nonexistent/'])('%s is a 404', async (url) => {
+  it.each(['/tides/en/us/pa/nonexistent/', '/currents/en/zz/', '/tides/fr/us/sc/moved/', '/nonexistent/'])('%s is a 404', async (url) => {
     expect(await serve(url)).toEqual({ status: 404 })
   })
 
   it("redirects a moved station's former address to its page now", async () => {
-    expect(await serve('/tides/us/sc/moved/')).toEqual({ status: 301, location: '/tides/us/ga/moved/' })
+    expect(await serve('/tides/en/us/sc/moved/')).toEqual({ status: 301, location: '/tides/en/us/ga/moved/' })
   })
 })

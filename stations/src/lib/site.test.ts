@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLang, localPath, pageUrl, splitLocalPath } from './site'
+import { isLang, localizeLinks, localPath, pageUrl, splitLocalPath } from './site'
 
 describe('localPath', () => {
   it('puts the language after the kind', () => {
@@ -40,4 +40,11 @@ it('isLang is exact', () => {
 
 it('pageUrl is always on openwaters.io', () => {
   expect(pageUrl('en', '/tides/ca/bc/victoria/')).toBe('https://openwaters.io/tides/en/ca/bc/victoria/')
+})
+
+describe('localizeLinks', () => {
+  it('moves links to station pages into the language folder and leaves the rest', () => {
+    const html = '<a href="/currents/ca/bc/gabriola-passage/">G</a> <a href="https://example.com/tides/x/">x</a> <a href="/learn/">l</a>'
+    expect(localizeLinks('en', html)).toBe('<a href="/currents/en/ca/bc/gabriola-passage/">G</a> <a href="https://example.com/tides/x/">x</a> <a href="/learn/">l</a>')
+  })
 })

@@ -518,7 +518,7 @@ describe('StationPage for a bundled tide station', () => {
   it('walks a breadcrumb of real pages, home first', () => {
     expect(html).toMatch(/<nav aria-label="Breadcrumb"/)
     expect(html).toMatch(/<a href="\/"/)
-    expect(html).toMatch(/<a href="\/tides\/"/)
+    expect(html).toMatch(/<a href="\/tides\/en\/"/)
   })
 
   it('draws one strip and no day pager', () => {
@@ -648,7 +648,7 @@ describe('StationPage for a bundled tide station', () => {
   })
 
   it('links each neighbour with its leg, and leaves the map to the browser', () => {
-    expect(html).toMatch(/<a href="\/tides\/us\/wa\/tacoma\/"[^>]*>Tacoma<\/a>/)
+    expect(html).toMatch(/<a href="\/tides\/en\/us\/wa\/tacoma\/"[^>]*>Tacoma<\/a>/)
     expect(html).toContain('20.1 nm S')
     expect(html).not.toContain('leaflet')
     expect(html).not.toContain('tile.openstreetmap.org')
@@ -902,13 +902,13 @@ describe('where a resting strip puts the page', () => {
   const clock = Date.parse('2026-09-11T20:00:00Z')
 
   it('keeps the canonical path, following now, at now', () => {
-    expect(restingPlace(seattle, clock + 60_000, clock)).toEqual({ path: '/tides/us/wa/seattle/' })
+    expect(restingPlace(seattle, clock + 60_000, clock)).toEqual({ path: '/tides/en/us/wa/seattle/' })
   })
 
   it('names the instant, and makes it what the 7-day table starts on, away from now', () => {
     const time = Date.parse('2026-09-13T17:30:00Z')
     expect(restingPlace(seattle, time, clock)).toEqual({
-      path: '/tides/us/wa/seattle/2026-09-13T10:30-07:00',
+      path: '/tides/en/us/wa/seattle/2026-09-13T10:30-07:00',
       about: new Date(time),
     })
   })

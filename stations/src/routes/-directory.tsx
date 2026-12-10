@@ -1,5 +1,6 @@
 // Not a route: the leading `-` keeps the router's file scan off it. The two
-// kinds' splat routes (`tides.$.tsx`, `currents.$.tsx`) share everything here.
+// kinds' splat routes (`tides.$lang.$.tsx`, `currents.$lang.$.tsx`) share
+// everything here.
 import { notFound, redirect } from '@tanstack/react-router'
 import { StationIndex } from '#/components/StationIndex'
 import { StationPage } from '#/components/StationPage'
@@ -7,24 +8,31 @@ import { resolvePath, type PlaceIndex, type Resolved } from '#/lib/catalogue-ser
 import { ogImageAlt, pageDescription, pageTitle, requiresBeta, WEB_ONLY_TIDE_SLUGS } from '#/lib/copy'
 import { faqJsonLd, stationJsonLd } from '#/lib/json-ld'
 import { APP_STORE_ID } from '#/lib/links'
+import type { PassGuide } from '#/lib/passes'
 import { placeHead } from '#/lib/place-head'
 import { kindRoot } from '#/lib/places'
+import { isLang, localizeLinks, localPath, ORIGIN, pageUrl, SHARE_ORIGIN, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { useLiveNow } from '#/lib/use-live-now'
 import stripCss from '#/components/station-strip.css?url'
 import { parseInstant } from './instant-url'
 
-const ORIGIN = 'https://slackwater.xyz'
-
 type Page =
   | Exclude<Resolved, { page: 'redirect' }> & {
+      /** The language folder the page was asked for in. */
+      lang: Lang
       /** The moment a shared link fixed, and the segment it came from. */
       instant?: { at: Date; raw: string }
     }
 
 /**
- * Every page under `/tides/` or `/currents/`: the index, a country, a
- * subdivision, a station, and a station at a shared moment.
+ * Every page under `/tides/<lang>/` or `/currents/<lang>/`: the index, a
+ * country, a subdivision, a station, and a station at a shared moment.
+ *
+ * The catalogue knows only database paths (`/tides/ca/bc/victoria/`), so the
+ * language is peeled off here and put back on every path that leaves: a
+ * redirect, a link, a canonical URL. An unpublished or mis-cased language is a
+ * 404, not a fallback to English.
  *
  * One route rather than one per shape, because the shapes collide:
  * `/tides/us/pa/` is a subdivision and `/tides/jp/kushiro/` a station, and
@@ -36,7 +44,8 @@ type Page =
  * receiver different water from the one that was actually shared. It does,
  * because an unparseable last segment stays in the path and matches nothing.
  */
-export async function loadDirectory(kind: Kind, splat: string | undefined): Promise<Page> {
+export async function loadDirectory(kind: Kind, lang: string, splat: string | undefined): Promise<Page> {
+  if (!isLang(lang)) throw notFound()
   const segments = (splat ?? '').split('/').filter(Boolean)
   const raw = segments.at(-1)
   const at = raw ? parseInstant(raw) : undefined
@@ -44,23 +53,30 @@ export async function loadDirectory(kind: Kind, splat: string | undefined): Prom
   const path = kindRoot(kind) + segments.map((s) => `${s}/`).join('')
   const hit = await resolvePath({ data: { kind, path } })
   if (!hit) throw notFound()
-  if (hit.page === 'redirect') throw redirect({ href: at ? hit.path + raw : hit.path, statusCode: 301 })
+  if (hit.page === 'redirect') throw redirect({ href: localPath(lang, hit.path) + (at ? raw : ''), statusCode: 301 })
   if (hit.page === 'place' && at) throw notFound()
-  return at ? { ...hit, instant: { at, raw: raw! } } : hit
+  const localized = hit.page === 'station' && hit.guide ? { ...hit, guide: localizeGuide(lang, hit.guide) } : hit
+  return at ? { ...localized, lang, instant: { at, raw: raw! } } : { ...localized, lang }
+}
+
+/** A guide is prose written against database paths; its links to other stations move into `lang`. */
+function localizeGuide(lang: Lang, guide: PassGuide): PassGuide {
+  const html = (h: string) => localizeLinks(lang, h)
+  return { ...guide, html: html(guide.html), sources: html(guide.sources), faq: guide.faq.map((q) => ({ ...q, html: html(q.html) })) }
 }
 
 export function directoryHead(kind: Kind, page: Page | undefined) {
   if (!page) return {}
-  if (page.page === 'place') return placeHead(kind, page.index, page.path)
+  if (page.page === 'place') return placeHead(kind, page.lang, page.index, page.path)
   const s = page.station
-  const canonical = ORIGIN + s.path
+  const canonical = pageUrl(page.lang, s.path)
   const title = pageTitle(s)
   // A pass guide describes the water; without one a CHS page can promise only its identity.
   const description = page.guide?.description ?? pageDescription(s)
   const card = `${ORIGIN}/og/${kind === 'tide' ? 'tides' : 'currents'}/${s.slug}`
   // The flat share form, not the page's own path: shipped app builds parse
   // only `/<kind>/<slug>[/<instant>]` (`stationLink(from:)` in slackwater-ios).
-  const opens = `${ORIGIN}${kindRoot(kind)}${s.slug}/${page.instant?.raw ?? ''}`
+  const opens = `${SHARE_ORIGIN}${kindRoot(kind)}${s.slug}/${page.instant?.raw ?? ''}`
   return {
     links: [
       // An instant URL points at the bare station URL, not itself: the instant
@@ -89,7 +105,7 @@ export function directoryHead(kind: Kind, page: Page | undefined) {
       ? {}
       : {
           scripts: [
-            ...stationJsonLd(s, canonical, page.crumbs),
+            ...stationJsonLd(s, page.lang, page.crumbs),
             ...(page.guide?.faq.length ? [faqJsonLd(page.guide.faq)] : []),
           ].map((json) => ({
             type: 'application/ld+json',
@@ -106,13 +122,14 @@ export function Directory({ kind, page }: { kind: Kind; page: Page }) {
     return (
       <StationIndex
         kind={kind}
+        lang={page.lang}
         title={title}
         up={up}
         places={places}
         rows={rows}
         lede={
           title ? (
-            <PlaceIntro kind={kind} index={page.index} />
+            <PlaceIntro kind={kind} lang={page.lang} index={page.index} />
           ) : (
             <p>{`${count.toLocaleString()} stations across ${places.length} ${places.length === 1 ? 'country' : 'countries'}.`}</p>
           )
@@ -120,22 +137,22 @@ export function Directory({ kind, page }: { kind: Kind; page: Page }) {
       />
     )
   }
-  const { station, nearby, crumbs, guide, instant } = page
+  const { station, nearby, crumbs, guide, instant, lang } = page
   // Keyed by station so its state can never outlive it. Station links are
   // plain anchors today, so every station is a fresh document; a client-side
   // `<Link>` would instead reuse this component across splat params, and
   // Victoria's CHS day, fetched curve and selected moment would draw under
   // the next port's name.
   const key = station.id
-  if (!instant) return <StationPage key={key} station={station} now={now} live={live} nearby={nearby} crumbs={crumbs} guide={guide} />
+  if (!instant) return <StationPage key={key} lang={lang} station={station} now={now} live={live} nearby={nearby} crumbs={crumbs} guide={guide} />
   // The strip opens on the shared moment, and the reader's clock stays their
   // own, so Now still means now. A CHS page is `settled` from the first
   // render: the day it asks DFO for is the shared moment's, which came out of
   // the URL and nothing will replace — the opposite of a live page's
   // build-time placeholder.
   return station.source === 'bundled'
-    ? <StationPage key={key} station={station} now={now} selectedAt={instant.at} live={live} nearby={nearby} crumbs={crumbs} />
-    : <StationPage key={key} station={station} now={now} selectedAt={instant.at} live={live} settled nearby={nearby} crumbs={crumbs} guide={guide} />
+    ? <StationPage key={key} lang={lang} station={station} now={now} selectedAt={instant.at} live={live} nearby={nearby} crumbs={crumbs} />
+    : <StationPage key={key} lang={lang} station={station} now={now} selectedAt={instant.at} live={live} settled nearby={nearby} crumbs={crumbs} guide={guide} />
 }
 
 /**
@@ -151,7 +168,7 @@ export function Directory({ kind, page }: { kind: Kind; page: Page }) {
  * and sources come as a label: "published by US National Oceanic and
  * Atmospheric Administration" wants an article the data cannot supply.
  */
-function PlaceIntro({ kind, index }: { kind: Kind; index: PlaceIndex }) {
+function PlaceIntro({ kind, lang, index }: { kind: Kind; lang: Lang; index: PlaceIndex }) {
   const { count, sources, other } = index
   const what = kind === 'tide' ? 'tide' : 'tidal current'
   return (
@@ -164,7 +181,7 @@ function PlaceIntro({ kind, index }: { kind: Kind; index: PlaceIndex }) {
         {other ? (
           <>
             {`${kind === 'tide' ? 'Tidal currents' : 'Tide tables'} are on their own page: `}
-            <a href={other.href} className="text-sw-paper/90 underline hover:text-sw-leaf">
+            <a href={localPath(lang, other.href)} className="text-sw-paper/90 underline hover:text-sw-leaf">
               {`${other.count.toLocaleString()} ${kind === 'tide' ? 'current' : 'tide'} ${other.count === 1 ? 'station' : 'stations'}`}
             </a>
             .

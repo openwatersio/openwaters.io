@@ -90,8 +90,8 @@ describe('the instant URL renders its own moment', () => {
   const MAYDAY = '2027-05-01T09:00Z'
 
   it('renders two different current instants as two different pages', async () => {
-    const a = await body(`/currents/us/wa/deception-pass-narrows/${CHRISTMAS}`)
-    const b = await body(`/currents/us/wa/deception-pass-narrows/${MAYDAY}`)
+    const a = await body(`/currents/en/us/wa/deception-pass-narrows/${CHRISTMAS}`)
+    const b = await body(`/currents/en/us/wa/deception-pass-narrows/${MAYDAY}`)
     expect(a).not.toBe(b)
     expect(a).toContain(dayLabel(new Date(CHRISTMAS), DECEPTION.timezone))
     expect(b).toContain(dayLabel(new Date(MAYDAY), DECEPTION.timezone))
@@ -104,8 +104,8 @@ describe('the instant URL renders its own moment', () => {
   })
 
   it('renders two different tide instants as two different pages', async () => {
-    const a = await body(`/tides/us/wa/seattle/${CHRISTMAS}`)
-    const b = await body(`/tides/us/wa/seattle/${MAYDAY}`)
+    const a = await body(`/tides/en/us/wa/seattle/${CHRISTMAS}`)
+    const b = await body(`/tides/en/us/wa/seattle/${MAYDAY}`)
     expect(a).not.toBe(b)
     expect(a).toContain(dayLabel(new Date(CHRISTMAS), SEATTLE.timezone))
     expect(b).toContain(dayLabel(new Date(MAYDAY), SEATTLE.timezone))
@@ -116,8 +116,8 @@ describe('the instant URL renders its own moment', () => {
   it('does not render the canonical page instead', async () => {
     // The canonical page freezes at the build clock for the server render. If
     // the instant route stops mounting again, that date is what comes back.
-    const a = await body(`/currents/us/wa/deception-pass-narrows/${CHRISTMAS}`)
-    const canonical = await body('/currents/us/wa/deception-pass-narrows')
+    const a = await body(`/currents/en/us/wa/deception-pass-narrows/${CHRISTMAS}`)
+    const canonical = await body('/currents/en/us/wa/deception-pass-narrows')
     expect(a).not.toBe(canonical)
     expect(canonical).toContain(dayLabel(SERVER_NOW, DECEPTION.timezone))
     // The canonical strip opens on no shared moment: the server draws the
@@ -129,15 +129,15 @@ describe('the instant URL renders its own moment', () => {
   it('sends the app\'s short share link to the same moment at the station\'s own path', async () => {
     // The app shares `/<kind>/<slug>/<instant>`; the page lives under its country.
     const { loadDirectory } = await import('./-directory')
-    const sent = await loadDirectory('current', `deception-pass-narrows/${CHRISTMAS}`).catch((e) => e)
+    const sent = await loadDirectory('current', 'en', `deception-pass-narrows/${CHRISTMAS}`).catch((e) => e)
     expect(sent.options).toMatchObject({
-      href: `/currents/us/wa/deception-pass-narrows/${CHRISTMAS}`,
+      href: `/currents/en/us/wa/deception-pass-narrows/${CHRISTMAS}`,
       statusCode: 301,
     })
   })
 
   it('404s a malformed instant rather than rendering some other moment', async () => {
-    const html = await body('/currents/us/wa/deception-pass-narrows/not-a-time')
+    const html = await body('/currents/en/us/wa/deception-pass-narrows/not-a-time')
     expect(html).toContain('Not published')
   })
 })
@@ -153,16 +153,16 @@ describe('the App Store banner opens the station being read', () => {
   }
 
   it('hands the app the station on a station page', async () => {
-    expect(await banners('/tides/us/wa/seattle')).toEqual([
+    expect(await banners('/tides/en/us/wa/seattle')).toEqual([
       'app-id=6813654837, app-argument=https://slackwater.xyz/tides/seattle/',
     ])
-    expect(await banners('/currents/us/wa/deception-pass-narrows')).toEqual([
+    expect(await banners('/currents/en/us/wa/deception-pass-narrows')).toEqual([
       'app-id=6813654837, app-argument=https://slackwater.xyz/currents/deception-pass-narrows/',
     ])
   })
 
   it('hands the app the shared moment on an instant page', async () => {
-    expect(await banners('/currents/us/wa/deception-pass-narrows/2026-12-25T03:15-08:00')).toEqual([
+    expect(await banners('/currents/en/us/wa/deception-pass-narrows/2026-12-25T03:15-08:00')).toEqual([
       'app-id=6813654837, app-argument=https://slackwater.xyz/currents/deception-pass-narrows/2026-12-25T03:15-08:00',
     ])
   })
@@ -172,29 +172,29 @@ describe('the App Store banner opens the station being read', () => {
   })
 
   it('suppresses the inherited App Store banner for Beta-only Arran coverage', async () => {
-    expect(await banners('/currents/ca/bc/arran-rapids')).toEqual([''])
-    expect(await banners('/currents/ca/bc/arran-rapids/2026-12-25T03:15-08:00')).toEqual([''])
+    expect(await banners('/currents/en/ca/bc/arran-rapids')).toEqual([''])
+    expect(await banners('/currents/en/ca/bc/arran-rapids/2026-12-25T03:15-08:00')).toEqual([''])
   })
 })
 
 describe('the server render claims nothing about now', () => {
   it('leaves the relative "in Xm" countdown to the hydrated client', async () => {
-    for (const url of ['/currents/us/wa/deception-pass-narrows', '/currents/us/wa/deception-pass-narrows/2026-12-25T03:15-08:00']) {
+    for (const url of ['/currents/en/us/wa/deception-pass-narrows', '/currents/en/us/wa/deception-pass-narrows/2026-12-25T03:15-08:00']) {
       expect(await body(url), url).not.toMatch(/in \d+[hm]/)
     }
   })
 
   it('draws no now on the strip: no Today, no Now pill, no reading of the build clock', async () => {
-    for (const url of ['/tides/us/wa/seattle', '/tides/us/wa/seattle/2026-12-25T03:15-08:00', '/currents/us/wa/deception-pass-narrows']) {
+    for (const url of ['/tides/en/us/wa/seattle', '/tides/en/us/wa/seattle/2026-12-25T03:15-08:00', '/currents/en/us/wa/deception-pass-narrows']) {
       const html = await body(url)
       expect(html, url).toContain('role="slider"')
       expect(html, url).not.toMatch(/>Today<|>Tomorrow<|>Yesterday<|Return to now/)
     }
-    expect(await body('/tides/us/wa/seattle')).not.toMatch(/aria-valuetext="(Rising|Falling)/)
+    expect(await body('/tides/en/us/wa/seattle')).not.toMatch(/aria-valuetext="(Rising|Falling)/)
   })
 
   it('says nothing about the device that computed it', async () => {
     // "computed on this device" is false in prerendered HTML.
-    expect(await body('/currents/us/wa/deception-pass-narrows')).not.toContain('this device')
+    expect(await body('/currents/en/us/wa/deception-pass-narrows')).not.toContain('this device')
   })
 })

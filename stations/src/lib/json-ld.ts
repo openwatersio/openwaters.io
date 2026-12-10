@@ -1,12 +1,6 @@
 import type { Crumb } from './catalogue-server'
+import { localPath, ORIGIN, pageUrl, SLACKWATER_SITE, type Lang } from './site'
 import type { Station } from './station'
-
-/**
- * The origin, spelled out rather than imported: `sitemap.ts` keeps its own copy
- * private and this module has to be safe to import from a route that renders in
- * the browser. Two literals, one domain that has never moved.
- */
-const ORIGIN = 'https://slackwater.xyz'
 
 /** The shape `head()` accepts under `script:ld+json`: JSON, nothing richer. */
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined }
@@ -62,7 +56,7 @@ export function articleJsonLd(a: {
     description: a.description,
     url: a.url,
     mainEntityOfPage: a.url,
-    image: a.image ?? `${ORIGIN}/og.png`,
+    image: a.image ?? `${SLACKWATER_SITE}/og.png`,
     datePublished: noonUtc(a.datePublished),
     dateModified: noonUtc(a.dateModified),
     inLanguage: 'en',
@@ -79,11 +73,15 @@ export function articleJsonLd(a: {
  * different questions and Google reads them from separate `<script>` blocks
  * just as happily.
  *
+ * Crumbs arrive as database paths and leave as public URLs in `lang`, as does
+ * the station's own.
+ *
  * `address` is omitted entirely when neither field is known. An empty
  * `PostalAddress` is worse than none: it asserts a place we cannot name, and
  * Search Console reports it as an error rather than ignoring it.
  */
-export function stationJsonLd(station: Station, url: string, crumbs: Crumb[]): JsonLd[] {
+export function stationJsonLd(station: Station, lang: Lang, crumbs: Crumb[]): JsonLd[] {
+  const url = pageUrl(lang, station.path)
   const address = {
     ...(station.state ? { addressRegion: station.state } : {}),
     ...(station.country ? { addressCountry: station.country } : {}),
@@ -102,7 +100,7 @@ export function stationJsonLd(station: Station, url: string, crumbs: Crumb[]): J
       },
       ...(Object.keys(address).length ? { address: { '@type': 'PostalAddress', ...address } } : {}),
     },
-    breadcrumbs(crumbs, station.name, url),
+    breadcrumbs(crumbs.map((c) => ({ ...c, href: localPath(lang, c.href) })), station.name, url),
   ]
 }
 
@@ -113,7 +111,7 @@ const listItem = (position: number, name: string, item: string) => ({
   item,
 })
 
-/** Home, every page above this one, then this one: the trail the page draws, every item a real page. */
+/** Home, every page above this one, then this one: the trail the page draws, every item a real page. Crumb hrefs are public paths. */
 function breadcrumbs(crumbs: Crumb[], name: string, url: string): JsonLd {
   return {
     '@context': 'https://schema.org',
@@ -147,14 +145,19 @@ export function placeJsonLd(
     /** Its last breadcrumb, named as the trail to a station below it names it: "Washington". */
     name: string
     crumbs: Crumb[]
+    /** Database paths, like the crumbs. */
     links: { href: string; name: string }[]
   },
-  url: string,
+  lang: Lang,
+  path: string,
 ): JsonLd[] {
-  return [collectionJsonLd(page.title, url, page.links), breadcrumbs(page.crumbs, page.name, url)]
+  const url = pageUrl(lang, path)
+  const crumbs = page.crumbs.map((c) => ({ ...c, href: localPath(lang, c.href) }))
+  const links = page.links.map((l) => ({ ...l, href: localPath(lang, l.href) }))
+  return [collectionJsonLd(page.title, url, links), breadcrumbs(crumbs, page.name, url)]
 }
 
-/** A page whose body is a list of links. No breadcrumbs: a trail is marked up only where the page draws one. */
+/** A page whose body is a list of links, given as public paths. No breadcrumbs: a trail is marked up only where the page draws one. */
 export function collectionJsonLd(name: string, url: string, links: { href: string; name: string }[]): JsonLd {
   return {
     '@context': 'https://schema.org',

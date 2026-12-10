@@ -10,7 +10,8 @@ import { nitro } from 'nitro/vite'
 import { loadCatalogue, stationAttribution } from './src/lib/catalogue'
 import { prerenderPath } from './src/lib/prerender'
 import { kindRoot, placeTree } from './src/lib/places'
-import { buildSitemaps, STATIC_PATHS } from './src/lib/sitemap'
+import { localPath } from './src/lib/site'
+import { buildSitemaps } from './src/lib/sitemap'
 import { buildRedirects } from './src/lib/redirects'
 import { buildStationIndex } from './src/lib/station-index'
 import type { Kind } from './src/lib/station'
@@ -55,12 +56,12 @@ for (const [name, xml] of Object.entries(buildSitemaps(catalogue, PLACE_PATHS, l
 // place to the stations near it and draw the nearest tide. Gitignored
 // for the same reason the sitemaps are: every build regenerates it.
 writeFileSync('./public/stations.json', buildStationIndex(catalogue, stationAttribution))
-writeFileSync('./public/_redirects', buildRedirects(catalogue.map((s) => s.path), [...STATIC_PATHS, ...PLACE_PATHS]))
+writeFileSync('./public/_redirects', buildRedirects('en', catalogue.map((s) => s.path), PLACE_PATHS))
 
 // The prerender crawl runs against `wrangler dev`, and wrangler dev watches its
 // assets directory — which is .output/public, the directory the crawl is writing
-// 3,630 pages into. Every batch of writes restarted the server mid-crawl (~110
-// restarts a build), and a request in flight across a restart either lost its
+// thousands of pages into. Every batch of writes restarted the server mid-crawl
+// (over a hundred restarts a build), and a request in flight across a restart either lost its
 // socket, taking the whole build down on an unhandled ECONNRESET, or came back
 // empty and got written out as an empty page that every check then passed.
 // Pointing the crawl's server at a directory nothing writes to leaves the
@@ -95,10 +96,8 @@ export default defineConfig({
       // in @tanstack/start-plugin-core) validates `prerender` against a schema
       // with no `pages` field, so nesting it there is silently dropped and the
       // build still reports success while emitting zero station pages.
-      pages: [
-        ...stationPages,
-        ...placePages,
-      ],
+      // Public paths, language folder included: the routes serve nothing else.
+      pages: [...stationPages, ...placePages].map(({ path }) => ({ path: localPath('en', path) })),
       prerender: {
         enabled: true,
         autoSubfolderIndex: true,

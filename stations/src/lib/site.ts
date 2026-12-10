@@ -36,3 +36,12 @@ export function splitLocalPath(pathname: string): { lang: Lang; path: string } |
 export function pageUrl(lang: Lang, path: string): string {
   return ORIGIN + localPath(lang, path)
 }
+
+/**
+ * Rewrites every link to a tide or current page in rendered HTML, for prose
+ * written against database paths such as the pass guides. Links to anything
+ * else, and absolute URLs, are left alone.
+ */
+export function localizeLinks(lang: Lang, html: string): string {
+  return html.replace(/href="(\/(?:tides|currents)\/[^"]*)"/g, (_, path: string) => `href="${localPath(lang, path)}"`)
+}

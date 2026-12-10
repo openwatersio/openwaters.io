@@ -1,8 +1,21 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { existsSync, readFileSync, statSync } from 'node:fs'
+import { loadStations } from '@slackwater/database'
 import { loadCatalogue } from '../lib/catalogue'
 import { kindRoot, placeTree } from '../lib/places'
+import { localPath } from '../lib/site'
 import type { Kind } from '../lib/station'
+import { directoryHead, loadDirectory } from './-directory'
+
+// The lookup is a server function, which needs a Start server context a unit
+// test has none of. Run its handler directly: the subject is routing against
+// the real catalogue, not the transport.
+vi.mock('@tanstack/react-start', () => ({
+  createServerFn: () => {
+    const builder: any = { validator: () => builder, handler: (run: any) => (args: any) => Promise.resolve(run(args)) }
+    return builder
+  },
+}))
 
 const OUT = '.output/public'
 
@@ -10,7 +23,7 @@ const OUT = '.output/public'
 const page = (kind: Kind, slug: string) => {
   const s = loadCatalogue().find((s) => s.kind === kind && s.slug === slug)
   if (!s) throw new Error(`no ${kind} station ${slug}`)
-  return `${OUT}${s.path}index.html`
+  return `${OUT}${localPath('en', s.path)}index.html`
 }
 
 describe('prerendered station pages', () => {
@@ -19,14 +32,14 @@ describe('prerendered station pages', () => {
     // A truncated prerender write leaves a file that exists and holds nothing,
     // which existsSync alone called present. It happened once (issue #48) and
     // was caught only because it landed on `seattle`, one of the two slugs any
-    // other assertion here reads; on any of the other 3,628 it would have gone
+    // other assertion here reads; on any other station it would have gone
     // green and deployed a station page serving an empty document. The floor is
-    // far below the smallest real page (6,232 bytes, currents/masset-sound) and
-    // far above an empty one, so it fails on truncation without tracking size.
+    // far below the smallest real page and far above an empty one, so it fails
+    // on truncation without tracking size.
     const FLOOR = 2048
     const all = loadCatalogue()
     const bad = all.filter((s) => {
-      const file = `${OUT}${s.path}index.html`
+      const file = `${OUT}${localPath('en', s.path)}index.html`
       return !existsSync(file) || statSync(file).size < FLOOR
     })
     expect(bad.slice(0, 5).map((s) => s.id)).toEqual([])
@@ -41,7 +54,7 @@ describe('prerendered station pages', () => {
     expect(html).toContain('Deception Pass (Narrows)')
     expect(html).toMatch(/<path[^>]+d="M[\d.,\-L\s]+"/)
     expect(html).toContain(
-      '<link rel="canonical" href="https://slackwater.xyz/currents/us/wa/deception-pass-narrows/"',
+      '<link rel="canonical" href="https://openwaters.io/currents/en/us/wa/deception-pass-narrows/"',
     )
   })
 
@@ -52,7 +65,7 @@ describe('prerendered station pages', () => {
     const all = loadCatalogue()
     for (const kind of ['tide', 'current'] as const) {
       const count = all.filter((s) => s.kind === kind).length.toLocaleString('en-US')
-      const html = readFileSync(`${OUT}/${kind === 'tide' ? 'tides' : 'currents'}/index.html`, 'utf8')
+      const html = readFileSync(`${OUT}${localPath('en', kindRoot(kind))}index.html`, 'utf8')
       expect(html, `${kind} index misstates its station count`).toContain(count)
     }
   })
@@ -60,11 +73,12 @@ describe('prerendered station pages', () => {
   it('offers the app and links home on both page kinds', () => {
     // The whole point of the corpus: a shared link lands on someone WITHOUT the
     // app. A station page that renders the water and never offers the app is a
-    // dead end, and one with no link home leaves 3,607 orphans with no internal
-    // route back into the site. Both shipped missing once; this is the guard.
+    // dead end, and one with no link home leaves every station an orphan with
+    // no internal route back into the site. Both shipped missing once; this is
+    // the guard.
     //
     // `currents/dodd-narrows` is here too: the CHS branch replaces the whole
-    // page body and the CTA for 24 gates, and before this was only covered by
+    // page body and the CTA for the CHS gates, and before this was only covered by
     // "the file exists" - not by "it still has a CTA and a way home".
     const paths = [
       page('current', 'deception-pass-narrows'),
@@ -96,9 +110,9 @@ describe('prerendered station pages', () => {
   })
 
   it('keeps every browse page small enough to be worth loading', () => {
-    // #33: the flat tide index shipped 4,792 links and 322 KB of loader data
-    // nothing read back — 922 KB, 150 KB gzipped, on a site whose pitch is that
-    // it loads instantly. The split answers that, and this is what keeps it
+    // #33: the flat tide index shipped every station's link and a large body of
+    // loader data nothing read back — most of a megabyte, on a site whose pitch
+    // is that it loads instantly. The split answers that, and this is what keeps it
     // answered: the budget binds every page the tree mints, so a country or
     // subdivision quietly growing past it fails here rather than on the wire.
     // Raised from 250,000 for Florida (#262), which needs a level below the
@@ -109,7 +123,7 @@ describe('prerendered station pages', () => {
       ...placeTree(loadCatalogue().filter((s) => s.kind === kind)).keys(),
     ])
     const over = pages
-      .map((p) => [p, statSync(`${OUT}${p}index.html`).size] as const)
+      .map((p) => [p, statSync(`${OUT}${localPath('en', p)}index.html`).size] as const)
       .filter(([, size]) => size > BUDGET)
     expect(over).toEqual([])
   })
@@ -119,7 +133,7 @@ describe('prerendered station pages', () => {
       kindRoot(kind),
       ...placeTree(loadCatalogue().filter((s) => s.kind === kind)).keys(),
     ])
-    const html = (p: string) => readFileSync(`${OUT}${p}index.html`, 'utf8')
+    const html = (p: string) => readFileSync(`${OUT}${localPath('en', p)}index.html`, 'utf8')
     const ldTypes = (doc: string) =>
       [...doc.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1])['@type'])
 
@@ -155,8 +169,8 @@ describe('prerendered station pages', () => {
     for (const kind of ['tide', 'current'] as Kind[]) {
       const stations = loadCatalogue().filter((s) => s.kind === kind)
       const html = new Map<string, string>()
-      const read = (dir: string) => html.get(dir) ?? html.set(dir, readFileSync(`${OUT}${dir}index.html`, 'utf8')).get(dir)!
-      const links = (from: string, to: string) => read(from).includes(`href="${to}"`)
+      const read = (dir: string) => html.get(dir) ?? html.set(dir, readFileSync(`${OUT}${localPath('en', dir)}index.html`, 'utf8')).get(dir)!
+      const links = (from: string, to: string) => read(from).includes(`href="${localPath('en', to)}"`)
       const unlinked = [
         ...[...placeTree(stations).values()].filter((p) => !links(p.up, p.path)).map((p) => p.path),
         ...stations.filter((s) => !links(s.path.replace(/[^/]+\/$/, ''), s.path)).map((s) => s.path),
@@ -167,8 +181,8 @@ describe('prerendered station pages', () => {
 
   it('files a station under its country and subdivision, and every crumb is a page', () => {
     const html = readFileSync(page('tide', 'bridesburg'), 'utf8')
-    expect(page('tide', 'bridesburg')).toBe(`${OUT}/tides/us/pa/bridesburg/index.html`)
-    for (const crumb of ['/tides/', '/tides/us/', '/tides/us/pa/']) {
+    expect(page('tide', 'bridesburg')).toBe(`${OUT}/tides/en/us/pa/bridesburg/index.html`)
+    for (const crumb of ['/tides/en/', '/tides/en/us/', '/tides/en/us/pa/']) {
       expect(html, crumb).toContain(`href="${crumb}"`)
       expect(existsSync(`${OUT}${crumb}index.html`), crumb).toBe(true)
     }
@@ -176,7 +190,7 @@ describe('prerendered station pages', () => {
 
   it('links home and offers the app from every station directory', () => {
     for (const path of ['tides', 'currents']) {
-      const html = readFileSync(`${OUT}/${path}/index.html`, 'utf8')
+      const html = readFileSync(`${OUT}/${path}/en/index.html`, 'utf8')
       expect(html, `${path} has no link home`).toMatch(/<a[^>]+href="\/"/)
       expect(html, `${path} has no App Store CTA`).toContain(
         'https://apps.apple.com/app/slackwater-tides-current/id6813654837',
@@ -241,9 +255,80 @@ describe('prerendered station pages', () => {
   })
 
   it('does not announce the wrong station to screen readers', () => {
-    // The accessibility text was hardcoded to one station; across 3,607 pages
+    // The accessibility text was hardcoded to one station; across every page
     // that would misname every one of them.
     const html = readFileSync(page('tide', 'seattle'), 'utf8')
     expect(html).not.toContain('Deception Pass')
+  })
+})
+
+/** The first route in the database that has a former address, so no test names a fixed station. */
+function firstFormerPath(routes: { path: string; formerPaths: string[] }[]) {
+  const route = routes.find((r) => r.formerPaths.length)
+  return route && { former: route.formerPaths[0], current: route.path }
+}
+
+describe('loadDirectory', () => {
+  it('serves a station inside the language folder', async () => {
+    const page = await loadDirectory('tide', 'en', 'ca/bc/victoria')
+    expect(page).toMatchObject({ page: 'station', lang: 'en' })
+  })
+
+  it('serves the kind root and a place inside the language folder', async () => {
+    expect(await loadDirectory('tide', 'en', undefined)).toMatchObject({ page: 'place', lang: 'en' })
+    expect(await loadDirectory('current', 'en', 'us/wa')).toMatchObject({ page: 'place', lang: 'en' })
+  })
+
+  it('does not serve an unpublished or mis-cased language', async () => {
+    await expect(loadDirectory('tide', 'fr', 'ca/qc/rimouski')).rejects.toMatchObject({ isNotFound: true })
+    await expect(loadDirectory('tide', 'EN', 'ca/bc/victoria')).rejects.toMatchObject({ isNotFound: true })
+  })
+
+  it('redirects the flat form into the same language', async () => {
+    await expect(loadDirectory('tide', 'en', 'victoria')).rejects.toMatchObject({
+      options: { href: '/tides/en/ca/bc/victoria/', statusCode: 301 },
+    })
+  })
+
+  it('keeps a shared moment through the flat-form redirect', async () => {
+    await expect(loadDirectory('tide', 'en', 'victoria/2026-09-27T10:00-04:00')).rejects.toMatchObject({
+      options: { href: '/tides/en/ca/bc/victoria/2026-09-27T10:00-04:00', statusCode: 301 },
+    })
+  })
+
+  it('redirects a former path into the same language', async (ctx) => {
+    const routes = (await loadStations()).stationRoutes('tide')
+    const found = firstFormerPath(routes)
+    if (!found) return ctx.skip('the database has no route with a former path')
+    await expect(loadDirectory('tide', 'en', found.former.replace(/^\/tides\//, ''))).rejects.toMatchObject({
+      options: { href: localPath('en', found.current), statusCode: 301 },
+    })
+  })
+
+  it('does not turn a malformed moment into now', async () => {
+    await expect(loadDirectory('tide', 'en', 'ca/bc/victoria/2026-13-45T99:00')).rejects.toMatchObject({ isNotFound: true })
+  })
+})
+
+describe('directoryHead', () => {
+  type Head = { links: Record<string, string>[]; meta: Record<string, string>[] }
+  const headOf = async (kind: Kind, splat: string) => directoryHead(kind, await loadDirectory(kind, 'en', splat)) as Head
+  const metaContent = (head: Head, name: string) => head.meta.find((m) => m.name === name)?.content
+
+  it('canonicalises a station to its public path and hands the app the flat share form', async () => {
+    const head = await headOf('tide', 'ca/bc/victoria')
+    expect(head.links).toContainEqual({ rel: 'canonical', href: 'https://openwaters.io/tides/en/ca/bc/victoria/' })
+    expect(metaContent(head, 'apple-itunes-app')).toContain('app-argument=https://slackwater.xyz/tides/victoria/')
+  })
+
+  it('points a shared moment at the bare station', async () => {
+    const shared = await headOf('tide', 'ca/bc/victoria/2026-09-27T10:00-04:00')
+    expect(shared.links).toContainEqual({ rel: 'canonical', href: 'https://openwaters.io/tides/en/ca/bc/victoria/' })
+    expect(metaContent(shared, 'apple-itunes-app')).toContain('app-argument=https://slackwater.xyz/tides/victoria/2026-09-27T10:00-04:00')
+  })
+
+  it('canonicalises a place to its public path', async () => {
+    const head = await headOf('current', 'us/wa')
+    expect(head.links).toContainEqual({ rel: 'canonical', href: 'https://openwaters.io/currents/en/us/wa/' })
   })
 })

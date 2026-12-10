@@ -1,8 +1,7 @@
 import type { PlaceIndex } from './catalogue-server'
 import { placeJsonLd } from './json-ld'
+import { pageUrl, type Lang } from './site'
 import type { Kind } from './station'
-
-const ORIGIN = 'https://slackwater.xyz'
 
 const stations = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'station' : 'stations'}`
 
@@ -22,7 +21,7 @@ const WHAT: Record<Kind, string> = {
  * "the Bahamas" take one. The title carries the short name; the description
  * carries the country too, because "Georgia" alone is two places.
  */
-export function placeHead(kind: Kind, page: PlaceIndex, path: string) {
+export function placeHead(kind: Kind, lang: Lang, page: PlaceIndex, path: string) {
   const title = page.name
     ? `${page.name} ${WHAT[kind]} — ${stations(page.count)}`
     : kind === 'tide'
@@ -36,7 +35,8 @@ export function placeHead(kind: Kind, page: PlaceIndex, path: string) {
     : kind === 'tide'
       ? 'Browse tide tables and tide charts worldwide. Find a station by country to see high and low tide times, tide heights, and 7-day predictions with Slackwater.'
       : 'Every tidal current station Slackwater predicts, by country.'
-  const canonical = ORIGIN + path
+  const canonical = pageUrl(lang, path)
+  // Database paths in, public paths out: `placeJsonLd` puts the language on each.
   const links = [
     ...page.places.map((p) => ({ href: p.href, name: p.name })),
     ...page.rows.map((r) => ({ href: r.path, name: r.name })),
@@ -51,7 +51,7 @@ export function placeHead(kind: Kind, page: PlaceIndex, path: string) {
       { property: 'og:description', content: description },
       { property: 'og:url', content: canonical },
     ],
-    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? root, crumbs: page.crumbs, links }, canonical).map((json) => ({
+    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? root, crumbs: page.crumbs, links }, lang, path).map((json) => ({
       type: 'application/ld+json',
       children: JSON.stringify(json),
     })),

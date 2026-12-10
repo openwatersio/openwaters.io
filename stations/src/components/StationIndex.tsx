@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { PlaceLink, StationRow } from '#/lib/catalogue-server'
 import { UNPLACED } from '#/lib/places'
+import { DEFAULT_LANG, localPath, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { DirectoryNav } from './DirectoryNav'
 
@@ -70,6 +71,7 @@ function group(rows: StationRow[]): [string, StationRow[]][] {
  */
 export function StationIndex({
   kind,
+  lang = DEFAULT_LANG,
   rows,
   places = [],
   title,
@@ -77,6 +79,8 @@ export function StationIndex({
   up,
 }: {
   kind: Kind
+  /** The language folder the page is served in. */
+  lang?: Lang
   rows: StationRow[]
   places?: PlaceLink[]
   title?: string
@@ -88,7 +92,7 @@ export function StationIndex({
   const placed = rows.filter((r) => r.region && isPlace(r.region)).length
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
   const label = title ?? (kind === 'tide' ? 'Tide stations' : 'Current stations')
-  const back = up ?? { href: '/stations/', label: 'All stations' }
+  const back = up ? { ...up, href: localPath(lang, up.href) } : { href: '/stations/', label: 'All stations' }
   const blurb = lede ?? (
     <p>{`${rows.length.toLocaleString()} stations${kind === 'tide' ? ' worldwide' : ' across the US and Canada'}.`}</p>
   )
@@ -100,7 +104,7 @@ export function StationIndex({
       </a>
       <h1 className="text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
       <div className="mt-3 max-w-3xl space-y-2 text-sw-steel">{blurb}</div>
-      {places.length > 0 && <Places places={places} />}
+      {places.length > 0 && <Places places={places} lang={lang} />}
       {rows.some((r) => r.live) && (
         <p data-live-key className="mt-10 -mb-6 text-sm text-sw-steel">
           <span aria-hidden="true" className="sw-live" /> Live readings when its tide gauge is reporting
@@ -114,13 +118,13 @@ export function StationIndex({
           {group(rows).map(([region, list]) => (
             <li key={region}>
               <p className="text-sm font-medium uppercase tracking-wider text-sw-leaf">{region}</p>
-              <List rows={list} />
+              <List rows={list} lang={lang} />
             </li>
           ))}
         </ul>
       ) : rows.length > 0 ? (
         <div className="mt-10">
-          <List rows={rows} />
+          <List rows={rows} lang={lang} />
         </div>
       ) : null}
     </main>
@@ -134,7 +138,7 @@ export function StationIndex({
  * one block — which is right, since every subdivision on a page shares its
  * country's continent and a heading repeating it would say nothing.
  */
-function Places({ places }: { places: PlaceLink[] }) {
+function Places({ places, lang }: { places: PlaceLink[]; lang: Lang }) {
   const byContinent = new Map<string, PlaceLink[]>()
   for (const p of places) {
     const key = p.continent ?? ''
@@ -155,7 +159,7 @@ function Places({ places }: { places: PlaceLink[] }) {
             <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((p) => (
                 <li key={p.href}>
-                  <a href={p.href} className="text-sw-paper/90 hover:text-sw-leaf">
+                  <a href={localPath(lang, p.href)} className="text-sw-paper/90 hover:text-sw-leaf">
                     {p.name}
                   </a>{' '}
                   <span className="text-sw-steel">{p.count.toLocaleString()}</span>
@@ -168,12 +172,12 @@ function Places({ places }: { places: PlaceLink[] }) {
   )
 }
 
-function List({ rows }: { rows: StationRow[] }) {
+function List({ rows, lang }: { rows: StationRow[]; lang: Lang }) {
   return (
     <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((r) => (
         <li key={r.slug}>
-          <a href={r.path} className="text-sw-paper/90 hover:text-sw-leaf">
+          <a href={localPath(lang, r.path)} className="text-sw-paper/90 hover:text-sw-leaf">
             {r.name}
             {/* Inside the link, so it is part of the link's name. One short element a row: a state's page
                 lists hundreds, against a size budget. */}
