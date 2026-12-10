@@ -44,6 +44,7 @@ export default defineConfig({
   // it here every module reading the build clock throws under test.
   define: {
     __BUILD_NOW__: JSON.stringify(new Date().toISOString()),
+    __ANALYTICS_PAGES__: JSON.stringify([]),
     __DATABASE_VERSION__: JSON.stringify(createRequire(import.meta.url)('@slackwater/database/package.json').version),
   },
   test: {

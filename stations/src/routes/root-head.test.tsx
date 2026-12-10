@@ -18,6 +18,11 @@ describe('the root head', () => {
     expect(meta('robots')).toBe('noindex')
   })
 
+  it('sends origin-only referrers and loads no tracker tag of its own', () => {
+    expect(meta('referrer')).toBe('strict-origin')
+    expect((head as { scripts?: unknown[] }).scripts).toBeUndefined()
+  })
+
   it('keeps the App Store banner', () => {
     expect(meta('apple-itunes-app')).toMatch(/^app-id=\d+$/)
   })

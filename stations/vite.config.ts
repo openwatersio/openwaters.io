@@ -11,7 +11,6 @@ import { nitro } from 'nitro/vite'
 import { loadCatalogue, stationAttribution } from './src/lib/catalogue'
 import { prerenderPath } from './src/lib/prerender'
 import { kindRoot, placeTree } from './src/lib/places'
-import { analyticsRouteRules } from './src/lib/analytics-proxy'
 import { APP_BASE, localPath } from './src/lib/site'
 import { buildSitemaps } from './src/lib/sitemap'
 import { buildRedirects } from './src/lib/redirects'
@@ -104,6 +103,8 @@ export default defineConfig({
   // decoder, so importing it decoded every station at Worker startup (#242).
   define: {
     __BUILD_NOW__: JSON.stringify(BUILD_NOW),
+    // The pages whose paths are reported to analytics as they are; see src/lib/analytics.ts.
+    __ANALYTICS_PAGES__: JSON.stringify(PLACE_PATHS.map((path) => localPath('en', path))),
     __DATABASE_VERSION__: JSON.stringify(createRequire(import.meta.url)('@slackwater/database/package.json').version),
   },
   plugins: [
@@ -131,10 +132,7 @@ export default defineConfig({
         concurrency: 14,
       },
     }),
-    // Plausible served first-party: ad blockers list plausible.io by domain, so a
-    // third-party snippet loses a chunk of visitors. These two rules make the script
-    // and the event endpoint same-origin. Headers dropped on the way out are listed in src/lib/analytics-proxy.ts.
-    // Only resolves in a real Worker: vite dev claims `.js` URLs before these rules run.
+    // Plausible is served first-party by src/worker.ts (src/lib/analytics-proxy.ts), under the app prefix.
     nitro({
       entry: fileURLToPath(new URL('./src/worker.ts', import.meta.url)),
       alias: {
@@ -142,7 +140,6 @@ export default defineConfig({
         '#cloudflare-handler': fileURLToPath(new URL('./dist/presets/cloudflare/runtime/cloudflare-module.mjs', import.meta.resolve('nitro/package.json'))),
       },
       commands: { preview: `npx wrangler --cwd ./ dev --assets ${PRERENDER_ASSETS}` },
-      routeRules: analyticsRouteRules(APP_BASE),
     }),
     viteReact(),
   ],

@@ -28,6 +28,10 @@ npm test
 
 The Worker needs the Workers Paid plan, and it calls the `openwaters-og` renderer through its `OG` service binding. See `wrangler.jsonc`.
 
+## Analytics
+
+The pages follow the openwaters.io Plausible contract in [website/ANALYTICS.md](../website/ANALYTICS.md). `src/lib/analytics.ts` and `src/lib/analytics-proxy.ts` are ports of the website's modules of the same names, and `src/worker.ts` serves the tracker and the event route under `/tides/_app/`. Only pageviews are sent, and station pages are reported grouped by kind, as the website groups `/tides/stations/`. Keep the ports in step with the website's.
+
 ## Parity check
 
 `tools/parity.mjs` fetches every tide and current page listed in slackwater.xyz's `sitemap-tides.xml`, `sitemap-currents.xml` and `sitemap-static.xml` (station pages, and place and browse pages from the static one; `parityPaths` keeps only paths under `/tides/` and `/currents/`), fetches the same page at `localPath('en', path)` under a base URL, and compares them with `comparePages` in `src/lib/parity.ts`. It compares content only: the `h1`, tables, station facts, structured data types, and the "Not for navigation" warning. Header, footer, links, and asset URLs are not compared. It takes the base URL as an argument, so it can check a local preview, a pull request preview, or production:
