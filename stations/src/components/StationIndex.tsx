@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import type { PlaceLink, StationRow } from '#/lib/catalogue-server'
+import type { Crumb, PlaceLink, StationRow } from '#/lib/catalogue-server'
 import { UNPLACED } from '#/lib/places'
 import { DEFAULT_LANG, localPath, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
+import { Breadcrumb } from './Breadcrumb'
 import { SlackwaterCta } from './SlackwaterCta'
 
 /**
@@ -74,40 +75,33 @@ export function StationIndex({
   lang = DEFAULT_LANG,
   rows,
   places = [],
-  title,
-  lede,
-  up,
+  name,
+  crumbs = [],
+  subtitle,
+  sources = [],
 }: {
   kind: Kind
   /** The language folder the page is served in. */
   lang?: Lang
   rows: StationRow[]
   places?: PlaceLink[]
-  title?: string
-  /** The paragraphs under the heading. */
-  lede?: ReactNode
-  /** The page one level up, for the crumb above the heading. */
-  up?: { href: string; label: string }
+  /** The place's own name, for the heading and the last crumb. Absent on a kind's index. */
+  name?: string
+  /** Every page above this one, from the kind's index down. */
+  crumbs?: Crumb[]
+  /** The line under the heading. */
+  subtitle?: ReactNode
+  /** Who published the predictions, shown after the call to action. */
+  sources?: string[]
 }) {
   const placed = rows.filter((r) => r.region && isPlace(r.region)).length
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
-  const label = title ?? (kind === 'tide' ? 'Tide stations' : 'Current stations')
-  // A kind's root has no page above it here; it offers the other kind's instead.
-  const back = up
-    ? { ...up, href: localPath(lang, up.href) }
-    : kind === 'tide'
-      ? { href: localPath(lang, '/currents/'), label: 'Current stations' }
-      : { href: localPath(lang, '/tides/'), label: 'Tide stations' }
-  const blurb = lede ?? (
-    <p>{`${rows.length.toLocaleString()} stations${kind === 'tide' ? ' worldwide' : ' across the US and Canada'}.`}</p>
-  )
+  const label = name ?? (kind === 'tide' ? 'Tide stations' : 'Current stations')
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-10 sm:px-6 sm:pt-20">
-      <a href={back.href} className="mb-4 inline-block text-sm text-sw-steel hover:text-sw-paper">
-        {back.label}
-      </a>
-      <h1 className="text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
-      <div className="mt-3 max-w-3xl space-y-2 text-sw-steel">{blurb}</div>
+      <Breadcrumb lang={lang} trail={crumbs} current={name ?? (kind === 'tide' ? 'Tides' : 'Currents')} />
+      <h1 className="mt-4 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
+      {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
       {places.length > 0 && <Places places={places} lang={lang} />}
       {rows.some((r) => r.live) && (
         <p data-live-key className="mt-10 -mb-6 text-sm text-sw-steel">
@@ -132,6 +126,7 @@ export function StationIndex({
         </div>
       ) : null}
       <SlackwaterCta placement="directory-cta" />
+      {sources.length > 0 && <p className="mt-6 text-sm text-sw-steel">{`Sources: ${sources.join(', ')}.`}</p>}
     </main>
   )
 }

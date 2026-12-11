@@ -110,7 +110,7 @@ export interface PlaceIndex {
   crumbs: Crumb[]
   /** Who published the predictions under this page, most stations first. */
   sources: string[]
-  /** The same place's page for the other kind, where it has one. */
+  /** The same place's page for the other kind, where it has one; the other kind's index, on this kind's. */
   other?: { href: string; count: number }
   /** Pages below this one. Empty on a page that holds stations and nothing else. */
   places: PlaceLink[]
@@ -178,7 +178,7 @@ const sources = memoByKind((kind) => {
 
 const otherKind = (kind: Kind): Kind => (kind === 'tide' ? 'current' : 'tide')
 
-const rootLabel = (kind: Kind) => (kind === 'tide' ? 'Tide stations' : 'Current stations')
+const rootLabel = (kind: Kind) => (kind === 'tide' ? 'Tides' : 'Currents')
 
 /** The pages above `path`, from the kind's index down to its parent. */
 function crumbs(kind: Kind, path: string): Crumb[] {
@@ -211,11 +211,14 @@ function placeIndex(kind: Kind, path: string): PlaceIndex | undefined {
   const tally = sources(kind).get(path) ?? new Map<string, number>()
   const there = kindRoot(otherKind(kind)) + path.slice(kindRoot(kind).length)
   const other = root ? undefined : trees(otherKind(kind)).get(there)
+  const elsewhere = root
+    ? { href: kindRoot(otherKind(kind)), count: stationsOfKind(otherKind(kind)).length }
+    : other && { href: other.path, count: other.count }
   return {
     ...(place ? { name: place.name, title: place.title, up: trail.at(-1) } : {}),
     crumbs: trail,
     sources: [...tally].sort(([, a], [, b]) => b - a).map(([name]) => name),
-    ...(other ? { other: { href: other.path, count: other.count } } : {}),
+    ...(elsewhere ? { other: elsewhere } : {}),
     places: below.places
       .map((p) => ({ href: p.path, name: p.name, count: p.count, ...(p.continent ? { continent: p.continent } : {}) }))
       .sort(byName),

@@ -12,8 +12,9 @@ import { dfoLive, stillwellLive, type LiveFetcher } from '#/lib/live-source'
 import { STILLWELL_REACH_MS, stillwellGauge } from '#/lib/stillwell'
 import { useLiveReadings } from '#/lib/use-live-readings'
 import { slackwaterUrl } from '#/lib/links'
+import { Breadcrumb } from './Breadcrumb'
 import { SlackwaterCta } from './SlackwaterCta'
-import { DEFAULT_LANG, localPath, ORIGIN, pageUrl, type Lang } from '#/lib/site'
+import { DEFAULT_LANG, localPath, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
 import type { PassGuide } from '#/lib/passes'
 import { findEvents, tideExtremes, type Sample, type StationEvent, type TideExtreme } from '#/lib/predict'
@@ -167,7 +168,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
   const lead = note?.place === 'lead' ? note : undefined
   return (
     <main className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-6 sm:pt-14 print:max-w-none print:p-0">
-      <Breadcrumb station={station} lang={lang} crumbs={crumbs} />
+      <StationCrumbs station={station} lang={lang} crumbs={crumbs} />
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-sw-paper sm:text-5xl print:mt-0 print:text-2xl">
         {stationHeading(station)}
       </h1>
@@ -251,30 +252,15 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
  * country, the subdivision where there is one. `json-ld.ts` emits the same
  * items — keep them in step.
  */
-function Breadcrumb({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
-  const trail = crumbs.length ? crumbs : [kindIndex(station)]
-  return (
-    <nav aria-label="Breadcrumb" className="text-sm text-sw-steel print:hidden">
-      <ol className="flex flex-wrap gap-x-2">
-        <li><a href={`${ORIGIN}/`} className="hover:text-sw-paper">Open Waters</a></li>
-        {trail.map((c) => (
-          <li key={c.href} className="contents">
-            <span aria-hidden="true">›</span>
-            <a href={localPath(lang, c.href)} className="hover:text-sw-paper">{c.label}</a>
-          </li>
-        ))}
-        <li aria-hidden="true">›</li>
-        <li aria-current="page" className="text-sw-foam">{station.name}</li>
-      </ol>
-    </nav>
-  )
+function StationCrumbs({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
+  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]} current={station.name} />
 }
 
 /** The kind's index, as a database path like every crumb; the breadcrumb and Nearby list localize it. */
 const kindIndex = (station: Station): Crumb =>
   station.kind === 'tide'
-    ? { href: '/tides/', label: 'Tide stations' }
-    : { href: '/currents/', label: 'Current stations' }
+    ? { href: '/tides/', label: 'Tides' }
+    : { href: '/currents/', label: 'Currents' }
 
 /** The station-local day `at` falls in, and the ones after it. */
 function days(at: Date, timeZone: string, count: number): Date[] {

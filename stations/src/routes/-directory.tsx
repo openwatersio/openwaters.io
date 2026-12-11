@@ -118,22 +118,17 @@ export function directoryHead(kind: Kind, page: Page | undefined) {
 export function Directory({ kind, page }: { kind: Kind; page: Page }) {
   const { now, live } = useLiveNow()
   if (page.page === 'place') {
-    const { title, up, places, rows, count } = page.index
+    const { name, crumbs, sources, places, rows } = page.index
     return (
       <StationIndex
         kind={kind}
         lang={page.lang}
-        title={title}
-        up={up}
+        name={name}
+        crumbs={crumbs}
         places={places}
         rows={rows}
-        lede={
-          title ? (
-            <PlaceIntro kind={kind} lang={page.lang} index={page.index} />
-          ) : (
-            <p>{`${count.toLocaleString()} stations across ${places.length} ${places.length === 1 ? 'country' : 'countries'}.`}</p>
-          )
-        }
+        sources={sources}
+        subtitle={<Subtitle kind={kind} lang={page.lang} index={page.index} />}
       />
     )
   }
@@ -156,40 +151,27 @@ export function Directory({ kind, page }: { kind: Kind; page: Page }) {
 }
 
 /**
- * What a place page says before its list: how many stations, whose data they
- * predict from, and whether the other kind covers the same place.
+ * What a place page says under its heading, in one line: how many stations,
+ * and the same place's page for the other kind where it has one.
  *
- * Read from the catalogue and nothing else. The three facts a reader landing
- * from a search wants first are whether their water is here, whether to trust
- * it, and where the currents are, and each one is a field, not a sentence
- * someone has to keep true by hand.
- *
- * The heading above already names the place, so the intro never repeats it,
- * and sources come as a label: "published by US National Oceanic and
- * Atmospheric Administration" wants an article the data cannot supply.
+ * Read from the catalogue and nothing else, so each fact is a field rather
+ * than a sentence someone has to keep true by hand. Who published the
+ * predictions comes after the list, not here.
  */
-function PlaceIntro({ kind, lang, index }: { kind: Kind; lang: Lang; index: PlaceIndex }) {
-  const { count, sources, other } = index
-  const what = kind === 'tide' ? 'tide' : 'tidal current'
+function Subtitle({ kind, lang, index }: { kind: Kind; lang: Lang; index: PlaceIndex }) {
+  const { count, other } = index
+  const noun = (k: Kind, n: number) => `${n.toLocaleString()} ${k === 'tide' ? 'tide' : 'current'} ${n === 1 ? 'station' : 'stations'}`
   return (
-    <>
-      <p>
-        {`${count.toLocaleString()} ${what} ${count === 1 ? 'station' : 'stations'}.`}
-        {sources.length > 0 && ` Sources: ${sources.join(', ')}.`}
-      </p>
-      <p>
-        {other ? (
-          <>
-            {`${kind === 'tide' ? 'Tidal currents' : 'Tide tables'} are on their own page: `}
-            <a href={localPath(lang, other.href)} className="text-sw-paper/90 underline hover:text-sw-leaf">
-              {`${other.count.toLocaleString()} ${kind === 'tide' ? 'current' : 'tide'} ${other.count === 1 ? 'station' : 'stations'}`}
-            </a>
-            .
-          </>
-        ) : (
-          `Slackwater predicts no ${kind === 'tide' ? 'tidal currents' : 'tides'} here.`
-        )}
-      </p>
-    </>
+    <p>
+      {noun(kind, count)}
+      {other && (
+        <>
+          {' · '}
+          <a href={localPath(lang, other.href)} className="text-sw-paper/90 underline hover:text-sw-leaf">
+            {noun(kind === 'tide' ? 'current' : 'tide', other.count)}
+          </a>
+        </>
+      )}
+    </p>
   )
 }
