@@ -1,4 +1,3 @@
-import { CONTACT_EMAIL } from "../../utils/constants";
 import { aisStartingPriceUSD } from "./_plans";
 
 export const aisFaq = [
@@ -79,7 +78,7 @@ export const aisFaq = [
     id: "receiver-kit",
     group: "Coverage",
     featured: true,
-    link: { href: `mailto:${CONTACT_EMAIL}`, label: "Email us about hosting" },
+    link: { href: "/contact/", label: "Contact us about hosting" },
     q: "Can I get a receiver kit to host an AIS station?",
     a: "For approved sites, Open Waters AIS provides the receiver equipment and software and covers shipping. To propose a site, tell us where it is and where you can mount an antenna.",
   },
