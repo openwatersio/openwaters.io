@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { PlaceIndex } from '#/lib/catalogue-server'
+import { placeHead } from '#/lib/place-head'
 import { Directory } from './-directory'
 
 const render = (kind: 'tide' | 'current', index: Partial<PlaceIndex>) =>
@@ -12,7 +13,7 @@ const render = (kind: 'tide' | 'current', index: Partial<PlaceIndex>) =>
   )
 
 const text = (html: string) => html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|')
-const trail = (html: string) => /<nav aria-label="Breadcrumb">?.*?<\/nav>/.exec(html.replace(/<nav aria-label="Breadcrumb"[^>]*>/, '<nav aria-label="Breadcrumb">'))![0]
+const trail = (html: string) => /<nav[^>]*>.*?<\/nav>/s.exec(html)![0]
 const crumbText = (html: string) => text(trail(html)).split('|').filter((t) => t.trim()).join(' ')
 
 const US = { href: '/tides/us/', label: 'United States' }
@@ -84,5 +85,13 @@ describe('listing pages', () => {
 
   it('says nothing of sources where there are none', () => {
     expect(render('tide', { name: 'Maine' })).not.toContain('Sources')
+  })
+
+  it('ends the index breadcrumb data with the name the page shows', () => {
+    for (const [kind, shown] of [['tide', 'Tides'], ['current', 'Currents']] as const) {
+      const head = placeHead(kind, 'en', { crumbs: [], sources: [], places: [], rows: [], count: 3 }, `/${kind === 'tide' ? 'tides' : 'currents'}/`)
+      const list = head.scripts.map((s) => JSON.parse(s.children)).find((j) => j['@type'] === 'BreadcrumbList')
+      expect(list.itemListElement.at(-1).name).toBe(shown)
+    }
   })
 })

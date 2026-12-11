@@ -51,7 +51,7 @@ export function placeHead(kind: Kind, lang: Lang, page: PlaceIndex, path: string
       { property: 'og:description', content: description },
       { property: 'og:url', content: canonical },
     ],
-    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? root, crumbs: page.crumbs, links }, lang, path).map((json) => ({
+    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? (kind === 'tide' ? 'Tides' : 'Currents'), crumbs: page.crumbs, links }, lang, path).map((json) => ({
       type: 'application/ld+json',
       children: JSON.stringify(json),
     })),
