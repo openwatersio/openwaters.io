@@ -75,6 +75,10 @@ const worksWith: { name: string; text: string }[] = [
     text: "Optional. It owns the buddy list and the proximity alerts; this plugin only supplies the positions, so the buddy icon, the buddies-only filter, and phone alerts work at any distance.",
   },
   {
+    name: "MarineTraffic, AISHub, and other AIS networks",
+    text: "Networks that take a station's feed over UDP give you a host and a port when you register. Add them under <em>Also send to other AIS networks</em> and they get the same sentences, so <code>@signalk/aisreporter</code> and <code>ais-forwarder</code> are not needed. Disable those, or each network gets every report twice.",
+  },
+  {
     name: "signalk-vessels-to-ais",
     text: "Installed? Turn off <em>Send aiscast traffic to NMEA 0183 output</em>, because that plugin converts network-injected targets to 0183 itself.",
   },
@@ -95,6 +99,11 @@ const settings: [string, string, string][] = [
     "Share → Fallback to self-reported AIS position",
     "on",
     "No transponder? Build class B reports from the Signal K position instead, tagged as self-reported. Stays disabled until an MMSI is set in Vessel settings.",
+  ],
+  [
+    "Share → Also send to other AIS networks",
+    "none",
+    "Hosts and UDP ports, such as the ones MarineTraffic and AISHub give your station. Each gets what the three switches above share, as plain NMEA 0183.",
   ],
   [
     "Receive → Show traffic from aiscast",
@@ -136,7 +145,7 @@ const faq = [
   },
   {
     q: "Can I keep feeding AISHub or MarineTraffic?",
-    a: "Yes. aiscast never asks a station to stop feeding anywhere else. Adding it is one more output, not a switch.",
+    a: "Yes, and from the same plugin. Add the host and UDP port the network gave your station under Share → Also send to other AIS networks, and it gets what you share with aiscast: the targets your receiver hears and your own position. The one exception is AISHub, which accepts only what an AIS receiver heard, so a position built from GPS is never sent there. aiscast never asks a station to stop feeding anywhere else.",
   },
   {
     q: "Is it free?",
@@ -216,7 +225,7 @@ const faqSchema = {
       <div class="text-fg-muted mb-6 space-y-4">
         <p>
           In the Signal K admin UI, open <strong>App Store</strong> → search{" "}
-          <strong>AIScast</strong> → Install, then enable it in{" "}
+          <strong>aiscast</strong> → Install, then enable it in{" "}
           <strong>Plugin Config</strong>. Or from a shell in{" "}
           <code class="bg-surface rounded px-1">~/.signalk</code>:
         </p>
@@ -333,6 +342,16 @@ const faqSchema = {
           fallback that builds position reports from Signal K when there is no
           transponder. aiscast marks those as self-reported and keeps them out
           of its onward feed to other aggregators.
+        </p>
+        <p>
+          The same sentences can go to other AIS networks. MarineTraffic,
+          AISHub, and similar networks give a station a host and a UDP port, and
+          each one you add under{" "}
+          <strong>Also send to other AIS networks</strong> gets what the Share
+          switches allow, as plain NMEA 0183. Traffic that came from aiscast is
+          held back, so those networks get only what your boat heard or
+          reported. UDP has no acknowledgement, so nothing is queued for them
+          while the boat is offline.
         </p>
         <p>
           What you share is published under the{" "}
