@@ -1022,10 +1022,20 @@ describe('StationPage with live readings in hand', () => {
     expect(html).toContain(credit)
   })
 
-  it('matches the legend to the chart: white for live readings, blue for predictions', async () => {
+  it('shows white for live readings and blue for predictions in the legend', async () => {
     const html = await page({ liveReadings: gauge })
     expect(html).toMatch(/data-legend="live"[^>]*--sw-paper[^>]*><\/span><span>Live readings/)
     expect(html).toMatch(/data-legend="predictions"[^>]*--sw-graph-line[^>]*><\/span><span>Predictions/)
+  })
+
+  it.each([
+    { series: 'live readings', offset: 0, color: '--sw-paper', speaksLive: true },
+    { series: 'predictions', offset: 60 * 60_000, color: '--sw-graph-line', speaksLive: false },
+  ])('uses the legend color for the selected $series marker', async ({ offset, color, speaksLive }) => {
+    const html = await page({ liveReadings: gauge, selectedAt: new Date(at.getTime() + offset) })
+    expect(slider(html).text.includes('live reading')).toBe(speaksLive)
+    const marker = strip(html).match(/<div[^>]*class="[^"]*rounded-full[^"]*"[^>]*style="[^"]*width:13px[^"]*"[^>]*>/)?.[0]
+    expect(marker).toContain(`background-color:var(${color},`)
   })
 
   it('credits the gauge under Station facts, not under the strip', async () => {
