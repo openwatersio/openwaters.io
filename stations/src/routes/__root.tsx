@@ -82,7 +82,7 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-sw-page text-sw-foam font-sans antialiased">
+      <body className="overflow-x-clip bg-sw-page text-sw-foam font-sans antialiased">
         <SiteHeader />
         {children}
         <SiteFooter />

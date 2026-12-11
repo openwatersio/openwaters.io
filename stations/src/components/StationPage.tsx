@@ -4,14 +4,15 @@ import { NearbyMap } from './NearbyMap'
 import { FindWater } from './FindWater'
 import { STRIP_AFTER_HOURS, STRIP_BEFORE_HOURS, StationStrip, drawsLive } from './StationStrip'
 import { StationTiles, useMomentStore, type MomentStore } from './StationTiles'
-import { DATUM_NOTE, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote, stationHeading, WEB_ONLY_TIDE_SLUGS } from '#/lib/copy'
+import { DATUM_NOTE, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote, stationHeading } from '#/lib/copy'
 import { compass16, dayLabel, dayStart, height, hhmm } from '#/lib/format'
 import { enqueueDfo } from '#/lib/dfo-queue'
 import { fetchGateCurrent, fetchPortTides } from '#/lib/iwls'
 import { dfoLive, stillwellLive, type LiveFetcher } from '#/lib/live-source'
 import { STILLWELL_REACH_MS, stillwellGauge } from '#/lib/stillwell'
 import { useLiveReadings } from '#/lib/use-live-readings'
-import { APP_STORE, REQUIREMENT, slackwaterUrl, TESTFLIGHT_BETA } from '#/lib/links'
+import { slackwaterUrl } from '#/lib/links'
+import { SlackwaterCta } from './SlackwaterCta'
 import { DEFAULT_LANG, localPath, ORIGIN, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
 import type { PassGuide } from '#/lib/passes'
@@ -230,7 +231,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
       </p>
       <FindWater lang={lang} />
       {guide && <Guide guide={guide} />}
-      <Cta station={station} />
+      <SlackwaterCta station={station} placement="station-app" />
       {station.source === 'bundled' && <WeekTable station={station} at={at} refined={layer.refined} />}
       <Facts station={station} credit={strip ? strip.credit : drawsLive(gauge, moment.now) ? liveCredit(liveBy) : undefined} />
       <Nearby station={station} lang={lang} rows={nearby} />
@@ -1021,40 +1022,6 @@ function Nearby({ station, lang, rows }: { station: Station; lang: Lang; rows: N
           All {station.kind === 'tide' ? 'tide' : 'current'} stations
         </a>
       </p>
-    </section>
-  )
-}
-
-/** Every station share needs a link home, including web-only gauges. */
-function Cta({ station }: { station: Station }) {
-  const webOnly = station.kind === 'tide' && WEB_ONLY_TIDE_SLUGS.includes(station.slug)
-  const beta = requiresBeta(station.legacyId ?? station.id)
-  // A computed page that carries a CHS identity pitches as a CHS page does:
-  // nothing published says how the app answers for a Canadian station (#44),
-  // so neither page says "offline".
-  const pitch = beta
-    ? `Try ${station.name} in the Slackwater beta on TestFlight.`
-    : station.source === 'chs' || station.chs
-      ? 'Slackwater shows tides and tidal currents on your phone — tides worldwide, currents across the US and Canada.'
-      : 'Slackwater predicts tides and currents offline, on your phone — tides worldwide, currents across the US and Canada.'
-  return (
-    <section className="mt-14 border-t border-sw-steel/15 pt-8 print:hidden">
-      {!webOnly && <p className="text-sw-steel">{pitch}</p>}
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        {!webOnly && <a
-          href={beta ? TESTFLIGHT_BETA : APP_STORE}
-          className="rounded-md bg-sw-leaf px-5 py-3 font-medium text-sw-navy-deep transition hover:bg-sw-leaf/90"
-        >
-          {beta ? 'Join the TestFlight beta' : 'Download on the App Store'}
-        </a>}
-        <a
-          href={slackwaterUrl('/', 'station-app')}
-          className="whitespace-nowrap text-sw-steel underline underline-offset-4 transition hover:text-sw-paper"
-        >
-          Slackwater
-        </a>
-      </div>
-      {!webOnly && <p className="mt-3 text-sm text-sw-steel">{REQUIREMENT}</p>}
     </section>
   )
 }

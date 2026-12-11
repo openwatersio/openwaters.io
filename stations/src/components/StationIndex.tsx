@@ -3,7 +3,7 @@ import type { PlaceLink, StationRow } from '#/lib/catalogue-server'
 import { UNPLACED } from '#/lib/places'
 import { DEFAULT_LANG, localPath, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
-import { DirectoryNav } from './DirectoryNav'
+import { SlackwaterCta } from './SlackwaterCta'
 
 /**
  * Five regions in the tide database are bare numbers - "02", "08", "10" - NOAA
@@ -103,7 +103,6 @@ export function StationIndex({
   )
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-10 sm:px-6 sm:pt-20">
-      <DirectoryNav />
       <a href={back.href} className="mb-4 inline-block text-sm text-sw-steel hover:text-sw-paper">
         {back.label}
       </a>
@@ -132,6 +131,7 @@ export function StationIndex({
           <List rows={rows} lang={lang} />
         </div>
       ) : null}
+      <SlackwaterCta placement="directory-cta" />
     </main>
   )
 }
