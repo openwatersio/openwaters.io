@@ -1,6 +1,5 @@
 ---
-import { Content as CoverageHelp } from "./_coverage-help.md";
-import { aisStartingPriceUSD } from "./_plans";
+import { aisFaq } from "./_faq";
 import MainLayout from "../../layouts/MainLayout.astro";
 import Container from "../../components/ui/Container.astro";
 import Icon from "../../components/Icon.astro";
@@ -84,43 +83,7 @@ const health = [
   { key: "uptime", label: "Uptime, 30 days" },
 ];
 
-const faq = [
-  {
-    q: "Is Open Waters AIS free?",
-    a: `Personal use is free. Read the live stream anonymously or get a free personal token for higher limits. Qualifying receiver contributors get higher limits and can use the service commercially within those limits. Self-serve commercial plans start at ${aisStartingPriceUSD} per month.`,
-    pricing: true,
-  },
-  {
-    q: "How does coverage compare to aisstream.io?",
-    a: "Compare the vessels and areas you need at the same time. Each service has its own receiver and upstream coverage. Open Waters AIS reads aisstream.io as an upstream until aisstream shuts down on 31 December 2026.",
-  },
-  {
-    q: "How fresh are the positions?",
-    a: "Freshness varies by feed, receiver coverage, and how often the vessel reports. Check the vessel’s last report and the network page’s current source delays.",
-  },
-  {
-    q: "Do I need an account or an API key?",
-    a: "No account is required. The /v1/stream WebSocket accepts anonymous subscriptions without a token. The aisstream-compatible /v0/stream endpoint requires an Open Waters token as APIKey. Generate a token in your browser with no account or email; it never expires.",
-  },
-  {
-    q: "Is aisstream.io shutting down?",
-    a: "Yes. aisstream.io shuts down on 31 December 2026 (UTC) and has stopped issuing API keys. Open Waters AIS runs an aisstream-compatible endpoint, so an existing client starts with a new hostname and an Open Waters token. Check the access limits before switching: a free personal token covers a smaller area than a world-wide subscription.",
-    aisstream: true,
-  },
-  {
-    q: "Can I switch from aisstream.io without rewriting my client?",
-    a: "The /v0/stream endpoint accepts aisstream.io's subscription format. Point your client at wss://ais.openwaters.io/v0/stream and use an Open Waters token as APIKey. Check the access limits before switching; vessel coverage and source terms can differ.",
-  },
-  {
-    q: "Can I ask Claude or ChatGPT about ship traffic?",
-    a: "Yes. The Open Waters AIS MCP server at https://ais.openwaters.io/mcp works with Claude, Cursor, other MCP clients, and paid ChatGPT plans, with no account or key. Claude lists it in its connector directory.",
-  },
-  {
-    q: "Can I use the data commercially?",
-    a: "Qualifying receiver contributors can use the service commercially within contributor limits. Paid plans include commercial access. Licensing is per source, and the aggregate is not relicensed. If you display or redistribute the data, carry the source's attribution through. The AIS data terms explain how to credit each source and what you can share.",
-    pricing: true,
-  },
-];
+const faq = aisFaq.filter((item) => item.featured);
 
 // The graph below carries the context, so the FAQ node does not repeat it.
 const { "@context": _faqContext, ...faqNode } = faqPage("/ais/", faq);
@@ -476,44 +439,30 @@ const schema = {
           {faq.map((item) => (
             <div class="py-6 first:pt-0">
               <h3 class="text-fg-strong mb-2 text-lg font-semibold">
-                {item.q}
+                <a href={`/ais/faq/#${item.id}`}>{item.q}</a>
               </h3>
               <p class="text-fg-muted">
                 {item.a}
-                {item.pricing && (
+                {item.link && (
                   <>
                     {" "}
-                    <a href="/ais/pricing/">See plans and pricing</a>.{" "}
-                    <a href="/ais/pricing/#after-checkout">After checkout</a>.
-                  </>
-                )}
-                {item.aisstream && (
-                  <>
-                    {" "}
-                    <a href="/ais/alternatives/aisstream/">
-                      Compare the aisstream.io alternatives
-                    </a>
-                    .
+                    <a href={item.link.href}>{item.link.label}</a>.
                   </>
                 )}
               </p>
             </div>
           ))}
         </div>
-        <section
-          id="coverage-help"
-          class="prose text-fg-muted mt-8 scroll-mt-24"
-        >
-          <CoverageHelp />
-        </section>
-        <p class="text-fg-faint mt-8 text-sm">
-          See <a href="/api/ais/#limits">access limits</a>, check the{" "}
-          <a href="/ais/network">network's current coverage and delays</a>, read
-          the{" "}
-          <a href="#display-and-redistribution">
-            display and redistribution guidance
+        <p class="mt-8">
+          <a href="/ais/faq/">Browse all AIS questions</a>
+        </p>
+        <p id="coverage-help" class="mt-3 scroll-mt-24">
+          <a
+            id="troubleshoot-ais-coverage"
+            href="/ais/faq/missing-or-stale-vessel/"
+          >
+            Troubleshoot a missing or stale vessel
           </a>
-          , or <a href="/ais/pricing/">compare plans and pricing</a>.
         </p>
       </div>
     </Container>
