@@ -135,6 +135,56 @@ describe('SearchBar', () => {
     outside.remove()
   })
 
+  it('keeps the list open when focus goes nowhere after a press inside it, as in Safari and Firefox', async () => {
+    // These browsers do not focus a link or button on click, so the input's
+    // blur arrives with no relatedTarget before the click lands.
+    const input = await mount()
+    await type(input, 'vict')
+    const link = container.querySelector('a') as HTMLAnchorElement
+    await act(async () => { link.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })) })
+    await act(async () => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null })) })
+    expect(container.querySelectorAll('a').length).toBeGreaterThan(0)
+    await act(async () => { link.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })) })
+    // Once the press is over, focus going nowhere is the reader leaving.
+    await act(async () => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null })) })
+    expect(container.querySelectorAll('a')).toHaveLength(0)
+  })
+
+  it('closes the list on a null-target blur after a press outside the bar', async () => {
+    const input = await mount()
+    await type(input, 'vict')
+    await act(async () => { document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })) })
+    await act(async () => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null })) })
+    expect(container.querySelectorAll('a')).toHaveLength(0)
+  })
+
+  it('collapses the location button to a labelled icon once the reader has used it', async () => {
+    geolocation((ok) => ok({ coords: { latitude: 48.42, longitude: -123.37 } }))
+    await mount()
+    const before = [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Use my location'))!
+    expect(before.getAttribute('aria-label')).toBeNull()
+    await act(async () => before.click())
+    await act(async () => {})
+    const after = container.querySelector('button[aria-label="Use my location"]') as HTMLButtonElement
+    expect(after).not.toBeNull()
+    expect(after.title).toBe('Use my location')
+    expect(after.textContent).toBe('')
+    expect(after.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+    // Still works: a second press asks again.
+    const calls = vi.fn()
+    geolocation((ok) => { calls(); ok({ coords: { latitude: 47.6, longitude: -122.34 } }) })
+    await act(async () => after.click())
+    expect(calls).toHaveBeenCalledTimes(1)
+  })
+
+  it('stays labelled while the position has not arrived or was refused', async () => {
+    geolocation((_ok, fail) => fail())
+    await mount()
+    const button = [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Use my location'))!
+    await act(async () => button.click())
+    expect(container.textContent).toContain('Use my location')
+  })
+
   it('exposes the results list to the input and labels each group', async () => {
     const input = await mount()
     await type(input, 'vict')

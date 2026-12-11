@@ -27,16 +27,25 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [locationError, setLocationError] = useState('')
+  // Set once a position has arrived; the button then shrinks to an icon.
+  const [located, setLocated] = useState(false)
   const locationRequest = useRef(0)
   const labelled = useRef<Positioned>(undefined)
   const wrapper = useRef<HTMLDivElement>(null)
+  // Safari, Firefox and iOS Safari do not focus a link or button on click, so
+  // pressing one blurs the input with no relatedTarget. A press that began
+  // inside the bar is not the reader leaving it.
+  const pressing = useRef(false)
   // Refocusing the input after Escape must not reopen the list its onFocus would open.
   const refocusing = useRef(false)
 
   useEffect(() => {
     if (!open) return
     const outside = (event: MouseEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false)
+      if (!wrapper.current?.contains(event.target as Node)) {
+        pressing.current = false
+        setOpen(false)
+      }
     }
     document.addEventListener('mousedown', outside)
     return () => document.removeEventListener('mousedown', outside)
@@ -69,6 +78,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
         if (request !== locationRequest.current) return
         labelled.current = undefined
         setLocation({ latitude: coords.latitude, longitude: coords.longitude })
+        setLocated(true)
       },
       () => { if (request === locationRequest.current) setLocationError('Could not find your location. Search by station name instead.') },
       { timeout: 10000, maximumAge: 300000 },
@@ -100,7 +110,10 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
         document.getElementById('station-search')?.focus()
         refocusing.current = false
       }}
+      onMouseDown={() => { pressing.current = true }}
+      onMouseUp={() => { pressing.current = false }}
       onBlur={(event) => {
+        if (pressing.current && !event.relatedTarget) return
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
       }}
     >
@@ -138,9 +151,18 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
               aria-controls="station-search-results"
               className="min-w-0 flex-1 bg-transparent py-1.5 pl-4 text-base text-sw-paper sm:text-sm placeholder:text-sw-steel focus:outline-none"
             />
-            <button type="button" onClick={locate} className="m-1 shrink-0 rounded-full bg-sw-leaf px-3 py-0.5 text-xs font-medium text-sw-navy-deep">
-              Use my location
-            </button>
+            {located ? (
+              <button type="button" onClick={locate} aria-label="Use my location" title="Use my location" className="m-1 grid size-6 shrink-0 place-items-center rounded-full bg-sw-leaf text-sw-navy-deep">
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <circle cx="8" cy="8" r="3.5" />
+                  <path d="M8 1v3M8 12v3M1 8h3M12 8h3" />
+                </svg>
+              </button>
+            ) : (
+              <button type="button" onClick={locate} className="m-1 shrink-0 rounded-full bg-sw-leaf px-3 py-0.5 text-xs font-medium text-sw-navy-deep">
+                Use my location
+              </button>
+            )}
           </div>
           {open && (loading || error || locationError || results) && (
             <div id="station-search-results" className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-xl border border-sw-steel/30 bg-sw-navy-deep p-4 shadow-xl sm:left-auto sm:w-[28rem]">
