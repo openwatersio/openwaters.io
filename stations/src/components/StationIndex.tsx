@@ -100,11 +100,11 @@ export function StationIndex({
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
   const label = name ?? stationsLabel(kind)
   return (
-    <main className="mx-auto max-w-5xl px-5 pb-24 pt-10 sm:px-6 sm:pt-20">
-      <Breadcrumb lang={lang} trail={crumbs} current={name ?? kindLabel(kind)}>
+    <main className="mx-auto max-w-5xl px-5 pb-24 pt-4 sm:px-6">
+      <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: kindLabel(kind) }]}>
         <SearchBar lang={lang} initial={name ?? ''} />
       </Breadcrumb>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
+      <h1 className="mt-8 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
       {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
       {places.length > 0 && <Places places={places} lang={lang} />}
       {rows.some((r) => r.live) && (

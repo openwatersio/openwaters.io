@@ -168,9 +168,9 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
   const note = seasonalNote(station)
   const lead = note?.place === 'lead' ? note : undefined
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-6 sm:pt-14 print:max-w-none print:p-0">
+    <main className="mx-auto max-w-3xl px-5 pb-24 pt-4 sm:px-6 print:max-w-none print:p-0">
       <StationCrumbs station={station} lang={lang} crumbs={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-sw-paper sm:text-5xl print:mt-0 print:text-2xl">
+      <h1 className="mt-8 text-3xl font-semibold tracking-tight text-sw-paper sm:text-5xl print:mt-0 print:text-2xl">
         {stationHeading(station)}
       </h1>
       <p className="mt-3 text-sw-steel print:mt-1 print:text-sm">
@@ -248,12 +248,13 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
 }
 
 /**
- * Every segment of the station's path, each a real page: the kind's index, the
+ * Every page above the station, each a real page: the kind's index, the
  * country, the subdivision where there is one. `json-ld.ts` emits the same
- * items — keep them in step.
+ * items, plus home and the station itself; the visible trail leaves those two
+ * out, since the header links home and the heading names the station.
  */
 function StationCrumbs({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
-  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]} current={station.name}><SearchBar lang={lang} initial={station.name} /></Breadcrumb>
+  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]}><SearchBar lang={lang} initial={station.name} /></Breadcrumb>
 }
 
 /** The kind's index, as a database path like every crumb; the breadcrumb and Nearby list localize it. */

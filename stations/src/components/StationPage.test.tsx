@@ -516,11 +516,21 @@ describe('StationPage for a bundled tide station', () => {
     expect(html).not.toMatch(/<h1[^>]*>[^<]*tide times/i)
   })
 
-  it('walks a breadcrumb of real pages, Open Waters first, then the tide root', () => {
+  it('walks a breadcrumb of links to the pages above, without Open Waters or the page itself', () => {
     const trail = html.match(/<nav aria-label="Breadcrumb"[\s\S]*?<\/nav>/)![0]
     const hrefs = [...trail.matchAll(/href="([^"]*)"/g)].map((m) => m[1])
-    expect(hrefs.slice(0, 2)).toEqual(['https://openwaters.io/', '/tides/en/'])
-    expect(trail).toContain('>Open Waters</a>')
+    expect(hrefs).toEqual(['/tides/en/'])
+    expect(trail).not.toContain('Open Waters')
+    expect(trail).not.toContain('aria-current')
+    expect(trail).not.toContain('Seattle')
+  })
+
+  it('lists every crumb it is given, as links only', () => {
+    const crumbs = [{ href: '/tides/', label: 'Tides' }, { href: '/tides/us/', label: 'United States' }, { href: '/tides/us/wa/', label: 'Washington' }]
+    const page = renderToStaticMarkup(<StationPage station={seattle} now={now} crumbs={crumbs} />)
+    const trail = page.match(/<nav aria-label="Breadcrumb"[\s\S]*?<\/nav>/)![0]
+    expect([...trail.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1])).toEqual(['Tides', 'United States', 'Washington'])
+    expect(trail.match(/<li/g)).toHaveLength(3)
   })
 
   it('draws one strip and no day pager', () => {

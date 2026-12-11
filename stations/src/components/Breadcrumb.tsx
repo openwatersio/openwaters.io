@@ -1,37 +1,35 @@
 import type { ReactNode } from 'react'
 import type { Crumb } from '#/lib/catalogue-server'
-import { localPath, ORIGIN, type Lang } from '#/lib/site'
+import { localPath, type Lang } from '#/lib/site'
 
 /**
- * The trail above a page: Open Waters, every page between, then the page itself.
+ * The sub-navigation under the site header: links to the pages above this
+ * one, from the kind's index down, with the search bar at the row's end.
  *
- * `trail` holds database paths and is localized here. `children` sit at the
- * row's end, where the search bar goes.
+ * The site header's logo already links home and the page's heading names the
+ * page, so the trail is only the pages in between. `trail` holds database
+ * paths and is localized here. `children` sit at the row's end, where the
+ * search bar goes; a language menu would take the far end after it.
  */
 export function Breadcrumb({
   lang,
   trail,
-  current,
   children,
 }: {
   lang: Lang
   trail: Crumb[]
-  current: string
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 print:hidden">
+    <div className="flex flex-col gap-y-2 border-b border-sw-steel/20 pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 print:hidden">
       <nav aria-label="Breadcrumb" className="text-sm text-sw-steel sm:flex-none">
         <ol className="flex flex-wrap gap-x-2">
-          <li><a href={`${ORIGIN}/`} className="hover:text-sw-paper">Open Waters</a></li>
-          {trail.map((c) => (
+          {trail.map((c, i) => (
             <li key={c.href} className="contents">
-              <span aria-hidden="true">›</span>
+              {i > 0 && <span aria-hidden="true">›</span>}
               <a href={localPath(lang, c.href)} className="hover:text-sw-paper">{c.label}</a>
             </li>
           ))}
-          <li aria-hidden="true">›</li>
-          <li aria-current="page" className="text-sw-foam">{current}</li>
         </ol>
       </nav>
       {children}

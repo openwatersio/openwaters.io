@@ -20,7 +20,7 @@ const US = { href: '/tides/us/', label: 'United States' }
 const TIDES = { href: '/tides/', label: 'Tides' }
 
 describe('listing pages', () => {
-  it('trails the place, and heads the page with its own name', () => {
+  it('trails the pages above the place, and heads the page with its own name', () => {
     const html = render('tide', {
       name: 'Massachusetts',
       title: 'Massachusetts, United States',
@@ -28,17 +28,16 @@ describe('listing pages', () => {
       count: 5,
       other: { href: '/currents/us/ma/', count: 2 },
     })
-    expect(crumbText(html)).toBe('Open Waters › Tides › United States › Massachusetts')
-    expect(/<li aria-current="page"[^>]*>Massachusetts<\/li>/.test(html)).toBe(true)
+    expect(crumbText(html)).toBe('Tides › United States')
+    expect(html).not.toContain('aria-current')
     expect(/<h1[^>]*>Massachusetts<\/h1>/.test(html)).toBe(true)
   })
 
   it('trails a country, and each kind index', () => {
-    expect(crumbText(render('tide', { name: 'United States', title: 'United States', crumbs: [TIDES] }))).toBe(
-      'Open Waters › Tides › United States',
-    )
-    expect(crumbText(render('tide', {}))).toBe('Open Waters › Tides')
-    expect(crumbText(render('current', {}))).toBe('Open Waters › Currents')
+    expect(crumbText(render('tide', { name: 'United States', title: 'United States', crumbs: [TIDES] }))).toBe('Tides')
+    expect(crumbText(render('tide', {}))).toBe('Tides')
+    expect(crumbText(render('current', {}))).toBe('Currents')
+    expect(trail(render('current', {}))).toContain('href="/currents/en/"')
   })
 
   it('counts this kind, then links the other kind, in one line', () => {
