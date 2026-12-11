@@ -426,8 +426,11 @@ describe('StationPage for a computed port with a CHS layer', () => {
 
     it('say which numbers are whose, in the table and under the chart', () => {
       const caption = layered.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)![1]
-      expect(caption).toContain('Rows marked CHS are predictions published by the Canadian Hydrographic Service')
-      expect(caption).toContain('above chart datum')
+      expect(caption).not.toMatch(/CHS|datum|local to/)
+      const facts = layered.slice(layered.indexOf('Station facts'))
+      expect(facts).toContain('predictions published by the Canadian Hydrographic Service')
+      // The credit and the rows note never both say it.
+      expect(layered.match(/rows marked CHS/gi)).toHaveLength(1)
       // The recorded day is a UTC day, so DFO's samples end at 17:00 local
       // and the credit names exactly those hours.
       expect(layered.replaceAll('&#x27;', "'")).toContain(
@@ -567,7 +570,7 @@ describe('StationPage for a bundled tide station', () => {
     // Still no claim about the reader's present.
     expect(strip(shared)).not.toMatch(/Today|Return to now/)
     // The table starts on the shared moment's day.
-    expect(shared).toContain('Sat 12 Sep 2026 through Fri 18 Sep 2026.')
+    expect(shared).toContain('Sat 12 Sep 2026 through Fri 18 Sep 2026</caption>')
   })
 
   it('serves the tiles with no reading, since the page we serve has no moment', () => {
@@ -641,7 +644,7 @@ describe('StationPage for a bundled tide station', () => {
     const caption = table.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)?.[1]
     expect(caption).toContain(firstDay)
     expect(caption).toContain(lastDay)
-    expect(caption).toContain('America/Los_Angeles')
+    expect(page.slice(page.indexOf('Station facts'))).toContain('America/Los_Angeles')
     const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].filter(([, row]) => row.includes('<time'))
     expect(rows.length).toBeGreaterThan(0)
     for (const [, row] of rows) {
@@ -662,6 +665,19 @@ describe('StationPage for a bundled tide station', () => {
     }} now={now} />)
     expect(andenes).toContain('Harmonic constituents from Kartverket / Norwegian Mapping Authority, Hydrographic Service')
     expect(andenes).toContain('Source: © Kartverket. Licensed CC BY 4.0.')
+  })
+
+  it('keeps the table caption to the dates and says the rest once under Station facts', () => {
+    const caption = html.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)![1]
+    expect(caption).toMatch(/^[^.]*\d{4} through [^.]*\d{4}$/)
+    expect(caption).not.toMatch(/local to|Heights|CHS|datum/)
+    const facts = html.slice(html.indexOf('Station facts'))
+    expect(facts).toContain('America/Los_Angeles')
+    expect(facts).toContain('Every time on this page is local to Seattle')
+    expect(facts).toContain('Heights in feet above MLLW')
+    expect(html.match(/America\/Los_Angeles/g)).toHaveLength(1)
+    // Computed pages mark no CHS rows, so there is nothing to explain.
+    expect(html).not.toContain('Rows marked CHS')
   })
 
   it('states the datum under Station facts, not under the curve', () => {
@@ -716,10 +732,11 @@ describe('StationPage for a bundled current station', () => {
     expect(served).not.toMatch(/\bin \d+[hm]/)
   })
 
-  it('sends a reader who meets the slack table to the slack water guide', () => {
+  it('sends a reader of the slack table to the slack water guide, from Station facts', () => {
     const html = renderToStaticMarkup(<StationPage station={station} now={actualNow} />)
     const table = html.match(/<table[\s\S]*?<\/table>/)![0]
-    expect(table).toContain('href="https://slackwater.xyz/learn/slack-water/?utm_source=openwaters.io&amp;utm_medium=referral&amp;utm_content=station-table"')
+    expect(table).not.toContain('learn/slack-water')
+    expect(html.slice(html.indexOf('Station facts'))).toContain('href="https://slackwater.xyz/learn/slack-water/?utm_source=openwaters.io&amp;utm_medium=referral&amp;utm_content=station-table"')
   })
 
   it('names a subordinate current table reduction in the station facts', () => {

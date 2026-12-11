@@ -13,7 +13,7 @@ import { STILLWELL_REACH_MS, stillwellGauge } from '#/lib/stillwell'
 import { useLiveReadings } from '#/lib/use-live-readings'
 import { slackwaterUrl } from '#/lib/links'
 import { Breadcrumb } from './Breadcrumb'
-import { Schedule, scheduleRows, type Turns } from './Schedule'
+import { Schedule, scheduleRows, type ScheduleRow, type Turns } from './Schedule'
 import { SlackwaterCta } from './SlackwaterCta'
 import { DEFAULT_LANG, localPath, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
@@ -165,6 +165,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
     },
   }
   const strip = useComputedStrip(station, { now, live, about, refined: layer.refined, gauge, liveBy, anchor, clock: moment.now })
+  const week = useWeek(station, at, layer.refined)
   const note = seasonalNote(station)
   const lead = note?.place === 'lead' ? note : undefined
   return (
@@ -233,8 +234,8 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
       </p>
       {guide && <Guide guide={guide} />}
       <SlackwaterCta station={station} placement="station-app" />
-      {station.source === 'bundled' && <WeekTable station={station} at={at} refined={layer.refined} now={live ? now : undefined} highlightAt={about ?? (live ? now : undefined)} />}
-      <Facts station={station} credit={strip ? strip.credit : drawsLive(gauge, moment.now) ? liveCredit(liveBy) : undefined} />
+      {station.source === 'bundled' && week && <WeekTable station={station} week={week.days} rows={week.rows} now={live ? now : undefined} highlightAt={about ?? (live ? now : undefined)} />}
+      <Facts station={station} markedRows={Boolean(week?.rows.some((r) => r.chs))} credit={strip ? strip.credit : drawsLive(gauge, moment.now) ? liveCredit(liveBy) : undefined} />
       <Nearby station={station} lang={lang} rows={nearby} />
       {/* Paper loses the address bar, so the sheet carries the link back. The
           date waits for the reader's own clock: a served page would otherwise
@@ -525,15 +526,26 @@ function useUrlSync(station: Station, lang: Lang, setAbout: (about: Date | undef
 }
 
 /**
+ * The seven local days from `at` and their rows, for the table and for the
+ * Station facts that explain it. Only a bundled station has a table.
+ */
+function useWeek(station: Station, at: Date, refined?: Refined) {
+  const bundled = station.source === 'bundled' ? station : undefined
+  const start = dayStart(at, station.timezone).getTime()
+  return useMemo(() => {
+    if (!bundled) return undefined
+    const week = days(at, bundled.timezone, 7)
+    return { days: week, rows: refineRows(bundled, week, turns(bundled, week[0], week[7]), refined) }
+  }, [bundled, start, refined])
+}
+
+/**
  * Seven days of turns, visible rather than tabbed: this is the page's
  * long-tail content, and text a crawler has to toggle for carries less weight.
+ * The caption is the dates; what the numbers mean is under Station facts.
  */
-function WeekTable({ station, at, refined, now, highlightAt }: { station: BundledStation; at: Date; refined?: Refined; now?: Date; highlightAt?: Date }) {
+function WeekTable({ station, week, rows, now, highlightAt }: { station: BundledStation; week: Date[]; rows: ScheduleRow[]; now?: Date; highlightAt?: Date }) {
   const tz = station.timezone
-  const week = days(at, tz, 7)
-  const computed = useMemo(() => turns(station, week[0], week[7]), [station, week[0].getTime()])
-  const rows = useMemo(() => refineRows(station, week, computed, refined), [station, computed, refined])
-  const marked = rows.some((r) => r.chs)
   const tide = station.kind === 'tide'
   return (
     <section className="mt-14 print:mt-4">
@@ -546,23 +558,7 @@ function WeekTable({ station, at, refined, now, highlightAt }: { station: Bundle
         days={week}
         now={now}
         highlightAt={highlightAt}
-        caption={
-          <>
-            {dayLabel(week[0], tz)} through {dayLabel(week[6], tz)}.
-            {' '}All times are local to {station.name} ({tz}).
-            {tide && station.chartDatum && <> Heights are in feet above {station.chartDatum}.</>}
-            {marked && <> {refinedRowsNote(station)}</>}
-            {!tide && (
-              <>
-                {' '}
-                <a href={slackGuide('table')} className="underline underline-offset-4 hover:text-sw-foam print:no-underline">
-                  What slack water is, and why it isn&rsquo;t high or low tide
-                </a>
-                .
-              </>
-            )}
-          </>
-        }
+        caption={<>{dayLabel(week[0], tz)} through {dayLabel(week[6], tz)}</>}
       />
     </section>
   )
@@ -573,8 +569,10 @@ function WeekTable({ station, at, refined, now, highlightAt }: { station: Bundle
  * what, in whose time, from whom. A Canadian page names no datum here — see
  * `datumLine` — and no mechanism, see `ChsGate`.
  */
-function Facts({ station, credit }: {
+function Facts({ station, credit, markedRows = false }: {
   station: Station
+  /** Whether the 7-day table has rows marked CHS, which this section then explains. */
+  markedRows?: boolean
   /** Whose numbers the strip is drawing just now, beyond the station's own: CHS's day on it, and the gauge's live readings. */
   credit?: string
 }) {
@@ -596,8 +594,13 @@ function Facts({ station, credit }: {
     `NOAA tide offsets from ${station.tideReduction.referenceId.replace(/^noaa\//, '')}`)
   const rows: [string, string | undefined][] = [
     ['Position', position],
-    ['Time zone', station.timezone],
+    // The table's caption is only its dates; what its times and numbers are
+    // read in is said here, once, and it prints with the table.
+    ['Time zone', `${station.timezone}. Every time on this page is local to ${station.name}.`],
     ['Datum', datum],
+    ['Units', !bundled ? undefined : station.kind === 'tide'
+      ? `Heights in feet${station.chartDatum ? ` above ${station.chartDatum}` : ''}`
+      : 'Speeds in knots'],
     ['Source', reductionSource || (bundled ? (station.kind === 'tide' ? `Harmonic constituents from ${station.publisher || 'the tide database'}` : 'NOAA harmonic constituents') : 'Canadian Hydrographic Service')],
     [station.state ? 'Region' : 'Country', where || undefined],
   ]
@@ -620,6 +623,19 @@ function Facts({ station, credit }: {
         ))}
       </dl>
       {datum && <p className="mt-3 text-sm text-sw-steel/70">{DATUM_NOTE}</p>}
+      {bundled && station.kind === 'current' && (
+        <p className="mt-3 text-sm text-sw-steel/70">
+          <a href={slackGuide('table')} className="underline underline-offset-4 hover:text-sw-foam print:no-underline">
+            What slack water is, and why it isn&rsquo;t high or low tide
+          </a>
+          .
+        </p>
+      )}
+      {/* The credit below names the rows when the strip shows CHS's hours; this says it whenever the
+          table has them, and never twice. */}
+      {bundled && markedRows && !credit?.includes('rows marked CHS') && (
+        <p className="mt-3 text-sm text-sw-steel/70">{refinedRowsNote(station)}</p>
+      )}
       {aside && <p className="mt-3 text-sm text-sw-steel/70">{aside.text}</p>}
       {/* Whose numbers are whose, beside the other credits. It follows the curve: until CHS's day or
           the gauge's readings are on the strip there is nothing to say, and it says only what the

@@ -124,7 +124,11 @@ export function Schedule({ station, rows, days, now, highlightAt, caption }: {
   }, [rows, highlightAt?.getTime()])
   const nowStart = now && days.findIndex((d, i) => i < days.length - 1 && now >= d && now < days[i + 1])
   return (
-    <table className="mt-4 w-full overflow-hidden rounded-3xl print:overflow-visible border border-sw-leaf/15 bg-white/5 text-sm tabular-nums print:mt-1 print:block print:columns-2 print:gap-10 print:rounded-none print:border-0 print:bg-transparent">
+    // The card is a wrapper, not the table: Tailwind's preflight collapses
+    // table borders, and a collapsed table paints its border square and does
+    // not clip to its own radius.
+    <div className="mt-4 overflow-hidden rounded-3xl border border-sw-leaf/15 bg-white/5 print:mt-1 print:overflow-visible print:rounded-none print:border-0 print:bg-transparent">
+    <table className="w-full text-sm tabular-nums print:block print:columns-2 print:gap-10">
       <caption className="px-5 pb-3 pt-4 text-left leading-relaxed text-sw-steel print:block print:p-0 print:pb-2 print:text-xs print:[column-span:all]">
         {caption}
       </caption>
@@ -175,5 +179,6 @@ export function Schedule({ station, rows, days, now, highlightAt, caption }: {
         )
       })}
     </table>
+    </div>
   )
 }
