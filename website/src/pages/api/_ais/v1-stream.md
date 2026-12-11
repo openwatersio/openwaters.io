@@ -14,9 +14,15 @@ Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it i
 
 Bounding boxes are `[minLat, minLon, maxLat, maxLon]`. Total box area and the number of MMSIs are capped by your tier (see Limits); a subscription over the cap gets an `error` frame and leaves the current subscription unchanged. Omitting `bbox`, `mmsi`, and `imo` means everything, which only a token without an `area` cap may do.
 
-Subscriptions have no source selector. To restrict what your application uses, [filter the events you receive by `source`](/ais/build/#filter-sources).
+Subscriptions have no source selector apart from `own`. To restrict what your application uses, [filter the events you receive by `source`](/ais/build/#filter-sources).
 
 Add `snapshot: true` to start with the last known state of every vessel that already matches: positions held up to 30 minutes, plus a static message when a name or ship type is known. Replayed frames keep their original `time` and do not count against your rate. Live events interleave with the replay, so a vessel can appear in both, but nothing falls in the gap. When the original message is no longer held, the frame is rebuilt from the vessel cache and marked `synthesized: true` with no `nmea` and no `id`.
+
+Add `own: false` to leave out the data your token published. The stream then skips events whose `source` is `station:<sub>` or `peer:<sub>`, where `<sub>` is the `sub` from your `welcome` frame. This applies to the live stream and to the `snapshot`. Without `own`, or with `own: true`, you get your own events like any others, so a feeder can watch its own coverage on the token it feeds with.
+
+```json
+{ "type": "subscribe", "bbox": [[41.2, -71.2, 42.0, -70.0]], "own": false }
+```
 
 #### `unsubscribe`
 
@@ -118,7 +124,8 @@ One per decoded message, deduplicated across every receiver that heard it.
 - `lat`/`lon` are the vessel's last known position, present on static messages too, so you can place every message on a map. Absent until a position has been heard.
 - `time` is when the message was transmitted: the source's timestamp when it is within 30 s of our receive time, else our receive time.
 - `id` identifies the content, not the event. A static message rebroadcast unchanged every few minutes shares one `id`, so key events on `(id, time)`. Deduplicating on `id` alone drops the rebroadcasts.
-- `source` and `station` say where it was heard: an open feed (`kystverket`, `barentswatch`, `digitraffic`, `aishub`, `aisstream`), an authenticated station (`station:<sub>`, whatever transport it fed over), or a volunteer UDP receiver (`udp:<hash>`, or `mmsi:<n>` once it has sent its own position). `channel` is `A` or `B`, or empty when the source was not NMEA.
+- `source` and `station` say where it was heard: an open feed (`kystverket`, `barentswatch`, `digitraffic`, `aishub`, `aisstream`), an authenticated station (`station:<sub>`, whatever transport it fed over), a volunteer UDP receiver (`udp:<hash>`, or `mmsi:<n>` once it has sent its own position), or volunteer UDP receivers relayed by another AIS server on the network (`peer:<sub>`). `channel` is `A` or `B`, or empty when the source was not NMEA.
+- A `peer:<sub>` event's `station` is either the UDP sender the server relayed, `peer:<sub>/udp:<hash>` or `peer:<sub>/mmsi:<n>`, or just `peer:<sub>` when the network files all of that server's UDP senders as one station. These events are CC0 like other volunteer data. Treat them as low trust, like a `udp:` source, since no token vouches for the receiver behind them. Stations that feed that server with a token keep the source `station:<sub>`. Their `station` is `station:<sub>` or `station:<sub>/<receiver>`, such as `station:<sub>/station:<id>`. Don't assume either kind of `station` has a suffix.
 - `nmea` holds the sentences as received, or a re-encoded `!AIVDM` when the source was JSON rather than NMEA.
 - `synthesized` is `true` for anything not heard over VHF: a message rebuilt from a JSON source, a vessel's own GPS report, or a snapshot reconstruction. Skip these if you only want receptions.
 
