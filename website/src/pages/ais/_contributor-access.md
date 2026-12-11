@@ -4,7 +4,7 @@ Deliver at least 1,000 messages in a rolling 24 hours that the network had not a
 
 ### Can I use it commercially in another region?
 
-Yes. Qualifying operators can use the hosted API commercially within contributor limits, including outside the area their receiver hears. For example, a qualifying receiver in Helsinki can power a commercial harbor display in Rotterdam using positions the network hears there. Contributor access includes five streams, up to 200 messages a second per stream, no subscribed-area cap, and the raw NMEA feed. Check the [source terms](/ais/#display-and-redistribution) for display and redistribution, and [compare plans](/ais/pricing/) if you need different limits.
+Yes. Qualifying operators can use the hosted API commercially within contributor limits, including outside the area their receiver hears. For example, a qualifying receiver in Helsinki can power a commercial harbor display in Rotterdam using positions the network hears there. Contributor access includes five streams, up to 200 messages a second per stream, no subscribed-area cap, and the raw NMEA feed. Check the [source terms](/ais/faq/license/) for display and redistribution, and [compare plans](/ais/pricing/) if you need different limits.
 
 ### Can I feed other networks at the same time?
 

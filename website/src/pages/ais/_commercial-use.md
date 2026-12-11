@@ -4,4 +4,4 @@
 
 **Other cases.** For a nonprofit project, an ad-supported map, a pre-revenue product, a company’s internal tool, or a members-only site, [tell us how you plan to use AIS](/contact/) and whether the project charges or earns revenue. We can confirm which tier applies before you build around its limits.
 
-Each [source’s data terms](/ais/#display-and-redistribution) still apply, including attribution and any limits on redistribution.
+Each [source’s data terms](/ais/faq/license/) still apply, including attribution and any limits on redistribution.

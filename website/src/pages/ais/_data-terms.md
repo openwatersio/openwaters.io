@@ -1,6 +1,8 @@
+## Can I display, store, or redistribute AIS records?
+
 Keep the `source` field with each record when you cache or export it. Each source's terms apply to the data it supplies. A [paid plan or qualifying receiver contribution](/ais/pricing/) covers commercial access to the hosted service. Passing AIS records to someone else as a feed, API response, or download is redistribution, whether you charge for it or share it for free. Check the terms for every source included before you pass records on.
 
-#### Where to put the credit
+## Where should I put the credit?
 
 Copy the relevant credit lines below and include the source and license links. Include each source used in the view or export.
 
@@ -9,40 +11,46 @@ Copy the relevant credit lines below and include the source and license links. I
 - **Screenshot.** Keep the credit visible in the image or include it in the caption that travels with the screenshot. Include source and license URLs in the caption when the image cannot carry clickable links.
 - **Report.** Put the credit in the figure caption, table note, or adjacent source note. For example, add “Positions sampled every five minutes” when you publish a report based on sampled data and the source permits the change. For a data export, carry the relevant notices and links in the export's metadata or an accompanying README.
 
-#### Kystverket (`kystverket`)
+## Which terms and credits apply to my source?
+
+### Kystverket (`kystverket`)
 
 > Contains data under the [Norwegian Licence for Open Government Data (NLOD) 2.0](https://data.norge.no/nlod/en/2.0) distributed by the [Norwegian Coastal Administration](https://www.kystverket.no/sjotransport-og-havn/ais/tilgang-pa-ais-data/).
 
 NLOD permits display, internal storage, and redistribution, including commercial reuse, subject to its terms. Keep the source and license notice with redistributed data and clearly identify any changes. Downstream recipients receive the rights directly under NLOD.
 
-#### BarentsWatch (`barentswatch`)
+### BarentsWatch (`barentswatch`)
 
 > [Data delivered by BarentsWatch](https://www.barentswatch.no/en/articles/api-terms-and-conditions/). AIS data from the [Norwegian Coastal Administration](https://www.kystverket.no/sjotransport-og-havn/ais/tilgang-pa-ais-data/) under [NLOD 2.0](https://data.norge.no/nlod/en/2.0).
 
 The open feed can be displayed, stored, and redistributed under NLOD and the linked BarentsWatch terms. Credit both BarentsWatch and the data owner. The BarentsWatch terms require preserving the delivered data content.
 
-#### Fintraffic Digitraffic (`digitraffic`)
+### Fintraffic Digitraffic (`digitraffic`)
 
 > Source: [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/terms-of-service/), license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 CC BY 4.0 permits display, internal storage, and redistribution, including commercial reuse. When sharing the data or an adaptation, keep the source and license notice and indicate changes you made.
 
-#### Volunteer receivers
+### Volunteer receivers
 
-> Contains information from the [Open Waters AIS volunteer database](/ais/#license), available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+> Contains information from the [Open Waters AIS volunteer database](/ais/faq/license/), available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 Individual volunteer receptions are dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) and the [contributor agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md). Use the notice above when publicly displaying a map, screenshot, or report made from the volunteer aggregate database.
 
 Internal storage alone does not trigger ODbL share-alike. If you redistribute the aggregate or a substantial part of it, keep its ODbL license and notices with the data. If you publicly use a derivative database, including publishing a map or report made from it, offer the derivative database under ODbL or a compatible license and make the database or its changes available in machine-readable form. Other feeds in a collection retain their own terms.
 
-#### AISHub (`aishub`)
+### AISHub (`aishub`)
 
 > Data: [AISHub contributors](https://www.aishub.net).
 
 The [AISHub terms](https://www.aishub.net/terms) allow credited displays and derived products such as statistics and port calls. Those terms prohibit passing raw AIS messages or vessel positions, including historical tracks, to others for free or for money. They apply to new members when they join and to existing members from 1 January 2027. Check any applicable written agreement before passing data on. The treatment of [previously stored observations](https://github.com/openwatersio/openwaters.io/issues/267) after the change is unresolved.
 
-#### aisstream.io (`aisstream`)
+### aisstream.io (`aisstream`)
 
 The upstream service [shuts down on 31 December 2026](/ais/alternatives/aisstream/). There are no published reuse terms for this source. Confirm permission before relying on its records for display, ongoing storage, or redistribution.
 
 For archived sources and vessel registry details, see the [AIS data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md#licensing-is-per-source).
+
+## Which licenses cover the software?
+
+The aiscast server and viewer use [AGPL-3.0](https://github.com/openwatersio/aiscast/blob/main/LICENSE). The Signal K plugin uses the [MIT license](https://github.com/openwatersio/aiscast/blob/main/signalk-plugin/LICENSE). The [data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md) covers licensing, privacy, and funding.

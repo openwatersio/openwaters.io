@@ -61,7 +61,7 @@ export const aisFaq = [
     group: "Licensing",
     featured: true,
     link: {
-      href: "/ais/#display-and-redistribution",
+      href: "/ais/faq/license/",
       label: "Read the data terms",
     },
     q: "Can I use the data commercially?",

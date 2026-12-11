@@ -9,7 +9,6 @@ import AisStats from "../../components/ais/AisStats.astro";
 import SectionDivider from "../../components/ui/SectionDivider.astro";
 import { CONTACT_EMAIL } from "../../utils/constants";
 import { SITE, faqPage, publisher } from "../../utils/schema";
-import { Content as DataTerms } from "./_data-terms.md";
 
 const SERVER = "ais.openwaters.io";
 const REPO = "https://github.com/openwatersio/aiscast";
@@ -387,45 +386,14 @@ const schema = {
         ))}
       </ul>
 
-      <div class="mt-16 max-w-2xl">
-        <h3 id="license" class="mb-4 scroll-mt-24">
-          License
-        </h3>
-      </div>
-      <section
-        id="display-and-redistribution"
-        class="prose text-fg-muted mt-6 max-w-3xl scroll-mt-24"
-      >
-        <h4>Displaying, storing, and redistributing AIS data</h4>
-        <DataTerms />
+      <section id="license" class="mt-16 max-w-2xl scroll-mt-24">
+        <h2 class="mb-4">License</h2>
+        <p id="display-and-redistribution" class="text-fg-muted scroll-mt-24">
+          Each AIS source sets its own terms for display, storage, and redistribution.
+          Keep the <code>source</code> field with each record so you can credit the provider.{" "}
+          <a href="/ais/faq/license/">Find source licenses and attribution examples</a>.
+        </p>
       </section>
-      <p class="text-fg-faint mt-6 text-sm">
-        The server and viewer are{" "}
-        <a
-          href={`${REPO}/blob/main/LICENSE`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          AGPL-3.0
-        </a>
-        , and the Signal K plugin is{" "}
-        <a
-          href={`${REPO}/blob/main/signalk-plugin/LICENSE`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          MIT
-        </a>
-        . Read about licensing, privacy, and funding in the{" "}
-        <a
-          href={`${REPO}/blob/main/docs/policy.md`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          data policy
-        </a>
-        .
-      </p>
     </Container>
   </section>
 

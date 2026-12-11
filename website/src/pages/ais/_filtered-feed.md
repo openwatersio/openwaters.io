@@ -1,4 +1,4 @@
-Run one [AIS WebSocket](/api/ais/#stream-v1) in your backend and let your web or mobile app fetch `GET /api/vessels` from that backend. This example watches the area around Helsinki and keeps only Fintraffic Digitraffic vessel positions. Check the [source terms](/ais/#license) before changing the allowlist. The stream deduplicates reports across sources, so filtering can reduce coverage.
+Run one [AIS WebSocket](/api/ais/#stream-v1) in your backend and let your web or mobile app fetch `GET /api/vessels` from that backend. This example watches the area around Helsinki and keeps only Fintraffic Digitraffic vessel positions. Check the [source terms](/ais/faq/license/) before changing the allowlist. The stream deduplicates reports across sources, so filtering can reduce coverage.
 
 ### Run the backend
 
@@ -106,7 +106,7 @@ The endpoint returns an empty array until an allowed live position arrives. Stat
 
 For a web app, route `/api/vessels` through the same origin as your frontend and call `fetch("/api/vessels")`. For mobile, use the HTTPS URL of your backend. The example binds to loopback for local use. Put it behind your application's HTTPS proxy and apply your app's access rules when deploying it.
 
-Keep `source` with each position for attribution. For this filtered feed, credit [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/terms-of-service/) and link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Indicate any changes you made to the data. See [display and redistribution](/ais/#display-and-redistribution) for where those credits belong.
+Keep `source` with each position for attribution. For this filtered feed, credit [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/terms-of-service/) and link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Indicate any changes you made to the data. See [display and redistribution](/ais/faq/license/) for where those credits belong.
 
 ### Can each install have its own AIS token?
 
