@@ -1022,10 +1022,10 @@ describe('StationPage with live readings in hand', () => {
     expect(html).toContain(credit)
   })
 
-  it('colours the legend as the reading dot is coloured: blue for live readings, white for predictions', async () => {
+  it('matches the legend to the chart: white for live readings, blue for predictions', async () => {
     const html = await page({ liveReadings: gauge })
-    expect(html).toMatch(/data-legend="live"[^>]*--sw-graph-line[^>]*><\/span><span>Live readings/)
-    expect(html).toMatch(/data-legend="predictions"[^>]*--sw-paper[^>]*><\/span><span>Predictions/)
+    expect(html).toMatch(/data-legend="live"[^>]*--sw-paper[^>]*><\/span><span>Live readings/)
+    expect(html).toMatch(/data-legend="predictions"[^>]*--sw-graph-line[^>]*><\/span><span>Predictions/)
   })
 
   it('credits the gauge under Station facts, not under the strip', async () => {
