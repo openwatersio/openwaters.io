@@ -34,7 +34,7 @@ The pages follow the openwaters.io Plausible contract in [website/ANALYTICS.md](
 
 ## Parity check
 
-`tools/parity.mjs` fetches every tide and current page listed in slackwater.xyz's `sitemap-tides.xml`, `sitemap-currents.xml` and `sitemap-static.xml` (station pages, and place and browse pages from the static one; `parityPaths` keeps only paths under `/tides/` and `/currents/`), fetches the same page at `localPath('en', path)` under a base URL, and compares them with `comparePages` in `src/lib/parity.ts`. It compares content only: the `h1`, tables, station facts, structured data types, and the "Not for navigation" warning. Header, footer, links, and asset URLs are not compared. It takes the base URL as an argument, so it can check a local preview, a pull request preview, or production:
+`tools/parity.mjs` fetches every tide and current page listed in slackwater.xyz's `sitemap-tides.xml`, `sitemap-currents.xml` and `sitemap-static.xml` (station pages, and place and browse pages from the static one; `parityPaths` keeps only paths under `/tides/` and `/currents/`), fetches the same page at `localPath('en', path)` under a base URL, and compares them with `comparePages` in `src/lib/parity.ts`. It compares content only: the `h1` (a place listing matches on the name before the first comma of slackwater.xyz's heading), each table's turns as ordered `(time[dateTime], value)` pairs so the two schedule layouts compare equal, station facts, structured data types, and the "Not for navigation" warning. Header, footer, links, and asset URLs are not compared. It takes the base URL as an argument, so it can check a local preview, a pull request preview, or production:
 
 ```sh
 node tools/parity.mjs https://pr-NNN-openwaters-stations.<account>.workers.dev

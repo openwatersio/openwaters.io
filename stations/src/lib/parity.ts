@@ -14,6 +14,27 @@ function all(html: string, tag: string): string[] {
   return [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'gi'))].map((m) => text(m[1]))
 }
 
+/** A station table as ordered turn data: each row's instant and its value, or "slack" for a row with none. Layout, day headers, sun times and pill words are not compared. */
+function turns(html: string): string[] {
+  const out: string[] = []
+  for (const row of html.matchAll(/<tr\b[\s\S]*?<\/tr>/gi)) {
+    const at = /<time\b[^>]*\bdatetime=["']([^"']+)["']/i.exec(row[0])
+    if (!at) continue
+    const value = /-?\d+\.\d+ (?:ft|kn)/.exec(text(row[0]))
+    out.push(`${at[1]} ${value ? value[0] : 'slack'}`)
+  }
+  return out
+}
+
+/** The h1s match when equal, or when slackwater.xyz's place heading ("Washington, United States") begins with the name given here. */
+function headingDiff(a: string[], b: string[]): string[] {
+  const same = (x: string, y: string) => x === y || x.split(',')[0].trim() === y
+  return listDiff('h1', a, b).filter((line) => {
+    const m = /^h1 (\d+):/.exec(line)
+    return !m || !same(a[+m[1] - 1], b[+m[1] - 1])
+  })
+}
+
 function structuredTypes(html: string): string[] {
   const types: string[] = []
   let blocks = 0
@@ -53,8 +74,8 @@ export function comparePages(old: string, moved: string): string[] {
     const n = all(html, 'h1').length
     if (n !== 1) out.push(`page sanity: ${n} h1 elements on ${label}, expected exactly 1`)
   }
-  out.push(...listDiff('h1', all(old, 'h1'), all(moved, 'h1')))
-  out.push(...listDiff('table', all(old, 'table'), all(moved, 'table')))
+  out.push(...headingDiff(all(old, 'h1'), all(moved, 'h1')))
+  out.push(...listDiff('turn', turns(old), turns(moved)))
   out.push(...listDiff('station facts', all(old, 'dl'), all(moved, 'dl')))
   const a = structuredTypes(old)
   const b = structuredTypes(moved)
