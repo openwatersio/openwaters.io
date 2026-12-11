@@ -125,8 +125,8 @@ function LiveLegend() {
   const dot = 'mr-1.5 inline-block size-2.5 rounded-full'
   return (
     <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-sw-steel">
-      <span><span aria-hidden="true" data-legend="live" className={dot} style={{ background: 'var(--sw-graph-line, #38bdf8)' }} /><span>Live readings</span></span>
-      <span><span aria-hidden="true" data-legend="predictions" className={dot} style={{ background: 'var(--sw-paper, #fcfcfc)' }} /><span>Predictions</span></span>
+      <span><span aria-hidden="true" data-legend="live" className={dot} style={{ background: 'var(--sw-paper, #fcfcfc)' }} /><span>Live readings</span></span>
+      <span><span aria-hidden="true" data-legend="predictions" className={dot} style={{ background: 'var(--sw-graph-line, #38bdf8)' }} /><span>Predictions</span></span>
     </p>
   )
 }

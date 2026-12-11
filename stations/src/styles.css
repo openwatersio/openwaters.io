@@ -130,7 +130,7 @@ html {
   display: inline-block;
   margin-left: 0.375rem;
   /* Drawn as a border, which forced colours and a print with no backgrounds both keep. */
-  border: 0.25rem solid var(--sw-graph-line, #38bdf8);
+  border: 0.25rem solid var(--color-sw-paper);
   border-radius: 9999px;
   vertical-align: middle;
 }
