@@ -221,13 +221,13 @@ describe('prerendered station pages', () => {
   it('shows Seattle’s seven-day tide range in feet', () => {
     const html = readFileSync(page('tide', 'seattle'), 'utf8')
     const table = html.match(/<table[\s\S]*?<\/table>/)?.[0] ?? ''
-    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].slice(1)
+    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].filter(([, row]) => row.includes('<time'))
       .map(([, row]) => [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, c]) => c.replace(/<[^>]+>/g, '').trim()))
-    const heights = (what: string) => rows.filter((r) => r[1] === what).map((r) => {
-      expect(r[3]).toMatch(/^-?\d+\.\d ft$/)
-      return Number.parseFloat(r[3])
+    const heights = (what: string) => rows.filter((r) => r[2].endsWith(what)).map((r) => {
+      expect(r[1]).toMatch(/^-?\d+\.\d ft$/)
+      return Number.parseFloat(r[1])
     })
-    const [highs, lows] = [heights('High'), heights('Low')]
+    const [highs, lows] = [heights('HIGH'), heights('LOW')]
     expect(highs.length && lows.length, 'no high and low in the seven-day table').toBeTruthy()
     // A calendar day can miss the lower low when it crosses midnight. Across
     // seven-day windows in 2026–2045 the range is 8.9–17.1 ft, at most 5.3 in

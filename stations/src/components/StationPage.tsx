@@ -5,7 +5,7 @@ import { FindWater } from './FindWater'
 import { STRIP_AFTER_HOURS, STRIP_BEFORE_HOURS, StationStrip, drawsLive } from './StationStrip'
 import { StationTiles, useMomentStore, type MomentStore } from './StationTiles'
 import { DATUM_NOTE, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote, stationHeading } from '#/lib/copy'
-import { compass16, dayLabel, dayStart, height, hhmm } from '#/lib/format'
+import { compass16, dayLabel, dayStart } from '#/lib/format'
 import { enqueueDfo } from '#/lib/dfo-queue'
 import { fetchGateCurrent, fetchPortTides } from '#/lib/iwls'
 import { dfoLive, stillwellLive, type LiveFetcher } from '#/lib/live-source'
@@ -13,11 +13,12 @@ import { STILLWELL_REACH_MS, stillwellGauge } from '#/lib/stillwell'
 import { useLiveReadings } from '#/lib/use-live-readings'
 import { slackwaterUrl } from '#/lib/links'
 import { Breadcrumb } from './Breadcrumb'
+import { Schedule, scheduleRows, type Turns } from './Schedule'
 import { SlackwaterCta } from './SlackwaterCta'
 import { DEFAULT_LANG, localPath, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
 import type { PassGuide } from '#/lib/passes'
-import { findEvents, tideExtremes, type Sample, type StationEvent, type TideExtreme } from '#/lib/predict'
+import { findEvents, tideExtremes, type Sample } from '#/lib/predict'
 import {
   computedReadings, joinInView, publishedReadings, seamFor, spliceReadings, tidyLayer, turnKind, type Published, type Readings, type TurnKind,
 } from '#/lib/readings'
@@ -233,7 +234,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
       <FindWater lang={lang} />
       {guide && <Guide guide={guide} />}
       <SlackwaterCta station={station} placement="station-app" />
-      {station.source === 'bundled' && <WeekTable station={station} at={at} refined={layer.refined} />}
+      {station.source === 'bundled' && <WeekTable station={station} at={at} refined={layer.refined} now={live ? now : undefined} highlightAt={about ?? (live ? now : undefined)} />}
       <Facts station={station} credit={strip ? strip.credit : drawsLive(gauge, moment.now) ? liveCredit(liveBy) : undefined} />
       <Nearby station={station} lang={lang} rows={nearby} />
       {/* Paper loses the address bar, so the sheet carries the link back. The
@@ -268,33 +269,10 @@ function days(at: Date, timeZone: string, count: number): Date[] {
 }
 const hoursBetween = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 3600_000
 
-/**
- * The day's turns, in order, as one sentence — for a tide, its highs and lows;
- * for a current, its slacks and maxima.
- */
-type Turns = { kind: 'tide'; turns: TideExtreme[] } | { kind: 'current'; events: StationEvent[] }
-
 function turns(station: BundledStation, from: Date, to: Date): Turns {
   return station.kind === 'tide'
     ? { kind: 'tide', turns: tideExtremes(station, from, hoursBetween(from, to)) }
     : { kind: 'current', events: findEvents(station, from, hoursBetween(from, to)) }
-}
-
-/** Table rows from a tide's turns or a current's events, whichever source they came from. */
-function rowsOf(station: BundledStation, from: Turns) {
-  const tz = station.timezone
-  return (from.kind === 'tide'
-    ? from.turns.map((e) => ({
-        time: e.time,
-        what: e.high ? 'High' : 'Low',
-        value: `${height(e.level)} ft` as string | undefined,
-      }))
-    : from.events.map((e) => ({
-        time: e.time,
-        what: e.kind === 'slack' ? 'Slack' : `Max ${e.kind}`,
-        value: e.kind === 'slack' ? undefined : `${Math.abs(e.level).toFixed(1)} kn`,
-      }))
-  ).map((t) => ({ ...t, hhmm: hhmm(t.time, tz), chs: false }))
 }
 
 /**
@@ -312,15 +290,15 @@ function rowsOf(station: BundledStation, from: Turns) {
  */
 function refineRows(station: BundledStation, week: Date[], computed: Turns, refined?: Refined) {
   const seam = refined && seamFor(station, refined)
-  if (!refined || !seam) return rowsOf(station, computed)
+  if (!refined || !seam) return scheduleRows(station, computed)
   const shown = (time: Date) => time >= week[0] && time < week[7]
   const ours: Turns = computed.kind === 'tide'
     ? { kind: 'tide', turns: computed.turns.filter((t) => seam.keeps(turnKind(t), t.time)) }
     : { kind: 'current', events: computed.events.filter((e) => seam.keeps(turnKind(e), e.time)) }
-  const chs = rowsOf(station, tidyLayer(refined))
+  const chs = scheduleRows(station, tidyLayer(refined))
     .filter((r) => seam.inside(r.time) && shown(r.time))
     .map((r) => ({ ...r, chs: true }))
-  return [...rowsOf(station, ours), ...chs].sort((a, b) => a.time.getTime() - b.time.getTime())
+  return [...scheduleRows(station, ours), ...chs].sort((a, b) => a.time.getTime() - b.time.getTime())
 }
 
 /** What `StationPage` hands every strip about the moment: see `moment` there. */
@@ -552,67 +530,42 @@ function useUrlSync(station: Station, lang: Lang, setAbout: (about: Date | undef
  * Seven days of turns, visible rather than tabbed: this is the page's
  * long-tail content, and text a crawler has to toggle for carries less weight.
  */
-function WeekTable({ station, at, refined }: { station: BundledStation; at: Date; refined?: Refined }) {
+function WeekTable({ station, at, refined, now, highlightAt }: { station: BundledStation; at: Date; refined?: Refined; now?: Date; highlightAt?: Date }) {
   const tz = station.timezone
   const week = days(at, tz, 7)
   const computed = useMemo(() => turns(station, week[0], week[7]), [station, week[0].getTime()])
   const rows = useMemo(() => refineRows(station, week, computed, refined), [station, computed, refined])
   const marked = rows.some((r) => r.chs)
   const tide = station.kind === 'tide'
-  let lastDay = ''
-  return (
+    return (
     <section className="mt-14 print:mt-4">
       <h2 className="text-xl font-semibold text-sw-paper print:text-base">
         {tide ? 'Tide times for the next 7 days' : 'Slack water and maximums for the next 7 days'}
       </h2>
-      <table className="mt-4 w-full text-sm print:mt-1 print:block">
-        <caption className="pb-3 text-left leading-relaxed text-sw-steel print:block print:pb-2 print:text-xs">
-          {dayLabel(week[0], tz)} through {dayLabel(week[6], tz)}.
-          {' '}All times are local to {station.name} ({tz}).
-          {tide && station.chartDatum && <> Heights are in feet above {station.chartDatum}.</>}
-          {marked && <> {refinedRowsNote(station)}</>}
-          {!tide && (
-            <>
-              {' '}
-              <a href={slackGuide('table')} className="underline underline-offset-4 hover:text-sw-foam print:no-underline">
-                What slack water is, and why it isn&rsquo;t high or low tide
-              </a>
-              .
-            </>
-          )}
-        </caption>
-        <thead className="text-left text-xs uppercase tracking-wider text-sw-leaf print:hidden">
-          <tr>
-            <th className="py-2 pr-3 font-medium">Day</th>
-            <th className="py-2 pr-3 font-medium">{tide ? 'Tide' : 'Current'}</th>
-            <th className="py-2 pr-3 font-medium">Time</th>
-            <th className="py-2 font-medium">{tide ? 'Height' : 'Speed'}</th>
-          </tr>
-        </thead>
-        <tbody className="tabular-nums print:block print:columns-2 print:gap-10">
-          {rows.map((t) => {
-            const day = dayLabel(t.time, tz)
-            const first = day !== lastDay
-            lastDay = day
-            return (
-              <tr
-                key={`${t.chs ? 'chs' : 'computed'}-${t.time.getTime()}`}
-                className={`print:grid print:break-inside-avoid print:grid-cols-[8rem_5rem_3.5rem_1fr] ${first ? 'border-t border-sw-steel/20' : ''}`}
-                data-source={t.chs ? 'chs' : undefined}
-              >
-                <td className="py-1.5 pr-3 text-sw-steel print:py-px">{day}</td>
-                <td className="py-1.5 pr-3 print:py-px">{t.what}</td>
-                <td className="py-1.5 pr-3 print:py-px"><time dateTime={t.time.toISOString()}>{t.hhmm}</time></td>
-                <td className="py-1.5 print:py-px">
-                  {t.value ?? ''}
-                  {/* The row-level mark the caption explains. */}
-                  {t.chs && <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-sw-steel">CHS</span>}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <Schedule
+        station={station}
+        rows={rows}
+        days={week}
+        now={now}
+        highlightAt={highlightAt}
+        caption={
+          <>
+            {dayLabel(week[0], tz)} through {dayLabel(week[6], tz)}.
+            {' '}All times are local to {station.name} ({tz}).
+            {tide && station.chartDatum && <> Heights are in feet above {station.chartDatum}.</>}
+            {marked && <> {refinedRowsNote(station)}</>}
+            {!tide && (
+              <>
+                {' '}
+                <a href={slackGuide('table')} className="underline underline-offset-4 hover:text-sw-foam print:no-underline">
+                  What slack water is, and why it isn&rsquo;t high or low tide
+                </a>
+                .
+              </>
+            )}
+          </>
+        }
+      />
     </section>
   )
 }

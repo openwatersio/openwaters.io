@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { covers, creditLines, liveSource, restingPlace, StationPage, stripAnchor } from './StationPage'
 import { loadCatalogue } from '#/lib/catalogue'
-import { dayStart } from '#/lib/format'
+import { dayLabel, dayStart } from '#/lib/format'
 import { fetchPortTides, gateEvents, signedSamples } from '#/lib/iwls'
 import gateFixture from '#/lib/__fixtures__/iwls.json' with { type: 'json' }
 import portFixture from '#/lib/__fixtures__/iwls-ports.json' with { type: 'json' }
@@ -382,11 +382,12 @@ describe('StationPage for a computed port with a CHS layer', () => {
     /** Each table row as [day, what, time, value, marked]. */
     const rows = (html: string) => {
       const table = html.match(/<table[\s\S]*?<\/table>/)![0]
-      return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].slice(1).map(([, attrs, row]) => {
-        const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, c]) => c)
+      return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].filter(([, , row]) => row.includes('<time')).map(([, attrs, row]) => {
+        const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, c]) => c.replace(/<[^>]+>/g, '').replace(/CHS$/, '').trim())
         const marked = /data-source="chs"/.test(attrs) && />CHS<\/span>/.test(row)
-        const text = cells.map((c) => c.replace(/<[^>]+>/g, '').replace(/CHS$/, '').trim())
-        return [...text, marked] as [string, string, string, string, boolean]
+        const day = dayLabel(new Date(row.match(/dateTime="([^"]+)"/)![1]), 'America/Vancouver')
+        const what = cells[2].replace(/^\S+\s/, '')
+        return [day, what[0] + what.slice(1).toLowerCase(), cells[0], cells[1], marked] as [string, string, string, string, boolean]
       })
     }
     const today = 'Tue 1 Sep 2026'
@@ -603,7 +604,22 @@ describe('StationPage for a bundled tide station', () => {
   it('tables a week of highs and lows, grouped by day', () => {
     expect(html).toContain('<table')
     expect(html).toContain('Tide times for the next 7 days')
-    for (let d = 11; d <= 17; d++) expect(html).toContain(`${d} Sep 2026`)
+    const heads = [...html.matchAll(/<th[^>]*scope="rowgroup"/g)]
+    expect(heads).toHaveLength(7)
+    for (let d = 11; d <= 17; d++) expect(html).toContain(`Sep ${d}<`)
+    expect(html).toMatch(/Fri 11 Sep 2026 through Thu 17 Sep 2026/)
+  })
+
+  it('highlights and names today only once the reader has a clock, or the instant is fixed', () => {
+    const served = renderToStaticMarkup(<StationPage station={seattle} now={now} />)
+    expect(served).not.toMatch(/<tr[^>]*aria-current/)
+    expect(served).not.toMatch(/>Today</)
+    const live = renderToStaticMarkup(<StationPage station={seattle} now={now} live />)
+    expect(live.match(/<tr[^>]*aria-current="true"/g)).toHaveLength(1)
+    expect(live).toMatch(/>Today</)
+    const shared = renderToStaticMarkup(<StationPage station={seattle} now={now} selectedAt={new Date('2026-09-13T20:00:00Z')} />)
+    expect(shared.match(/<tr[^>]*aria-current="true"/g)).toHaveLength(1)
+    expect(shared).not.toMatch(/>Today</)
   })
 
   it.each([
@@ -616,11 +632,9 @@ describe('StationPage for a bundled tide station', () => {
     expect(caption).toContain(firstDay)
     expect(caption).toContain(lastDay)
     expect(caption).toContain('America/Los_Angeles')
-    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].slice(1)
+    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].filter(([, row]) => row.includes('<time'))
     expect(rows.length).toBeGreaterThan(0)
     for (const [, row] of rows) {
-      const date = row.match(/<td[^>]*>(.*?)<\/td>/)![1]
-      expect(date).toMatch(/\w{3} \d{1,2} \w{3} 202[67]/)
       const time = row.match(/<time dateTime="([^"]+)"[^>]*>(\d{2}:\d{2})<\/time>/)
       expect(time).not.toBeNull()
       const local = new Date(time![1]).toLocaleTimeString('en-CA', {
@@ -724,9 +738,9 @@ describe("the 7-day table at the seam where CHS's day meets the computed rows", 
     <StationPage station={SEAM_PORT} now={SEAM_DAY.start} selectedAt={SEAM_DAY.start} live refined={SEAM_DAY} />,
   )
   const table = page.match(/<table[\s\S]*?<\/table>/)![0]
-  const rows = [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].slice(1).map(([, attrs, row]) => ({
+  const rows = [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].filter(([, , row]) => row.includes('<time')).map(([, attrs, row]) => ({
     time: Date.parse(row.match(/<time dateTime="([^"]+)"/)![1]),
-    what: row.match(/<td[^>]*>[^<]*<\/td><td[^>]*>([^<]*)<\/td>/)![1],
+    what: row.includes('HIGH') ? 'High' : 'Low',
     value: row.match(/(-?[\d.]+) ft/)?.[1],
     chs: /data-source="chs"/.test(attrs),
   }))
@@ -780,7 +794,7 @@ describe('the 7-day table at a midnight seam', () => {
       <StationPage station={MIDNIGHT_PORT} now={selectedAt} selectedAt={selectedAt} live refined={refined} />,
     )
     const table = page.match(/<table[\s\S]*?<\/table>/)![0]
-    return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].slice(1).map(([, attrs, row]) => ({
+    return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].filter(([, , row]) => row.includes('<time')).map(([, attrs, row]) => ({
       time: Date.parse(row.match(/<time dateTime="([^"]+)"/)![1]),
       value: row.match(/(-?[\d.]+) ft/)?.[1],
       chs: /data-source="chs"/.test(attrs),
