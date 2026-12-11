@@ -1,3 +1,4 @@
+import { kindLabel, stationsLabel } from './copy'
 import type { PlaceIndex } from './catalogue-server'
 import { placeJsonLd } from './json-ld'
 import { pageUrl, type Lang } from './site'
@@ -41,7 +42,7 @@ export function placeHead(kind: Kind, lang: Lang, page: PlaceIndex, path: string
     ...page.places.map((p) => ({ href: p.href, name: p.name })),
     ...page.rows.map((r) => ({ href: r.path, name: r.name })),
   ]
-  const root = kind === 'tide' ? 'Tide stations' : 'Current stations'
+  const root = stationsLabel(kind)
   return {
     links: [{ rel: 'canonical', href: canonical }],
     meta: [
@@ -51,7 +52,7 @@ export function placeHead(kind: Kind, lang: Lang, page: PlaceIndex, path: string
       { property: 'og:description', content: description },
       { property: 'og:url', content: canonical },
     ],
-    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? (kind === 'tide' ? 'Tides' : 'Currents'), crumbs: page.crumbs, links }, lang, path).map((json) => ({
+    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? kindLabel(kind), crumbs: page.crumbs, links }, lang, path).map((json) => ({
       type: 'application/ld+json',
       children: JSON.stringify(json),
     })),

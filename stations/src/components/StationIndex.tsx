@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { kindLabel, stationsLabel } from '#/lib/copy'
 import type { Crumb, PlaceLink, StationRow } from '#/lib/catalogue-server'
 import { UNPLACED } from '#/lib/places'
 import { DEFAULT_LANG, localPath, type Lang } from '#/lib/site'
@@ -97,10 +98,10 @@ export function StationIndex({
 }) {
   const placed = rows.filter((r) => r.region && isPlace(r.region)).length
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
-  const label = name ?? (kind === 'tide' ? 'Tide stations' : 'Current stations')
+  const label = name ?? stationsLabel(kind)
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-10 sm:px-6 sm:pt-20">
-      <Breadcrumb lang={lang} trail={crumbs} current={name ?? (kind === 'tide' ? 'Tides' : 'Currents')}>
+      <Breadcrumb lang={lang} trail={crumbs} current={name ?? kindLabel(kind)}>
         <SearchBar lang={lang} initial={name ?? ''} />
       </Breadcrumb>
       <h1 className="mt-4 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>

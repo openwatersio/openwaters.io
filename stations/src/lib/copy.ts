@@ -1,6 +1,12 @@
 import { dayLabel, hhmm } from './format'
 import type { BundledStation, Station } from './station'
 
+/** What a kind is called as a section of the site: the crumb and page name for its index. */
+export const kindLabel = (kind: 'tide' | 'current') => (kind === 'tide' ? 'Tides' : 'Currents')
+
+/** The same kind as a collection of stations: a heading, a search group, a collection's name. */
+export const stationsLabel = (kind: 'tide' | 'current') => (kind === 'tide' ? 'Tide stations' : 'Current stations')
+
 // shortcut: Arran coverage is Beta-only; check App Store availability before removing this gate.
 export const requiresBeta = (stationId: string) => stationId === 'chs-arran-rapids'
 

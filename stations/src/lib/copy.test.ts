@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { loadCatalogue } from './catalogue'
 import { SEAM_RAMP_MS, SEAM_STEP_LIMIT_FT } from './readings'
 import {
-  DESCRIPTION_LIMIT, TITLE_LIMIT, datumLine, ogImageAlt, pageDescription, pageTitle, placeLine, provenance, liveCredit, refinedCredit,
-  seasonalNote,
+  DESCRIPTION_LIMIT, TITLE_LIMIT, datumLine, kindLabel, ogImageAlt, pageDescription, pageTitle, placeLine, provenance, liveCredit, refinedCredit,
+  seasonalNote, stationsLabel,
 } from './copy'
 import { PASS_GUIDES } from './passes'
 import type { BundledStation, ChsStation } from './station'
@@ -361,5 +361,12 @@ describe('seasonalNote', () => {
         name: 'Victoria', latitude: 48, longitude: -123, timezone: 'America/Vancouver', source: 'chs',
       }),
     ).toBeUndefined()
+  })
+})
+
+describe('kind labels', () => {
+  it('names a kind as a section and as a collection of stations', () => {
+    expect([kindLabel('tide'), kindLabel('current')]).toEqual(['Tides', 'Currents'])
+    expect([stationsLabel('tide'), stationsLabel('current')]).toEqual(['Tide stations', 'Current stations'])
   })
 })

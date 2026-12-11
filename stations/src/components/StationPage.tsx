@@ -4,7 +4,7 @@ import { NearbyMap } from './NearbyMap'
 import { SearchBar } from './SearchBar'
 import { STRIP_AFTER_HOURS, STRIP_BEFORE_HOURS, StationStrip, drawsLive } from './StationStrip'
 import { StationTiles, useMomentStore, type MomentStore } from './StationTiles'
-import { DATUM_NOTE, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote, stationHeading } from '#/lib/copy'
+import { DATUM_NOTE, kindLabel, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote, stationHeading } from '#/lib/copy'
 import { compass16, dayLabel, dayStart } from '#/lib/format'
 import { enqueueDfo } from '#/lib/dfo-queue'
 import { fetchGateCurrent, fetchPortTides } from '#/lib/iwls'
@@ -258,9 +258,7 @@ function StationCrumbs({ station, lang, crumbs }: { station: Station; lang: Lang
 
 /** The kind's index, as a database path like every crumb; the breadcrumb and Nearby list localize it. */
 const kindIndex = (station: Station): Crumb =>
-  station.kind === 'tide'
-    ? { href: '/tides/', label: 'Tides' }
-    : { href: '/currents/', label: 'Currents' }
+  ({ href: station.kind === 'tide' ? '/tides/' : '/currents/', label: kindLabel(station.kind) })
 
 /** The station-local day `at` falls in, and the ones after it. */
 function days(at: Date, timeZone: string, count: number): Date[] {
@@ -536,7 +534,7 @@ function WeekTable({ station, at, refined, now, highlightAt }: { station: Bundle
   const rows = useMemo(() => refineRows(station, week, computed, refined), [station, computed, refined])
   const marked = rows.some((r) => r.chs)
   const tide = station.kind === 'tide'
-    return (
+  return (
     <section className="mt-14 print:mt-4">
       <h2 className="text-xl font-semibold text-sw-paper print:text-base">
         {tide ? 'Tide times for the next 7 days' : 'Slack water and maximums for the next 7 days'}

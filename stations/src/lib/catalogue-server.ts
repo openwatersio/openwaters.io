@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { kindLabel } from './copy'
 import { loadCatalogue, loadMoved, loadWithheld } from './catalogue'
 import { bearing, distanceNm, nearby } from './nearby'
 import { PASS_GUIDES, type PassGuide } from './passes'
@@ -102,10 +103,8 @@ export interface Crumb {
 export interface PlaceIndex {
   /** The place this page is of, short — "Washington". Absent on the worldwide index, which is of no place. */
   name?: string
-  /** The same place with its country, for the heading — "Washington, United States". */
+  /** The same place with its country — "Washington, United States". It feeds the `<title>`, the description and the CollectionPage name; the heading shows `name`. */
   title?: string
-  /** The page one level up, resolved here because only this side knows the names. */
-  up?: Crumb
   /** Every page above this one, from the kind's index down. Empty on the index itself. */
   crumbs: Crumb[]
   /** Who published the predictions under this page, most stations first. */
@@ -178,14 +177,12 @@ const sources = memoByKind((kind) => {
 
 const otherKind = (kind: Kind): Kind => (kind === 'tide' ? 'current' : 'tide')
 
-const rootLabel = (kind: Kind) => (kind === 'tide' ? 'Tides' : 'Currents')
-
 /** The pages above `path`, from the kind's index down to its parent. */
 function crumbs(kind: Kind, path: string): Crumb[] {
   const tree = trees(kind)
   const out: Crumb[] = []
   for (let p = parentPath(path); tree.has(p); p = parentPath(p)) out.unshift({ href: p, label: tree.get(p)!.name })
-  return [{ href: kindRoot(kind), label: rootLabel(kind) }, ...out]
+  return [{ href: kindRoot(kind), label: kindLabel(kind) }, ...out]
 }
 
 /**
@@ -215,7 +212,7 @@ function placeIndex(kind: Kind, path: string): PlaceIndex | undefined {
     ? { href: kindRoot(otherKind(kind)), count: stationsOfKind(otherKind(kind)).length }
     : other && { href: other.path, count: other.count }
   return {
-    ...(place ? { name: place.name, title: place.title, up: trail.at(-1) } : {}),
+    ...(place ? { name: place.name, title: place.title } : {}),
     crumbs: trail,
     sources: [...tally].sort(([, a], [, b]) => b - a).map(([name]) => name),
     ...(elsewhere ? { other: elsewhere } : {}),
