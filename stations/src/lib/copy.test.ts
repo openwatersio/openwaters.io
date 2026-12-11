@@ -57,28 +57,27 @@ describe('refinedCredit', () => {
   const both = { before: true, after: true }
   const neither = { before: false, after: false }
   const wholeDay = { from: new Date('2026-09-01T00:00:00Z'), to: new Date('2026-09-01T23:45:00Z'), whole: true }
-  const day = { dfo: wholeDay, day: wholeDay.from, today: true, rows: true, kept: [], eased: both }
+  const day = { dfo: wholeDay, day: wholeDay.from, today: true, kept: [], eased: both }
 
   it('credits CHS for the curve on screen and the computed source for the rest', () => {
     expect(refinedCredit(port, day)).toBe(
-      "Today's curve and the rows marked CHS in the 7-day table: predictions published by the Canadian Hydrographic " +
+      "Today's curve: predictions published by the Canadian Hydrographic " +
         "Service, on chart datum, fetched from DFO by your browser. The computed curve is eased onto CHS's for twelve hours " +
         'either side of its day. Everything else is computed from harmonic constituents.',
     )
   })
 
   it('names the day DFO covered, not today, once the reader’s day has moved on', () => {
-    // A page left open past midnight: the table follows the reader onto the
-    // new day and shows no CHS rows, so the credit claims none either.
-    const credit = refinedCredit(port, { ...day, today: false, rows: false })
+    // A page left open past midnight: the credit names the day DFO covered.
+    const credit = refinedCredit(port, { ...day, today: false })
     expect(credit).toMatch(/^The curve for Tue 1 Sep 2026: predictions published by the Canadian Hydrographic Service/)
-    expect(credit).not.toMatch(/Today|rows marked CHS/)
+    expect(credit).not.toMatch(/Today/)
   })
 
   it('names the hours when DFO sent only part of the day', () => {
     const part = { from: wholeDay.from, to: new Date('2026-09-01T12:00:00Z'), whole: false }
-    expect(refinedCredit(port, { ...day, dfo: part })).toMatch(/^Today's curve from 00:00 to 12:00 and the rows marked CHS/)
-    expect(refinedCredit(port, { ...day, dfo: part, today: false })).toMatch(/^The curve from 00:00 to 12:00 on Tue 1 Sep 2026 and/)
+    expect(refinedCredit(port, { ...day, dfo: part })).toMatch(/^Today's curve from 00:00 to 12:00: predictions/)
+    expect(refinedCredit(port, { ...day, dfo: part, today: false })).toMatch(/^The curve from 00:00 to 12:00 on Tue 1 Sep 2026: /)
   })
 
   it('gives no CHS credit with no DFO point in view, and a line of its own to an eased stretch that is', () => {
@@ -103,7 +102,7 @@ describe('refinedCredit', () => {
 
   it('claims no ease where none was applied', () => {
     expect(refinedCredit(port, { ...day, eased: neither })).toBe(
-      "Today's curve and the rows marked CHS in the 7-day table: predictions published by the Canadian Hydrographic " +
+      "Today's curve: predictions published by the Canadian Hydrographic " +
         'Service, on chart datum, fetched from DFO by your browser. Everything else is computed from harmonic constituents.',
     )
   })

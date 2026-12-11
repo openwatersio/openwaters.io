@@ -141,12 +141,12 @@ describe('Schedule', () => {
   })
 
   it('draws the card on a wrapper, so the rounded border is clipped and not collapsed', () => {
-const html = render(boston, TIDE)
-expect(html).toMatch(/^<div class="[^"]*overflow-hidden[^"]*rounded-3xl[^"]*border[^"]*"><table/)
-expect(html.match(/<table[^>]*>/)![0]).not.toMatch(/border|rounded|overflow/)
-})
+    const html = render(boston, TIDE)
+    expect(html).toMatch(/^<div class="[^"]*overflow-hidden[^"]*rounded-3xl[^"]*border[^"]*"><table/)
+    expect(html.match(/<table[^>]*>/)![0]).not.toMatch(/border|rounded|overflow/)
+  })
 
-it('carries the caption', () => {
+  it('carries the caption', () => {
     expect(render(boston, TIDE)).toMatch(/<caption[^>]*>Caption text\.<\/caption>/)
   })
 })

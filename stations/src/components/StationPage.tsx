@@ -164,7 +164,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
       follow.onNow(time)
     },
   }
-  const strip = useComputedStrip(station, { now, live, about, refined: layer.refined, gauge, liveBy, anchor, clock: moment.now })
+  const strip = useComputedStrip(station, { now, live, refined: layer.refined, gauge, liveBy, anchor, clock: moment.now })
   const week = useWeek(station, at, layer.refined)
   const note = seasonalNote(station)
   const lead = note?.place === 'lead' ? note : undefined
@@ -320,11 +320,9 @@ type Moment = {
  */
 function useComputedStrip(
   station: Station,
-  { now, live, about, refined, gauge, liveBy, anchor, clock }: {
+  { now, live, refined, gauge, liveBy, anchor, clock }: {
     now: Date
     live: boolean
-    /** What the page is about — see `StationPage` — or undefined while it follows now. */
-    about?: Date
     refined?: Refined
     /** The gauge's live readings. DFO's are drawn only while DFO's own day is on the strip. */
     gauge?: Sample[]
@@ -347,16 +345,12 @@ function useComputedStrip(
   )
   const seam = useMemo(() => bundled && refined && seamFor(bundled, refined), [bundled, refined])
   if (!bundled || !computed || !readings) return undefined
-  // The table's week, which the page's moment starts: see `WeekTable`.
-  const week = days(about ?? now, tz, 7)
   // One rule: the credit speaks only of what the strip's window shows.
   const view = refined && seam && readings !== computed ? joinInView(seam, computed, readings) : undefined
   const credit = refined && seam && view
     ? refinedCredit(bundled, {
         ...view,
         today: live && !!view.dfo && dayStart(view.dfo.from, tz).getTime() === dayStart(now, tz).getTime(),
-        rows: (refined.kind === 'tide' ? refined.turns : refined.events)
-          .some((t) => seam.inside(t.time) && t.time >= week[0] && t.time < week[7]),
         kept: view.kept.map((t) => ({ time: t.time, what: keptName(t.kind) })),
       })
     : undefined
@@ -596,11 +590,12 @@ function Facts({ station, credit, markedRows = false }: {
     ['Position', position],
     // The table's caption is only its dates; what its times and numbers are
     // read in is said here, once, and it prints with the table.
-    ['Time zone', `${station.timezone}. Every time on this page is local to ${station.name}.`],
+    // Only a bundled station has the table whose times this qualifies; a
+    // Canadian gate's page shows none until its curve arrives.
+    ['Time zone', bundled ? `${station.timezone}. Every time on this page is local to ${station.name}.` : station.timezone],
     ['Datum', datum],
-    ['Units', !bundled ? undefined : station.kind === 'tide'
-      ? `Heights in feet${station.chartDatum ? ` above ${station.chartDatum}` : ''}`
-      : 'Speeds in knots'],
+    // The datum is named once, on its own row.
+    ['Units', !bundled ? undefined : station.kind === 'tide' ? 'Heights in feet' : 'Speeds in knots'],
     ['Source', reductionSource || (bundled ? (station.kind === 'tide' ? `Harmonic constituents from ${station.publisher || 'the tide database'}` : 'NOAA harmonic constituents') : 'Canadian Hydrographic Service')],
     [station.state ? 'Region' : 'Country', where || undefined],
   ]
@@ -631,9 +626,9 @@ function Facts({ station, credit, markedRows = false }: {
           .
         </p>
       )}
-      {/* The credit below names the rows when the strip shows CHS's hours; this says it whenever the
-          table has them, and never twice. */}
-      {bundled && markedRows && !credit?.includes('rows marked CHS') && (
+      {/* The strip's credit says nothing of the table, so this is the one place the CHS mark is
+          explained. Not print:hidden: the printed table carries the marks. */}
+      {bundled && markedRows && (
         <p className="mt-3 text-sm text-sw-steel/70">{refinedRowsNote(station)}</p>
       )}
       {aside && <p className="mt-3 text-sm text-sw-steel/70">{aside.text}</p>}

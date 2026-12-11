@@ -175,6 +175,10 @@ describe('StationPage once a CHS-only day has arrived', () => {
       expect(html).not.toMatch(/LLWLT|MLLW|LAT datum/)
     })
 
+    it('qualifies no times in Station facts, which a gate page without a table has none of', () => {
+      expect(html).not.toContain('Every time on this page is local to')
+    })
+
     it('claims no computation', () => {
       expect(html).not.toMatch(/comput/i)
     })
@@ -429,12 +433,13 @@ describe('StationPage for a computed port with a CHS layer', () => {
       expect(caption).not.toMatch(/CHS|datum|local to/)
       const facts = layered.slice(layered.indexOf('Station facts'))
       expect(facts).toContain('predictions published by the Canadian Hydrographic Service')
-      // The credit and the rows note never both say it.
+      // The note is said once, and it prints: the printed table carries the marks.
       expect(layered.match(/rows marked CHS/gi)).toHaveLength(1)
+      expect(layered).toMatch(/<p class="mt-3 text-sm text-sw-steel\/70">Rows marked CHS/)
       // The recorded day is a UTC day, so DFO's samples end at 17:00 local
       // and the credit names exactly those hours.
       expect(layered.replaceAll('&#x27;', "'")).toContain(
-        "Today's curve from 00:00 to 17:00 and the rows marked CHS in the 7-day table: predictions published by the Canadian Hydrographic Service",
+        "Today's curve from 00:00 to 17:00: predictions published by the Canadian Hydrographic Service",
       )
       expect(layered.replaceAll('&#x27;', "'")).toContain(
         "fetched from DFO by your browser. The computed curve is eased onto CHS's for twelve hours either side of its day. " +
@@ -462,7 +467,7 @@ describe('StationPage for a computed port with a CHS layer', () => {
       const cut = new Date('2026-09-01T13:00:00Z').getTime()
       const short = { ...refined, samples: refined.samples.filter((s) => s.time.getTime() <= cut) }
       const page = renderToStaticMarkup(<StationPage station={victoria} now={now} live refined={short} />).replaceAll('&#x27;', "'")
-      expect(page).toContain("Today's curve from 00:00 to 06:00 and the rows marked CHS")
+      expect(page).toContain("Today's curve from 00:00 to 06:00: predictions")
     })
 
     it('stop calling DFO’s day today once the reader’s day has moved on', async () => {
@@ -674,7 +679,8 @@ describe('StationPage for a bundled tide station', () => {
     const facts = html.slice(html.indexOf('Station facts'))
     expect(facts).toContain('America/Los_Angeles')
     expect(facts).toContain('Every time on this page is local to Seattle')
-    expect(facts).toContain('Heights in feet above MLLW')
+    expect(facts).toContain('Heights in feet')
+    expect(html.match(/MLLW/g)).toHaveLength(1)
     expect(html.match(/America\/Los_Angeles/g)).toHaveLength(1)
     // Computed pages mark no CHS rows, so there is nothing to explain.
     expect(html).not.toContain('Rows marked CHS')

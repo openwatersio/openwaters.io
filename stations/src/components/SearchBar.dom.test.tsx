@@ -135,17 +135,37 @@ describe('SearchBar', () => {
     outside.remove()
   })
 
+  const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 0)) })
+
   it('keeps the list open when focus goes nowhere after a press inside it, as in Safari and Firefox', async () => {
     // These browsers do not focus a link or button on click, so the input's
     // blur arrives with no relatedTarget before the click lands.
     const input = await mount()
     await type(input, 'vict')
     const link = container.querySelector('a') as HTMLAnchorElement
-    await act(async () => { link.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })) })
+    await act(async () => { link.dispatchEvent(new Event('pointerdown', { bubbles: true })) })
     await act(async () => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null })) })
     expect(container.querySelectorAll('a').length).toBeGreaterThan(0)
-    await act(async () => { link.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })) })
-    // Once the press is over, focus going nowhere is the reader leaving.
+  })
+
+  it('stops excusing a null-target blur once the press ended outside the bar', async () => {
+    const input = await mount()
+    await type(input, 'vict')
+    const link = container.querySelector('a') as HTMLAnchorElement
+    await act(async () => { link.dispatchEvent(new Event('pointerdown', { bubbles: true })) })
+    await act(async () => { document.body.dispatchEvent(new Event('pointerup', { bubbles: true })) })
+    await tick()
+    await act(async () => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null })) })
+    expect(container.querySelectorAll('a')).toHaveLength(0)
+  })
+
+  it('forgets a press that was cancelled, as a touch that became a scroll is', async () => {
+    const input = await mount()
+    await type(input, 'vict')
+    const link = container.querySelector('a') as HTMLAnchorElement
+    await act(async () => { link.dispatchEvent(new Event('pointerdown', { bubbles: true })) })
+    await act(async () => { window.dispatchEvent(new Event('pointercancel')) })
+    await tick()
     await act(async () => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null })) })
     expect(container.querySelectorAll('a')).toHaveLength(0)
   })

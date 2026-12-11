@@ -34,18 +34,26 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
   const wrapper = useRef<HTMLDivElement>(null)
   // Safari, Firefox and iOS Safari do not focus a link or button on click, so
   // pressing one blurs the input with no relatedTarget. A press that began
-  // inside the bar is not the reader leaving it.
+  // inside the bar is not the reader leaving it. Pointer events, because they
+  // cover touch and mouse alike and end wherever the pointer is released.
   const pressing = useRef(false)
+  useEffect(() => {
+    // After the tick, so the blur the press caused is handled first.
+    const release = () => { setTimeout(() => { pressing.current = false }) }
+    window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
+    return () => {
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+    }
+  }, [])
   // Refocusing the input after Escape must not reopen the list its onFocus would open.
   const refocusing = useRef(false)
 
   useEffect(() => {
-    if (!open) return
+    if (!open) { pressing.current = false; return }
     const outside = (event: MouseEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) {
-        pressing.current = false
-        setOpen(false)
-      }
+      if (!wrapper.current?.contains(event.target as Node)) setOpen(false)
     }
     document.addEventListener('mousedown', outside)
     return () => document.removeEventListener('mousedown', outside)
@@ -110,8 +118,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
         document.getElementById('station-search')?.focus()
         refocusing.current = false
       }}
-      onMouseDown={() => { pressing.current = true }}
-      onMouseUp={() => { pressing.current = false }}
+      onPointerDown={() => { pressing.current = true }}
       onBlur={(event) => {
         if (pressing.current && !event.relatedTarget) return
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
