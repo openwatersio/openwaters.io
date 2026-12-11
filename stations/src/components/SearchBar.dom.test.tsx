@@ -112,9 +112,44 @@ describe('SearchBar', () => {
     expect(container.querySelectorAll('a')).toHaveLength(0)
   })
 
+  it('closes the results on Escape from a result link and returns focus to the input', async () => {
+    const input = await mount()
+    await type(input, 'vict')
+    const link = container.querySelector('a') as HTMLAnchorElement
+    await act(async () => link.focus())
+    await act(async () => { link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+    expect(container.querySelectorAll('a')).toHaveLength(0)
+    expect(document.activeElement).toBe(input)
+  })
+
+  it('closes the results when focus leaves the bar, and keeps them while it moves inside', async () => {
+    const input = await mount()
+    await type(input, 'vict')
+    const link = container.querySelector('a') as HTMLAnchorElement
+    await act(async () => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: link })) })
+    expect(container.querySelectorAll('a').length).toBeGreaterThan(0)
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    await act(async () => { link.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside })) })
+    expect(container.querySelectorAll('a')).toHaveLength(0)
+    outside.remove()
+  })
+
+  it('exposes the results list to the input and labels each group', async () => {
+    const input = await mount()
+    await type(input, 'vict')
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+    expect(container.querySelector(`#${input.getAttribute('aria-controls')}`)).not.toBeNull()
+    expect(container.querySelector('h3')).toBeNull()
+    for (const ul of container.querySelectorAll('ul')) {
+      expect(container.querySelector(`#${ul.getAttribute('aria-labelledby')}`)).not.toBeNull()
+    }
+  })
+
   it('links to the indexes before hydration instead of showing the input', () => {
     const html = renderToStaticMarkup(<SearchBar lang="en" initial="Boston" />)
     expect(html).not.toContain('<input')
+    expect(html).not.toContain('role="search"')
     expect(html).toContain('href="/tides/en/"')
     expect(html).toContain('href="/currents/en/"')
   })

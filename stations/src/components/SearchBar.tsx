@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { stationsLabel } from '#/lib/copy'
 import { findStations } from '#/lib/discovery'
 import type { Positioned } from '#/lib/nearby'
 import { APP_BASE, DEFAULT_LANG, localPath, splitLocalPath, type Lang } from '#/lib/site'
@@ -29,6 +30,8 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
   const locationRequest = useRef(0)
   const labelled = useRef<Positioned>(undefined)
   const wrapper = useRef<HTMLDivElement>(null)
+  // Refocusing the input after Escape must not reopen the list its onFocus would open.
+  const refocusing = useRef(false)
 
   useEffect(() => {
     if (!open) return
@@ -86,7 +89,21 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
   const href = (station: IndexedStation) => localPath(lang, splitLocalPath(station.path)?.path ?? station.path)
 
   return (
-    <div ref={wrapper} role="search" className="relative w-full sm:w-80 print:hidden">
+    <div
+      ref={wrapper}
+      role={ready ? 'search' : undefined}
+      className="relative w-full sm:ml-auto sm:w-72 print:hidden"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return
+        setOpen(false)
+        refocusing.current = true
+        document.getElementById('station-search')?.focus()
+        refocusing.current = false
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
+      }}
+    >
       {!ready && (
         <p className="text-sm text-sw-steel">
           Browse <a className="underline" href={localPath(lang, '/tides/')}>all tides</a> or{' '}
@@ -103,7 +120,12 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
               autoComplete="off"
               value={value}
               placeholder="Search stations"
-              onFocus={(event) => { event.target.select(); setOpen(true); void load() }}
+              onFocus={(event) => {
+                if (refocusing.current) return
+                event.target.select()
+                setOpen(true)
+                void load()
+              }}
               onChange={(event) => {
                 locationRequest.current++
                 setLocation(undefined)
@@ -112,15 +134,16 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
                 setOpen(true)
                 void load()
               }}
-              onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}
-              className="min-w-0 flex-1 bg-transparent py-1.5 pl-4 text-sm text-sw-paper placeholder:text-sw-steel focus:outline-none"
+              aria-expanded={open}
+              aria-controls="station-search-results"
+              className="min-w-0 flex-1 bg-transparent py-1.5 pl-4 text-base text-sw-paper sm:text-sm placeholder:text-sw-steel focus:outline-none"
             />
             <button type="button" onClick={locate} className="m-1 shrink-0 rounded-full bg-sw-leaf px-3 py-0.5 text-xs font-medium text-sw-navy-deep">
               Use my location
             </button>
           </div>
           {open && (loading || error || locationError || results) && (
-            <div className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-xl border border-sw-steel/30 bg-sw-navy-deep p-4 shadow-xl sm:left-auto sm:w-[28rem]">
+            <div id="station-search-results" className="absolute inset-x-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-xl border border-sw-steel/30 bg-sw-navy-deep p-4 shadow-xl sm:left-auto sm:w-[28rem]">
               {loading && <p role="status" className="text-sm text-sw-steel">Loading stations…</p>}
               {locationError && <p role="status" className="text-sm text-sw-foam">{locationError}</p>}
               {error && <p role="status" className="text-sm text-sw-foam">{error}</p>}
@@ -129,9 +152,10 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
                   {(['tide', 'current'] as const).map((kind) => (
                     <StationResults
                       key={`${kind}:${value}:${location?.latitude ?? ''}:${location?.longitude ?? ''}`}
-                      title={kind === 'tide' ? 'Tide stations' : 'Current stations'}
+                      kind={kind}
+                      title={stationsLabel(kind)}
                       rows={results[kind]}
-                                      location={Boolean(location)}
+                      location={Boolean(location)}
                       href={href}
                     />
                   ))}
@@ -149,7 +173,8 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
   )
 }
 
-function StationResults({ title, rows, location, href }: {
+function StationResults({ kind, title, rows, location, href }: {
+  kind: string
   title: string
   rows: { station: IndexedStation; distance?: number }[]
   location: boolean
@@ -158,12 +183,12 @@ function StationResults({ title, rows, location, href }: {
   const [shown, setShown] = useState(5)
   return (
     <div>
-      <h3 className="text-sm font-semibold text-sw-paper">{title}</h3>
+      <p id={`station-results-${kind}`} className="text-sm font-semibold text-sw-paper">{title}</p>
       {rows.length === 0 ? (
         <p className="mt-1 text-sm text-sw-steel">{location ? 'No stations found within 100 nautical miles. Search by name to look elsewhere.' : 'No stations found.'}</p>
       ) : (
         <>
-          <ul className="mt-1 space-y-1.5">
+          <ul aria-labelledby={`station-results-${kind}`} className="mt-1 space-y-1.5">
             {rows.slice(0, shown).map(({ station, distance }) => (
               <li key={station.path} className="text-sm text-sw-steel">
                 <a className="text-sw-paper underline underline-offset-4" href={href(station)}>{station.name}</a>{' '}
