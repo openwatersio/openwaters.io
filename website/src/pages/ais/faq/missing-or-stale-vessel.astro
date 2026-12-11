@@ -1,0 +1,57 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import AisNav from "../../../components/ais/AisNav.astro";
+---
+
+<MainLayout
+  title="Why is a vessel missing or showing an old AIS position?"
+  description="Check a vessel’s last report, nearby AIS traffic, source delays, and subscription filters to understand a gap in tracking."
+>
+  <div class="container-custom max-w-3xl py-16">
+    <AisNav class="mb-8" />
+    <h1>Why is a vessel missing or showing an old AIS position?</h1>
+    <article class="prose mt-8">
+      <p>
+        Start with the vessel’s last report. A gap tells you when Open Waters
+        last heard the vessel. By itself, it cannot tell you whether the vessel
+        stopped transmitting.
+      </p>
+      <h2>1. Find the last report by MMSI</h2>
+      <p>
+        Look up the vessel in <a href="/ais/vessels">AIS vessel search</a> using
+        its MMSI. Check the position timestamp and reporting source. A vessel
+        can disappear from an area view while its last report is still
+        available. Moving targets age out of vessel tiles sooner than stationary
+        ones.
+      </p>
+      <h2>2. Compare nearby traffic</h2>
+      <p>
+        Check the <a href="/ais/network">coverage map</a> near the last reported
+        position. If other vessels have recent reports there, the gap may be
+        specific to this vessel. Coastal receivers have limited VHF range, so a
+        vessel sailing offshore can leave coverage while traffic near port
+        continues to update.
+      </p>
+      <h2>3. Check the source’s delay</h2>
+      <p>
+        On the network page, find the source named in the vessel report.{" "}
+        <strong>Last</strong> shows when Open Waters last heard from the source.{" "}
+        <strong>Delay</strong> describes how late its reports arrive. A feed can
+        be active and still deliver older positions. If several nearby vessels
+        from the same source stopped updating together, check that feed first.
+      </p>
+      <h2>4. Check what your client requested</h2>
+      <p>
+        If vessel search shows a recent report that your app missed, check the
+        MMSI and the bounds of your area subscription. When comparing another
+        provider, match the MMSI and position timestamp. Different receivers can
+        hear different transmissions. The{" "}
+        <a href="/api/ais/#interpreting-ais-fields">AIS field guide</a> explains
+        timestamps and apparent position jumps.
+      </p>
+      <p>
+        <a href="/ais/faq/">Browse all AIS questions</a>
+      </p>
+    </article>
+  </div>
+</MainLayout>

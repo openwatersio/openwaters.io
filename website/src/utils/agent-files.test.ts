@@ -315,8 +315,7 @@ test("/ais/ describes the service and its questions", { skip }, () => {
 
   const faq = graph.find((b) => b["@type"] === "FAQPage");
   assert.ok(faq, "no FAQPage JSON-LD on /ais/");
-  assert.equal(faq.mainEntity.length, 9);
-  assert.match(html, /id="receiver-kit"/);
+  assert.equal(faq.mainEntity.length, 5);
   // Check visible content separately so the JSON-LD cannot satisfy the assertion.
   const visible = pageToMarkdown(html);
   assert.match(html, /href="\/ais\/pricing\/"/);
@@ -329,6 +328,29 @@ test("/ais/ describes the service and its questions", { skip }, () => {
       `answer not rendered: ${q.name}`,
     );
   }
+});
+
+test("/ais/faq/ gives each answer a unique permalink", { skip }, () => {
+  const hub = read("ais/faq/index.html");
+  const targets = [...hub.matchAll(/<a\b[^>]*data-copy-answer[^>]*>/g)].map(
+    ([tag]) => tag.match(/href="#([^"]+)"/)?.[1],
+  );
+  assert.ok(targets.length >= 14);
+  assert.equal(new Set(targets).size, targets.length);
+  for (const id of targets) {
+    assert.ok(id && hub.includes(`id="${id}"`), `missing FAQ target: ${id}`);
+  }
+
+  const featured = [
+    ...read("ais/index.html").matchAll(/href="\/ais\/faq\/#([^"]+)"/g),
+  ];
+  assert.equal(featured.length, 5);
+  assert.ok(featured.some(([, id]) => id === "receiver-kit"));
+  for (const [, id] of featured) assert.ok(targets.includes(id));
+  assert.ok(hub.includes('href="/ais/faq/missing-or-stale-vessel/"'));
+  assert.ok(
+    existsSync(new URL("ais/faq/missing-or-stale-vessel/index.html", dist)),
+  );
 });
 
 test("AIS pages agree on the advertised starting price", { skip }, () => {
