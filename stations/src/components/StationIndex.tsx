@@ -4,6 +4,7 @@ import { UNPLACED } from '#/lib/places'
 import { DEFAULT_LANG, localPath, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { Breadcrumb } from './Breadcrumb'
+import { SearchBar } from './SearchBar'
 import { SlackwaterCta } from './SlackwaterCta'
 
 /**
@@ -99,7 +100,9 @@ export function StationIndex({
   const label = name ?? (kind === 'tide' ? 'Tide stations' : 'Current stations')
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-10 sm:px-6 sm:pt-20">
-      <Breadcrumb lang={lang} trail={crumbs} current={name ?? (kind === 'tide' ? 'Tides' : 'Currents')} />
+      <Breadcrumb lang={lang} trail={crumbs} current={name ?? (kind === 'tide' ? 'Tides' : 'Currents')}>
+        <SearchBar lang={lang} initial={name ?? ''} />
+      </Breadcrumb>
       <h1 className="mt-4 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
       {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
       {places.length > 0 && <Places places={places} lang={lang} />}

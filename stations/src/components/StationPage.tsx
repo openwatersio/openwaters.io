@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedCallback } from '@slackwater/react'
 import { NearbyMap } from './NearbyMap'
-import { FindWater } from './FindWater'
+import { SearchBar } from './SearchBar'
 import { STRIP_AFTER_HOURS, STRIP_BEFORE_HOURS, StationStrip, drawsLive } from './StationStrip'
 import { StationTiles, useMomentStore, type MomentStore } from './StationTiles'
 import { DATUM_NOTE, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote, stationHeading } from '#/lib/copy'
@@ -231,7 +231,6 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
         Predictions are not observations — conditions vary with weather and river flow.{' '}
         <strong className="font-semibold text-sw-foam">Not for navigation.</strong>
       </p>
-      <FindWater lang={lang} />
       {guide && <Guide guide={guide} />}
       <SlackwaterCta station={station} placement="station-app" />
       {station.source === 'bundled' && <WeekTable station={station} at={at} refined={layer.refined} now={live ? now : undefined} highlightAt={about ?? (live ? now : undefined)} />}
@@ -254,7 +253,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
  * items — keep them in step.
  */
 function StationCrumbs({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
-  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]} current={station.name} />
+  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]} current={station.name}><SearchBar lang={lang} initial={station.name} /></Breadcrumb>
 }
 
 /** The kind's index, as a database path like every crumb; the breadcrumb and Nearby list localize it. */

@@ -20,7 +20,7 @@ export function Breadcrumb({
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 print:hidden">
+    <div className="flex flex-col gap-y-2 sm:flex-row sm:items-center sm:justify-between sm:gap-x-6 print:hidden">
       <nav aria-label="Breadcrumb" className="text-sm text-sw-steel">
         <ol className="flex flex-wrap gap-x-2">
           <li><a href={`${ORIGIN}/`} className="hover:text-sw-paper">Open Waters</a></li>
