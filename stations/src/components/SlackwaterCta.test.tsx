@@ -47,6 +47,13 @@ describe('SlackwaterCta', () => {
     expect(html).toContain('utm_content=station-app')
   })
 
+  it('sits in the content column, rounded, with no viewport breakout', () => {
+    const section = render().match(/<section[^>]*>/)![0]
+    expect(section).toContain('rounded-3xl')
+    expect(section).not.toMatch(/w-screen|left-1\/2|translate-x/)
+    expect(render()).toMatch(/<img[^>]*object-cover/)
+  })
+
   it('stays off paper', () => {
     expect(render()).toMatch(/<section[^>]*print:hidden/)
   })

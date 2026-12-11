@@ -22,9 +22,8 @@ export function SlackwaterCta({ station, placement }: { station?: Station; place
         ? 'Slackwater shows tides and tidal currents on your phone — tides worldwide, currents across the US and Canada.'
         : 'Slackwater predicts tides and currents offline, on your phone — tides worldwide, currents across the US and Canada.'
   return (
-    // Breaks out of the page's column to the viewport; the body clips the
-    // overflow so a vertical scrollbar cannot make the page scroll sideways.
-    <section className="relative left-1/2 mt-14 w-screen -translate-x-1/2 overflow-hidden bg-sw-navy-deep print:hidden">
+    // The page's own column, rounded like the cards around it.
+    <section className="relative mt-14 overflow-hidden rounded-3xl bg-sw-navy-deep print:hidden">
       {/* The App Store listing's sky, one file so every placement shares it. */}
       <img
         src={`${APP_BASE}slackwater-sky.svg`}
@@ -34,7 +33,7 @@ export function SlackwaterCta({ station, placement }: { station?: Station; place
         height="420"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       />
-      <div className="relative mx-auto max-w-5xl px-5 pb-32 pt-14 sm:px-6 sm:pb-36 sm:pt-16">
+      <div className="relative px-6 pb-32 pt-12 sm:px-10 sm:pb-36 sm:pt-14">
         {!webOnly && <p className="max-w-md text-xl font-medium leading-snug text-white sm:text-2xl">{pitch}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           {!webOnly && (
