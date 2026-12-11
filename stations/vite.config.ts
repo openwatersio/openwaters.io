@@ -139,7 +139,12 @@ export default defineConfig({
         // Wrap the preset so negotiation runs before Nitro's own static-asset shortcut.
         '#cloudflare-handler': fileURLToPath(new URL('./dist/presets/cloudflare/runtime/cloudflare-module.mjs', import.meta.resolve('nitro/package.json'))),
       },
-      commands: { preview: `npx wrangler --cwd ./ dev --assets ${PRERENDER_ASSETS}` },
+      // Wrangler's own launcher, not `npx wrangler`: Nitro stops this server with
+      // a SIGTERM to the process it spawned. Under npm 10 on Linux, which Workers
+      // Builds runs, npx exits without passing the signal on, so wrangler and
+      // workerd outlive the build and Workers Builds waits on them until it
+      // times out. The launcher forwards the signal.
+      commands: { preview: `node node_modules/wrangler/bin/wrangler.js --cwd ./ dev --assets ${PRERENDER_ASSETS}` },
     }),
     viteReact(),
   ],
