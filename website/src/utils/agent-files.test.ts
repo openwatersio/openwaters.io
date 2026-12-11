@@ -315,7 +315,8 @@ test("/ais/ describes the service and its questions", { skip }, () => {
 
   const faq = graph.find((b) => b["@type"] === "FAQPage");
   assert.ok(faq, "no FAQPage JSON-LD on /ais/");
-  assert.equal(faq.mainEntity.length, 8);
+  assert.equal(faq.mainEntity.length, 9);
+  assert.match(html, /id="receiver-kit"/);
   // Check visible content separately so the JSON-LD cannot satisfy the assertion.
   const visible = pageToMarkdown(html);
   assert.match(html, /href="\/ais\/pricing\/"/);

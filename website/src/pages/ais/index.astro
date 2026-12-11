@@ -91,6 +91,11 @@ const faq = [
     pricing: true,
   },
   {
+    id: "receiver-kit",
+    q: "Can I get a receiver kit to host an AIS station?",
+    a: "For approved sites, Open Waters AIS provides the receiver equipment and software and covers shipping. To propose a site, tell us where it is and where you can mount an antenna.",
+  },
+  {
     q: "How does coverage compare to aisstream.io?",
     a: "Compare the vessels and areas you need at the same time. Each service has its own receiver and upstream coverage. Open Waters AIS reads aisstream.io as an upstream until aisstream shuts down on 31 December 2026.",
   },
@@ -474,12 +479,21 @@ const schema = {
         </h2>
         <div class="divide-line divide-y">
           {faq.map((item) => (
-            <div class="py-6 first:pt-0">
+            <div id={item.id} class="scroll-mt-24 py-6 first:pt-0">
               <h3 class="text-fg-strong mb-2 text-lg font-semibold">
                 {item.q}
               </h3>
               <p class="text-fg-muted">
                 {item.a}
+                {item.id === "receiver-kit" && (
+                  <>
+                    {" "}
+                    <a href={`mailto:${CONTACT_EMAIL}`}>
+                      Email us about hosting
+                    </a>
+                    .
+                  </>
+                )}
                 {item.pricing && (
                   <>
                     {" "}
