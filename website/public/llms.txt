@@ -68,7 +68,7 @@ Factual contrasts with the usual alternatives, checked September 2026. Their ter
 - [Start receiving AIS from shore](https://openwaters.io/ais/getting-started/ashore/): choose a USB receiver and antenna, install AIS-catcher, download a token-filled config, and confirm your station’s receptions
 - [Host an AIS station on a Raspberry Pi](https://openwaters.io/ais/getting-started/raspberry-pi/): receiver options, wiring, setup, and moving an existing station
 - [Build with Open Waters AIS](https://openwaters.io/ais/build/): local ship monitoring projects, community examples, and a starter prompt for coding agents
-- [AIS display and redistribution](https://openwaters.io/ais/#display-and-redistribution): map attribution, internal storage, and ODbL obligations when publishing a derivative database or a work made from it
+- [AIS display and redistribution](https://openwaters.io/ais/faq/license/): map attribution, internal storage, and ODbL obligations when publishing a derivative database or a work made from it
 - [AIS for AIS-catcher](https://openwaters.io/ais/ais-catcher/): output commands with token substitution, station checks, and a separate viewer for the contributor NMEA feed
 - [AIS for Signal K](https://openwaters.io/ais/signalk/): the signalk-aiscast plugin, which shows worldwide AIS traffic on a boat with no AIS receiver, relays it to a chartplotter over NMEA 0183, and shares what the boat's receiver hears
 - [Sky](https://openwaters.io/sky/): sunrise, moon phase, and eclipses computed offline by the Almanac engine
@@ -81,5 +81,5 @@ Factual contrasts with the usual alternatives, checked September 2026. Their ter
 - [Contact](https://openwaters.io/contact/): email for licensing and higher rate limits, GitHub issues for bugs, Discord for questions
 - [AIS privacy and vessel opt-outs](https://openwaters.io/privacy/#ais-privacy): how to request removal of a small craft and what happens to vessel data and API logs. Full policy: https://openwaters.io/ais/privacy/.
 - [License](https://openwaters.io/license/): terms for the code and data
-- [AIS data terms](https://openwaters.io/ais/#display-and-redistribution): copy-ready credits and source rules for display, storage, and redistribution.
+- [AIS data terms](https://openwaters.io/ais/faq/license/): copy-ready credits and source rules for display, storage, and redistribution.
 - [Privacy](https://openwaters.io/privacy/): no accounts and no cookies; what the site and APIs do see

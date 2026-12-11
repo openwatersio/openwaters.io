@@ -15,7 +15,7 @@ These are verified examples for two vessels on one date. Coverage for other vess
 
 #### Can I export a region or fleet in bulk?
 
-The public track endpoint serves one vessel per request as GeoJSON or GPX. For a historical dataset across a region or fleet, [contact Open Waters](/contact/) with the area or vessel list, UTC date range, desired interval or format, and intended use. Source availability and [data terms](/ais/#display-and-redistribution) apply to exports.
+The public track endpoint serves one vessel per request as GeoJSON or GPX. For a historical dataset across a region or fleet, [contact Open Waters](/contact/) with the area or vessel list, UTC date range, desired interval or format, and intended use. Source availability and [data terms](/ais/faq/license/) apply to exports.
 
 #### What if a vessel changed MMSI or name?
 

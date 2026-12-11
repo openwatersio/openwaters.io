@@ -11,7 +11,7 @@ const starterPrompt = `Help me build a live ship monitor for [harbor, strait, or
 
 Read the API reference at https://openwaters.io/api/ais/. Start with one small bounding box using the anonymous WebSocket at wss://ais.openwaters.io/v1/stream. Request a snapshot and keep the position with the newest report time per MMSI. Update position and its timestamp only from position-report message types in the API reference. Use static reports for names and vessel details. Live events and older snapshot frames can arrive out of order. Show a vessel name when available, its last report time, and whether its position is stale. Show when the connection drops and reconnect with backoff.
 
-Keep each report’s source and any attribution that source requires. Before publishing, check https://openwaters.io/ais/#license and filter the app’s feed to sources whose terms allow the intended use. If I later use a contributor token, keep it in a server-side environment variable and out of browser code, logs, and source control.
+Keep each report’s source and any attribution that source requires. Before publishing, check https://openwaters.io/ais/faq/license/ and filter the app’s feed to sources whose terms allow the intended use. If I later use a contributor token, keep it in a server-side environment variable and out of browser code, logs, and source control.
 
 Make the first version runnable locally. Include sample events that test a stale snapshot arriving after a live position and a static report with carried-forward coordinates. Write a README explaining how to change the area and run the app.`;
 ---
@@ -39,7 +39,7 @@ Make the first version runnable locally. Include sample events that test a stale
         When your receiver earns contributor access, you can use the API
         commercially at no cost within{" "}
         <a href="/api/ais/#limits">your tier limits</a>. Each source keeps its
-        own license. Check the <a href="/ais/#license">source terms</a> for your
+        own license. Check the <a href="/ais/faq/license/">source terms</a> for your
         use and retain the required attribution when you display or redistribute
         data. For other commercial use,{" "}
         <a href="/ais/pricing/">compare paid plans</a>.

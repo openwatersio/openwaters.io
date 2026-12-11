@@ -1,0 +1,32 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import AisNav from "../../../components/ais/AisNav.astro";
+import { Content, getHeadings } from "../_data-terms.md";
+---
+
+<MainLayout
+  title="Open Waters AIS licenses and attribution"
+  description="Find source-by-source terms and copy-ready credits for displaying, storing, and redistributing Open Waters AIS data."
+>
+  <div class="container-custom max-w-3xl py-16">
+    <AisNav class="mb-8" />
+    <h1>Open Waters AIS licenses and attribution</h1>
+    <nav class="my-8" aria-label="Licensing questions">
+      <ul>
+        {getHeadings()
+          .filter(({ depth }) => depth === 2)
+          .map(({ slug, text }) => (
+            <li>
+              <a href={`#${slug}`}>{text}</a>
+            </li>
+          ))}
+      </ul>
+    </nav>
+    <article class="prose">
+      <Content />
+    </article>
+    <p class="mt-8">
+      <a href="/ais/faq/">Browse all AIS questions</a>
+    </p>
+  </div>
+</MainLayout>
