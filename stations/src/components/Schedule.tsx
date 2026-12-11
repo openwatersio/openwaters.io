@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { sunEvents } from '@openwaters/almanac'
-import { chartTime, compass16, height, hhmm } from '#/lib/format'
+import { compass16, height, hhmm } from '#/lib/format'
 import type { StationEvent, TideExtreme } from '#/lib/predict'
 import type { BundledStation } from '#/lib/station'
 
@@ -69,8 +69,8 @@ function Pill({ row }: { row: ScheduleRow }) {
 function SunGlyph({ rising }: { rising: boolean }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-      <path d="M2 12h12M4.5 12a3.5 3.5 0 0 1 7 0" />
-      <path d={rising ? 'M8 2.5v3M6.5 4L8 2.5 9.5 4' : 'M8 5.5v-3M6.5 4L8 5.5 9.5 4'} />
+      <path d="M2 13h12M5 13a3 3 0 0 1 6 0" />
+      <path d={rising ? 'M8 8.5V2M5.5 4.5L8 2l2.5 2.5' : 'M8 2v6.5M5.5 6L8 8.5 10.5 6'} />
     </svg>
   )
 }
@@ -124,7 +124,7 @@ export function Schedule({ station, rows, days, now, highlightAt, caption }: {
   }, [rows, highlightAt?.getTime()])
   const nowStart = now && days.findIndex((d, i) => i < days.length - 1 && now >= d && now < days[i + 1])
   return (
-    <table className="mt-4 w-full overflow-hidden rounded-3xl border border-sw-leaf/15 bg-white/5 text-sm tabular-nums print:mt-1 print:block print:columns-2 print:gap-10 print:rounded-none print:border-0 print:bg-transparent">
+    <table className="mt-4 w-full overflow-hidden rounded-3xl print:overflow-visible border border-sw-leaf/15 bg-white/5 text-sm tabular-nums print:mt-1 print:block print:columns-2 print:gap-10 print:rounded-none print:border-0 print:bg-transparent">
       <caption className="px-5 pb-3 pt-4 text-left leading-relaxed text-sw-steel print:block print:p-0 print:pb-2 print:text-xs print:[column-span:all]">
         {caption}
       </caption>
@@ -143,8 +143,8 @@ export function Schedule({ station, rows, days, now, highlightAt, caption }: {
                     <div className="text-[11px] text-sw-foam/55 print:text-sw-steel">{monthDay(d, tz)}</div>
                   </div>
                   <div className="flex items-center gap-3 text-[11px] text-[#F0D890] print:text-sw-foam">
-                    {rise && <span className="inline-flex items-center gap-1"><SunGlyph rising /><span className="sr-only">Sunrise </span>{chartTime(rise, tz)}</span>}
-                    {set && <span className="inline-flex items-center gap-1"><SunGlyph rising={false} /><span className="sr-only">Sunset </span>{chartTime(set, tz)}</span>}
+                    {rise && <span className="inline-flex items-center gap-1"><SunGlyph rising /><span className="sr-only">Sunrise </span>{hhmm(rise, tz)}</span>}
+                    {set && <span className="inline-flex items-center gap-1"><SunGlyph rising={false} /><span className="sr-only">Sunset </span>{hhmm(set, tz)}</span>}
                   </div>
                 </div>
               </th>

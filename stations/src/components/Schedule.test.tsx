@@ -59,10 +59,10 @@ describe('Schedule', () => {
 
   it("shows sunrise and sunset in the station's zone, and none on a polar night", () => {
     const first = render(boston, TIDE).match(/<th[^>]*scope="rowgroup"[\s\S]*?<\/th>/)![0]
-    expect(text(first)).toMatch(/7:\d\d\s?am/i)
-    expect(text(first)).toMatch(/4:\d\d\s?pm/i)
+    expect(text(first)).toMatch(/Sunrise 07:\d\d/)
+    expect(text(first)).toMatch(/Sunset 16:\d\d/)
     const polar = render(arctic, tideTurns())
-    expect(polar).not.toMatch(/\d:\d\d\s?(am|pm)/i)
+    expect(polar).not.toMatch(/Sun(rise|set) /)
   })
 
   it('reads a tide row as time, height, pill', () => {
