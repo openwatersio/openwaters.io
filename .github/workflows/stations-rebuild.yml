@@ -1,0 +1,27 @@
+name: Stations rebuild
+
+# Each station page prints the day's predictions, and the sitemap dates and station
+# data come from the build, so production is rebuilt every night.
+on:
+  schedule:
+    - cron: "15 9 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    environment: deploy
+    steps:
+      # A Workers Builds deploy hook for main on openwaters-stations (Settings > Builds >
+      # Deploy Hooks). The URL is its own credential, so it lives in a secret.
+      - name: Trigger a production build
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.STATIONS_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::STATIONS_DEPLOY_HOOK_URL is not set"
+            exit 1
+          fi
+          curl --fail-with-body -sS -X POST "$DEPLOY_HOOK_URL"

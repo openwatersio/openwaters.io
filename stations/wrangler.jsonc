@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openwaters-stations",
+  // No "main"/"assets" here: nitro's cloudflare preset reads this file and emits
+  // the deployable config at .output/server/wrangler.json with paths rewritten.
+  // Deploy with that one — `npm run deploy` does.
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "services": [{ "binding": "OG", "service": "openwaters-og" }],
+  // Workers Builds makes a Worker Preview for each pull request with `wrangler preview`,
+  // which refuses to run without this block. A Preview does not inherit service bindings,
+  // so the renderer is bound again here.
+  "previews": {
+    "services": [{ "binding": "OG", "service": "openwaters-og" }],
+  },
+  // Requires the Workers Paid plan: SSR on the instant station routes, the
+  // resvg-wasm bundle, and per-request OG card rasterising (src/lib/og-image.ts)
+  // each individually exceed the free tier's 10ms CPU limit per request. On
+  // free this doesn't fail loudly — it just fails, differently, per request.
+
+  // openwaters.io is the website Worker's Custom Domain. Route Workers run in front of a
+  // Custom Domain, so these paths reach this Worker and everything else stays with the
+  // website. /tides/_app/ holds this build's own scripts and styles.
+  "routes": [
+    { "pattern": "openwaters.io/tides/en/*", "zone_name": "openwaters.io" },
+    { "pattern": "openwaters.io/currents/en/*", "zone_name": "openwaters.io" },
+    { "pattern": "openwaters.io/tides/_app/*", "zone_name": "openwaters.io" },
+  ],
+  // Routes disable these by default; keep the generated URL and PR previews.
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+}

@@ -1,6 +1,6 @@
 # openwaters.io
 
-The source for [openwaters.io](https://openwaters.io), including the Astro website, tides and currents API, and API gateway. All three run on Cloudflare Workers.
+The source for [openwaters.io](https://openwaters.io), including the Astro website, tides and currents API, API gateway, and tide and current station pages. All four run on Cloudflare Workers.
 
 ## Development
 
@@ -25,7 +25,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the repository layout, conventions, a
 
 ## Deployment
 
-Cloudflare Workers Builds creates pull request previews and deploys merges to `main`. This website does not use versioned releases.
+Cloudflare Workers Builds creates pull request previews and deploys merges to `main` for the website, API, and gateway. GitHub Actions deploys the station pages from `stations/`. This website does not use versioned releases.
 
 ## License
 

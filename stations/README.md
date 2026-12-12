@@ -1,0 +1,48 @@
+# Station pages
+
+The tide and current station pages for openwaters.io, built with TanStack Start and deployed as the `openwaters-stations` Cloudflare Worker. It serves three prefixes on `openwaters.io`:
+
+- `/tides/en/*` for tide stations.
+- `/currents/en/*` for current stations.
+- `/tides/_app/*` for this build's own scripts, styles, preview images, and station index.
+
+Every other path on `openwaters.io` stays with the website Worker. Every response carries `X-Robots-Tag: noindex` until launch. `INDEXABLE` in `src/lib/site.ts` is `false`, and it also drives the `noindex` meta tag.
+
+## Where paths come from
+
+Station paths come from `@slackwater/database`, the same package slackwater.xyz reads. `db.stationRoutes(kind)` gives each station's slug and path, so a station has one address everywhere (see `src/lib/routes.ts`). The database paths look like `/tides/ca/bc/victoria/`. `localPath(lang, path)` in `src/lib/site.ts` turns one into its public path, `/tides/en/ca/bc/victoria/`, and `splitLocalPath` reverses it. English is the only published language.
+
+## Development
+
+`stations/` is not a root npm workspace. It has its own `package-lock.json`, its own dependency set (TanStack Start, Nitro, Vite, and the `@slackwater` packages), and its own Node version in `mise.toml`, so install and run everything from this directory:
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm run typecheck
+npm test
+```
+
+`npm run dev` serves on `http://localhost:5174`. Run `npm run typecheck` after `npm run build`: `src/routeTree.gen.ts` is gitignored and only exists as a build side effect. `npm run preview` runs the built Worker with Wrangler.
+
+The Worker needs the Workers Paid plan, and it calls the `openwaters-og` renderer through its `OG` service binding. See `wrangler.jsonc`.
+
+## Analytics
+
+The pages follow the openwaters.io Plausible contract in [website/ANALYTICS.md](../website/ANALYTICS.md). `src/lib/analytics.ts` and `src/lib/analytics-proxy.ts` are ports of the website's modules of the same names, and `src/worker.ts` serves the tracker and the event route under `/tides/_app/`. Only pageviews are sent, and station pages are reported grouped by kind, as the website groups `/tides/stations/`. Keep the ports in step with the website's.
+
+## Parity check
+
+`tools/parity.mjs` fetches every tide and current page listed in slackwater.xyz's `sitemap-tides.xml`, `sitemap-currents.xml` and `sitemap-static.xml` (station pages, and place and browse pages from the static one; `parityPaths` keeps only paths under `/tides/` and `/currents/`), fetches the same page at `localPath('en', path)` under a base URL, and compares them with `comparePages` in `src/lib/parity.ts`. It compares content only: the `h1` (a place listing matches on the name before the first comma of slackwater.xyz's heading), each table's turns as ordered `(time[dateTime], value)` pairs so the two schedule layouts compare equal, station facts, structured data types, and the "Not for navigation" warning. Header, footer, links, and asset URLs are not compared. It takes the base URL as an argument, so it can check a local preview, a pull request preview, or production:
+
+```sh
+node tools/parity.mjs https://pr-NNN-openwaters-stations.<account>.workers.dev
+node tools/parity.mjs http://localhost:8787 --sample 200
+```
+
+`--sample N` checks `N` pages spread evenly across the sitemaps instead of all of them. The script prints each differing page with one line per difference and a summary, and exits `1` when any page differs or is not a 200, and `2` on bad arguments.
+
+## Deployment
+
+Cloudflare Workers Builds deploys the Worker on a merge to `main` that touches `stations/`, and builds a preview version for each pull request that touches it. `.github/workflows/stations-rebuild.yml` triggers a production build every night through a Workers Builds deploy hook, because each page's `lastmod` and the station data come from the build. The build fetches the full git history when the clone is shallow (`npm run build:cloudflare`), since the place pages' `lastmod` is the date of the last commit to touch their source. Settings are in [CONTRIBUTING.md](../CONTRIBUTING.md#deployment).
