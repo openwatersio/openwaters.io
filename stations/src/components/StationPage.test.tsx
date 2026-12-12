@@ -175,8 +175,8 @@ describe('StationPage once a CHS-only day has arrived', () => {
       expect(html).not.toMatch(/LLWLT|MLLW|LAT datum/)
     })
 
-    it('qualifies no times in Station facts, which a gate page without a table has none of', () => {
-      expect(html).not.toContain('Every time on this page is local to')
+    it('qualifies its times in Station facts', () => {
+      expect(html).toContain('Every time on this page is local to')
     })
 
     it('claims no computation', () => {

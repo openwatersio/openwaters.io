@@ -105,9 +105,8 @@ export function refinedCredit(station: BundledStation, view: JoinedInView): stri
  * The caption sentence naming the table rows that are CHS's. Rendered only
  * once those rows exist, which is only ever in the reader's browser.
  */
-export function refinedRowsNote(station: BundledStation): string {
-  const datum = station.kind === 'tide' ? ', with heights above chart datum' : ''
-  return `Rows marked CHS are predictions ${CHS_PROVENANCE}${datum}, fetched from DFO by your browser.`
+export function refinedRowsNote(): string {
+  return `Rows marked CHS are predictions ${CHS_PROVENANCE}, fetched from DFO by your browser.`
 }
 
 /** Whose live readings the strip is drawing, and for Stillwell's, the credit lines it asks to be shown with them. */

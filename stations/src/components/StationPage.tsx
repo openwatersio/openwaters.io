@@ -590,9 +590,7 @@ function Facts({ station, credit, markedRows = false }: {
     ['Position', position],
     // The table's caption is only its dates; what its times and numbers are
     // read in is said here, once, and it prints with the table.
-    // Only a bundled station has the table whose times this qualifies; a
-    // Canadian gate's page shows none until its curve arrives.
-    ['Time zone', bundled ? `${station.timezone}. Every time on this page is local to ${station.name}.` : station.timezone],
+    ['Time zone', `${station.timezone}. Every time on this page is local to ${station.name}.`],
     ['Datum', datum],
     // The datum is named once, on its own row.
     ['Units', !bundled ? undefined : station.kind === 'tide' ? 'Heights in feet' : 'Speeds in knots'],
@@ -629,7 +627,7 @@ function Facts({ station, credit, markedRows = false }: {
       {/* The strip's credit says nothing of the table, so this is the one place the CHS mark is
           explained. Not print:hidden: the printed table carries the marks. */}
       {bundled && markedRows && (
-        <p className="mt-3 text-sm text-sw-steel/70">{refinedRowsNote(station)}</p>
+        <p className="mt-3 text-sm text-sw-steel/70">{refinedRowsNote()}</p>
       )}
       {aside && <p className="mt-3 text-sm text-sw-steel/70">{aside.text}</p>}
       {/* Whose numbers are whose, beside the other credits. It follows the curve: until CHS's day or

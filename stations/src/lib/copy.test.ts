@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { loadCatalogue } from './catalogue'
 import { SEAM_RAMP_MS, SEAM_STEP_LIMIT_FT } from './readings'
 import {
-  DESCRIPTION_LIMIT, TITLE_LIMIT, datumLine, kindLabel, ogImageAlt, pageDescription, pageTitle, placeLine, provenance, liveCredit, refinedCredit,
+  DESCRIPTION_LIMIT, TITLE_LIMIT, datumLine, kindLabel, ogImageAlt, pageDescription, pageTitle, placeLine, provenance, liveCredit, refinedCredit, refinedRowsNote,
   seasonalNote, stationsLabel,
 } from './copy'
 import { PASS_GUIDES } from './passes'
@@ -277,6 +277,10 @@ describe('datumLine', () => {
     expect(datumLine({ ...bundled, kind: 'tide', chartDatum: 'MLLW' })).toBe(
       'MLLW datum · computed from harmonic constituents',
     )
+  })
+
+  it('words the rows note without a datum, which the Datum row names', () => {
+    expect(refinedRowsNote()).toBe('Rows marked CHS are predictions published by the Canadian Hydrographic Service, fetched from DFO by your browser.')
   })
 
   it('names chart datum for a CHS port, and no code', () => {
