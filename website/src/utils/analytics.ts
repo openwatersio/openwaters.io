@@ -170,6 +170,9 @@ function pageUrl(
         "/ais/vessels/",
         "/ais/stations/",
         "/tides/stations/",
+        // Station pages are served by the stations Worker; its own tracker groups them the same way.
+        "/tides/en/",
+        "/currents/en/",
       ].find((prefix) => path.startsWith(prefix));
       path = group ? `${group}_redacted/` : "/404/";
     }

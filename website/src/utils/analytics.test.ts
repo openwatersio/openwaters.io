@@ -39,6 +39,8 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
     ["/ais/vessels/123456789-private-name", "/ais/vessels/_redacted/"],
     ["/ais/stations/station:ed25519:SECRET", "/ais/stations/_redacted/"],
     ["/tides/stations/noaa/SECRET/", "/tides/stations/_redacted/"],
+    ["/tides/en/ca/bc/victoria-SECRET/", "/tides/en/_redacted/"],
+    ["/currents/en/us/wa/SECRET/", "/currents/en/_redacted/"],
     ["/SECRET/", "/404/"],
   ]) {
     const clean = sanitizePayload(
@@ -52,6 +54,18 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
     assert.equal(clean?.u, `https://openwaters.io${expected}`);
     assert.equal(clean?.r, null);
   }
+  // A referrer from the station pages is grouped the way the stations' own analytics groups it.
+  assert.equal(
+    sanitizePayload(
+      {
+        n: "pageview",
+        u: "https://openwaters.io/ais/",
+        r: "https://openwaters.io/tides/en/ca/bc/victoria-SECRET/",
+      },
+      pages,
+    )?.r,
+    "https://openwaters.io/tides/en/_redacted/",
+  );
   assert.equal(
     sanitizePayload(
       {
