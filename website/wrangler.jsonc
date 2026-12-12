@@ -21,7 +21,11 @@
       "!/tides/neaps/",
     ],
   },
-  "services": [{ "binding": "OG", "service": "openwaters-og" }],
+  "services": [
+    { "binding": "OG", "service": "openwaters-og" },
+    // Tide and current station pages; src/worker.ts forwards what station-paths.ts claims.
+    { "binding": "STATIONS", "service": "openwaters-stations" },
+  ],
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat"],
   "routes": [

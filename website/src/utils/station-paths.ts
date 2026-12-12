@@ -1,0 +1,22 @@
+/** First segments under /tides/ that are this site's own pages. */
+export const WEBSITE_TIDE_PAGES = [
+  "harmonics",
+  "database",
+  "slackwater",
+  "stations",
+  "neaps",
+] as const;
+
+/**
+ * True for /currents, /currents/… and any /tides/<x>/… whose <x> is not one of
+ * this site's pages: the stations Worker answers those. False for /tides and /tides/.
+ */
+export function isStationPath(pathname: string): boolean {
+  if (pathname === "/currents" || pathname.startsWith("/currents/"))
+    return true;
+  if (!pathname.startsWith("/tides/")) return false;
+  const first = pathname.slice("/tides/".length).split("/", 1)[0];
+  return (
+    first !== "" && !(WEBSITE_TIDE_PAGES as readonly string[]).includes(first)
+  );
+}
