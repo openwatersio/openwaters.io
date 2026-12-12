@@ -20,3 +20,18 @@ export function isStationPath(pathname: string): boolean {
     first !== "" && !(WEBSITE_TIDE_PAGES as readonly string[]).includes(first)
   );
 }
+
+/** The part of the STATIONS service binding the Worker uses. */
+export interface StationsBinding {
+  fetch: (request: Request) => Promise<Response>;
+}
+
+/** The stations Worker's answer for a station path, or undefined for any other request. */
+export function routeToStations(
+  request: Request,
+  stations: StationsBinding,
+): Promise<Response> | undefined {
+  return isStationPath(new URL(request.url).pathname)
+    ? stations.fetch(request)
+    : undefined;
+}

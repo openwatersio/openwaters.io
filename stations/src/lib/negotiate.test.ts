@@ -1,14 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { localPath, type Lang } from './site'
-
-// A server function needs a Start server context to run; see catalogue-server.test.ts.
-vi.mock('@tanstack/react-start', () => {
-  const builder = {
-    validator: () => builder,
-    handler: (fn: (ctx: { data: unknown }) => unknown) => (ctx: { data: unknown }) => fn(ctx),
-  }
-  return { createServerFn: () => builder }
-})
 
 const { languageRedirect, pickLang } = await import('./negotiate')
 
@@ -65,6 +56,17 @@ describe('languageRedirect', () => {
       () => both,
     )
     expect(r!.headers.get('location')).toBe(localPath('fr' as Lang, '/tides/ca/qc/rimouski/'))
+  })
+
+  it('accepts a trailing slash after a shared moment', async () => {
+    expect((await go('/tides/ca/bc/victoria/2026-09-27T10:00-04:00/'))!.headers.get('location')).toBe(
+      '/tides/en/ca/bc/victoria/2026-09-27T10:00-04:00',
+    )
+  })
+
+  it('drops a moment when the target is a place', async () => {
+    const r = (await go('/tides/ca/bc/2026-09-27T10:00-04:00'))!
+    expect(r.headers.get('location')).toBe('/tides/en/ca/bc/')
   })
 
   it('is not found for water the catalogue does not have', async () => {

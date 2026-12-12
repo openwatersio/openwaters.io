@@ -67,17 +67,17 @@ export async function languageRedirect(
 
   let path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
   let moment = ''
-  const m = MOMENT.exec(url.pathname)
+  const m = MOMENT.exec(url.pathname.replace(/\/$/, ''))
   if (m) {
     path = m[1]
     moment = m[2]
   }
   // Loaded here, not at the top: the catalogue is megabytes the Worker must not decode at startup.
-  const { resolvePath } = await import('./catalogue-server')
-  const found = await resolvePath({ data: { kind, path } })
+  const { resolveTarget } = await import('./resolve')
+  const found = resolveTarget(kind, path)
   if (!found) return new Response('Not found', { status: 404, headers: { ...HEADERS, 'content-type': 'text/plain; charset=utf-8' } })
-  const target = found.page === 'station' ? found.station.path : found.path
+  const target = found.path
   const lang = pickLang(languagesFor(target), request.headers.get('accept-language'), request.headers.get('cookie'))
-  const tail = found.page === 'place' ? '' : moment
+  const tail = found.page === 'station' ? moment : ''
   return new Response(null, { status: 302, headers: { ...HEADERS, location: localPath(lang, target) + tail + url.search } })
 }

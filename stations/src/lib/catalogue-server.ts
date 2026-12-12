@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
 import { kindLabel } from './copy'
-import { loadCatalogue, loadMoved, loadWithheld } from './catalogue'
+import { index, memoByKind, moved, stationsOfKind, trees, locate } from './resolve'
 import { bearing, distanceNm, nearby } from './nearby'
 import { PASS_GUIDES, type PassGuide } from './passes'
-import { kindRoot, nearestPlace, parentPath, placeTree, type Place } from './places'
+import { kindRoot, parentPath, type Place } from './places'
 import type { Kind, Station } from './station'
 import { stillwellGauge } from './stillwell'
 
@@ -20,32 +20,6 @@ import { stillwellGauge } from './stillwell'
  * `catalogue.ts` directly except this file and the build-time sitemap and
  * prerender-list generators.
  */
-const index = (() => {
-  let cache: { bySlug: Map<string, Station>; byPath: Map<string, Station> } | undefined
-  return () => {
-    if (!cache) {
-      cache = { bySlug: new Map(), byPath: new Map() }
-      for (const s of loadCatalogue()) {
-        cache.bySlug.set(`${s.kind}/${s.slug}`, s)
-        cache.byPath.set(s.path, s)
-      }
-    }
-    return cache
-  }
-})()
-
-/** Where a route's former addresses point now, built once — see `loadMoved`. */
-const moved = (() => {
-  let cache: Map<string, string> | undefined
-  return () => (cache ??= loadMoved())
-})()
-
-/** The addresses of the routes the quality pass rejects, built once — see `loadWithheld`. */
-const withheld = (() => {
-  let cache: Map<string, string> | undefined
-  return () => (cache ??= loadWithheld())
-})()
-
 /** One row of the browse index: enough to render a link, and nothing else. */
 export interface StationRow {
   slug: string
@@ -119,23 +93,6 @@ export interface PlaceIndex {
   count: number
 }
 
-/**
- * One kind's stations, and the place tree over them, built once each.
- *
- * Both are the same for every place page the prerender asks for, and
- * rebuilding the tree per page walked the whole catalogue once a page, which
- * put the first prerender past three seconds a page.
- */
-const memoByKind = <T,>(build: (kind: Kind) => T) => {
-  const cache = new Map<Kind, T>()
-  return (kind: Kind): T => {
-    let held = cache.get(kind)
-    if (!held) cache.set(kind, (held = build(kind)))
-    return held
-  }
-}
-const stationsOfKind = memoByKind((kind) => [...index().bySlug.values()].filter((s) => s.kind === kind))
-const trees = memoByKind((kind) => placeTree(stationsOfKind(kind)))
 /** Each place page's stations and child places, grouped once rather than filtered per page. */
 const children = memoByKind((kind) => {
   const out = new Map<string, { places: Place[]; stations: Station[] }>()
@@ -291,22 +248,17 @@ export type Resolved =
 export const resolvePath = createServerFn({ method: 'GET' })
   .validator((data: { kind: Kind; path: string }) => data)
   .handler(({ data: { kind, path } }): Resolved | undefined => {
-    const station = index().byPath.get(path)
-    if (station?.kind === kind) {
+    const hit = locate(kind, path)
+    if (hit?.page === 'station') {
+      const station = hit.station
       const guide = PASS_GUIDES.get(station.legacyId ?? station.id)
       return { page: 'station', station, nearby: nearbyRows(station), crumbs: crumbs(kind, path), ...(guide ? { guide } : {}) }
     }
-    const place = placeIndex(kind, path)
-    if (place) return { page: 'place', path, index: place }
-    const slug = path.slice(kindRoot(kind).length, -1)
-    const flat = !slug.includes('/') && index().bySlug.get(`${kind}/${slug}`)
-    if (flat) return { page: 'redirect', path: flat.path }
-    const now = moved().get(path)
-    if (now) return { page: 'redirect', path: now }
-    // Previously published routes can fail quality checks in a later release.
-    // Keep their addresses answerable through the nearest place page.
-    const gone = withheld().get(path)
-    return gone ? { page: 'redirect', path: nearestPlace(trees(kind), kind, gone) } : undefined
+    if (hit?.page === 'place') {
+      const place = placeIndex(kind, path)
+      return place ? { page: 'place', path, index: place } : undefined
+    }
+    return hit
   })
 
 /** One kind's share of the `/stations/` hub: its total and its biggest places. */

@@ -4,7 +4,7 @@ import { analyticsPages } from "./utils/analytics-pages.ts";
 import { proxyAnalytics } from "./utils/analytics-proxy.ts";
 import { serve } from "./utils/negotiate.ts";
 import { serveShareCard } from "./utils/serve-share-card.ts";
-import { isStationPath } from "./utils/station-paths.ts";
+import { routeToStations } from "./utils/station-paths.ts";
 
 declare const Response: typeof import("@cloudflare/workers-types").Response;
 declare const HTMLRewriter: typeof import("@cloudflare/workers-types").HTMLRewriter;
@@ -20,13 +20,14 @@ type Env = Parameters<typeof handle>[1] & {
 // the asset store, so the negotiation runs for prerendered pages too.
 export default {
   async fetch(request: Request, env: Env, ctx: Parameters<typeof handle>[2]) {
-    const url = new URL(request.url);
     // Station pages belong to the stations Worker; nothing else here sees them.
-    if (isStationPath(url.pathname)) return env.STATIONS.fetch(request);
+    const station = routeToStations(request, env.STATIONS);
+    if (station) return station;
 
     const analytics = proxyAnalytics(request, analyticsPages);
     if (analytics) return analytics;
 
+    const url = new URL(request.url);
     if (url.pathname === "/share-card")
       return serveShareCard(request, url, env.OG);
     const response = await serve(

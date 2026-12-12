@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { test } from "node:test";
-import { isStationPath, WEBSITE_TIDE_PAGES } from "./station-paths.ts";
+import {
+  isStationPath,
+  routeToStations,
+  WEBSITE_TIDE_PAGES,
+} from "./station-paths.ts";
 
 test("claims tide and current paths that are not this site's pages", () => {
   for (const p of [
@@ -40,4 +44,38 @@ test("lists every page this site has under /tides/", () => {
   const known: readonly string[] = WEBSITE_TIDE_PAGES;
   for (const name of names)
     if (name !== "index") assert.ok(known.includes(name), name);
+});
+
+test("hands station paths to the STATIONS binding and nothing else", async () => {
+  const seen: string[] = [];
+  const stations = {
+    fetch: async (request: Request) => {
+      seen.push(new URL(request.url).pathname);
+      return new Response("stations");
+    },
+  };
+  for (const p of ["/tides/ca/bc/victoria/", "/currents/", "/tides/en/"]) {
+    const response = routeToStations(
+      new Request(`https://openwaters.io${p}`),
+      stations,
+    );
+    assert.equal(await (await response)?.text(), "stations", p);
+  }
+  for (const p of [
+    "/tides",
+    "/tides/",
+    "/tides/harmonics/",
+    "/tides/stations/noaa/9447130",
+    "/ais/",
+  ])
+    assert.equal(
+      routeToStations(new Request(`https://openwaters.io${p}`), stations),
+      undefined,
+      p,
+    );
+  assert.deepEqual(seen, [
+    "/tides/ca/bc/victoria/",
+    "/currents/",
+    "/tides/en/",
+  ]);
 });
