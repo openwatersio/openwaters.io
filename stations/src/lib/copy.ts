@@ -1,6 +1,12 @@
 import { dayLabel, hhmm } from './format'
 import type { BundledStation, Station } from './station'
 
+/** What a kind is called as a section of the site: the crumb and page name for its index. */
+export const kindLabel = (kind: 'tide' | 'current') => (kind === 'tide' ? 'Tides' : 'Currents')
+
+/** The same kind as a collection of stations: a heading, a search group, a collection's name. */
+export const stationsLabel = (kind: 'tide' | 'current') => (kind === 'tide' ? 'Tide stations' : 'Current stations')
+
 // shortcut: Arran coverage is Beta-only; check App Store availability before removing this gate.
 export const requiresBeta = (stationId: string) => stationId === 'chs-arran-rapids'
 
@@ -49,8 +55,6 @@ export interface JoinedInView {
   day: Date
   /** Whether DFO's points in view fall on the reader's own station-local day. */
   today: boolean
-  /** Whether the 7-day table on screen shows rows marked CHS. */
-  rows: boolean
   /** Computed turns kept inside DFO's hours that are in view, named as the table names them, in lower case. */
   kept: { time: Date; what: string }[]
   /** Which eased stretches beside DFO's day are in view. */
@@ -85,7 +89,6 @@ export function refinedCredit(station: BundledStation, view: JoinedInView): stri
   const curve = dfo.whole
     ? view.today ? "Today's curve" : `The curve for ${date(dfo.from)}`
     : view.today ? `Today's curve ${hours}` : `The curve ${hours} on ${date(dfo.from)}`
-  const what = view.rows ? `${curve} and the rows marked CHS in the 7-day table` : curve
   const kept = view.kept.map((t) => `${t.what} at ${hhmm(t.time, tz)}`)
   const keptLine = kept.length
     ? ` The ${kept.length > 1 ? `${kept.slice(0, -1).join(', ')} and ${kept.at(-1)} are` : `${kept[0]} is`} computed.`
@@ -93,7 +96,7 @@ export function refinedCredit(station: BundledStation, view: JoinedInView): stri
   const side = before && after ? 'either side of' : before ? 'before' : after ? 'after' : undefined
   const ease = side ? ` The computed curve is eased onto CHS's for twelve hours ${side} its day.` : ''
   return (
-    `${what}: predictions ${CHS_PROVENANCE}${datum}, fetched from DFO by your browser.` +
+    `${curve}: predictions ${CHS_PROVENANCE}${datum}, fetched from DFO by your browser.` +
     `${keptLine}${ease} Everything else is ${provenance(station)}.`
   )
 }
@@ -102,9 +105,8 @@ export function refinedCredit(station: BundledStation, view: JoinedInView): stri
  * The caption sentence naming the table rows that are CHS's. Rendered only
  * once those rows exist, which is only ever in the reader's browser.
  */
-export function refinedRowsNote(station: BundledStation): string {
-  const datum = station.kind === 'tide' ? ', with heights above chart datum' : ''
-  return `Rows marked CHS are predictions ${CHS_PROVENANCE}${datum}, fetched from DFO by your browser.`
+export function refinedRowsNote(): string {
+  return `Rows marked CHS are predictions ${CHS_PROVENANCE}, fetched from DFO by your browser.`
 }
 
 /** Whose live readings the strip is drawing, and for Stillwell's, the credit lines it asks to be shown with them. */

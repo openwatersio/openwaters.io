@@ -36,13 +36,14 @@ describe('StationIndex', () => {
     const html = renderToStaticMarkup(
       <StationIndex
         kind="tide"
-        up={{ href: '/tides/us/', label: 'United States' }}
+        crumbs={[{ href: '/tides/', label: 'Tides' }, { href: '/tides/us/', label: 'United States' }]}
+        name="Washington"
         places={[{ href: '/tides/us/wa/', name: 'Washington', count: 1 }]}
         rows={[{ slug: 'oslo', name: 'Oslo', path: '/tides/no/oslo/' }]}
       />,
     )
     const hrefs = [...html.matchAll(/<a href="(\/tides\/[^"]*)"/g)].map((m) => m[1])
-    expect(hrefs).toEqual(['/tides/en/us/', '/tides/en/us/wa/', '/tides/en/no/oslo/'])
+    expect(hrefs).toEqual(['/tides/en/', '/tides/en/us/', '/tides/en/us/wa/', '/tides/en/no/oslo/'])
   })
 
   it('says nothing about live readings on a page with none', () => {
@@ -83,10 +84,8 @@ describe('StationIndex', () => {
     // `Elsewhere` than under every real heading combined.
     const inCountry = (country: string) =>
       loadCatalogue().filter((s) => s.kind === 'tide' && s.country === country)
-    // Both are place pages, which always carry the crumb up — and that is
-    // what keeps the tides explainer, with its own heading, off them.
-    const up = { href: '/tides/', label: 'Tide stations' }
-    const japan = renderToStaticMarkup(<StationIndex kind="tide" up={up} rows={inCountry('Japan').map(toRow)} />)
+    const crumbs = [{ href: '/tides/', label: 'Tides' }]
+    const japan = renderToStaticMarkup(<StationIndex kind="tide" crumbs={crumbs} rows={inCountry('Japan').map(toRow)} />)
     expect(japan).toContain('>Hokkaido</p>')
 
     // A subdivision page heads by water alone — the jurisdiction is its title.
@@ -94,17 +93,17 @@ describe('StationIndex', () => {
       .filter((s) => s.state === 'AK')
       .map((s) => ({ slug: s.slug, name: s.name, path: s.path, ...(s.region ? { region: s.region } : {}) }))
     expect(alaska.length).toBeGreaterThan(100)
-    expect(renderToStaticMarkup(<StationIndex kind="tide" up={up} rows={alaska} />)).not.toContain('</p><ul')
+    expect(renderToStaticMarkup(<StationIndex kind="tide" crumbs={crumbs} rows={alaska} />)).not.toContain('</p><ul')
   })
 
   it('labels the water without making it a heading', () => {
     // A heading per water put 93 H2s on Washington's page. Search engines read
     // headings as the page's outline, and 93 of them is no outline at all.
-    const up = { href: '/tides/us/', label: 'United States' }
+    const crumbs = [{ href: '/tides/', label: 'Tides' }, { href: '/tides/us/', label: 'United States' }]
     const washington = loadCatalogue()
       .filter((s) => s.kind === 'tide' && s.path.startsWith('/tides/us/wa/'))
       .map((s) => ({ slug: s.slug, name: s.name, path: s.path, ...(s.region ? { region: s.region } : {}) }))
-    const html = renderToStaticMarkup(<StationIndex kind="tide" up={up} title="Washington, United States" rows={washington} />)
+    const html = renderToStaticMarkup(<StationIndex kind="tide" crumbs={crumbs} name="Washington" rows={washington} />)
     expect(html).toContain('</p><ul')
     expect((html.match(/<h1/g) ?? []).length).toBe(1)
     expect(html).not.toContain('<h2')

@@ -15,10 +15,6 @@ export function slackwaterUrl(path: string, placement: string): string {
   return url.toString()
 }
 
-/** The listing's minimum OS for iPhone and iPad, which install buttons state. */
-export const MINIMUM_IOS = '26'
-export const REQUIREMENT = `Requires iOS ${MINIMUM_IOS} or later.`
-
 /** Joining this Google Group is how Android testers get Play test builds. */
 export const ANDROID_TESTERS = 'https://groups.google.com/g/slackwater-android-testers'
 

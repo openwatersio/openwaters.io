@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { kindLabel } from './copy'
 import { loadCatalogue, loadMoved, loadWithheld } from './catalogue'
 import { bearing, distanceNm, nearby } from './nearby'
 import { PASS_GUIDES, type PassGuide } from './passes'
@@ -102,15 +103,13 @@ export interface Crumb {
 export interface PlaceIndex {
   /** The place this page is of, short — "Washington". Absent on the worldwide index, which is of no place. */
   name?: string
-  /** The same place with its country, for the heading — "Washington, United States". */
+  /** The same place with its country — "Washington, United States". It feeds the `<title>`, the description and the CollectionPage name; the heading shows `name`. */
   title?: string
-  /** The page one level up, resolved here because only this side knows the names. */
-  up?: Crumb
   /** Every page above this one, from the kind's index down. Empty on the index itself. */
   crumbs: Crumb[]
   /** Who published the predictions under this page, most stations first. */
   sources: string[]
-  /** The same place's page for the other kind, where it has one. */
+  /** The same place's page for the other kind, where it has one; the other kind's index, on this kind's. */
   other?: { href: string; count: number }
   /** Pages below this one. Empty on a page that holds stations and nothing else. */
   places: PlaceLink[]
@@ -178,14 +177,12 @@ const sources = memoByKind((kind) => {
 
 const otherKind = (kind: Kind): Kind => (kind === 'tide' ? 'current' : 'tide')
 
-const rootLabel = (kind: Kind) => (kind === 'tide' ? 'Tide stations' : 'Current stations')
-
 /** The pages above `path`, from the kind's index down to its parent. */
 function crumbs(kind: Kind, path: string): Crumb[] {
   const tree = trees(kind)
   const out: Crumb[] = []
   for (let p = parentPath(path); tree.has(p); p = parentPath(p)) out.unshift({ href: p, label: tree.get(p)!.name })
-  return [{ href: kindRoot(kind), label: rootLabel(kind) }, ...out]
+  return [{ href: kindRoot(kind), label: kindLabel(kind) }, ...out]
 }
 
 /**
@@ -211,11 +208,14 @@ function placeIndex(kind: Kind, path: string): PlaceIndex | undefined {
   const tally = sources(kind).get(path) ?? new Map<string, number>()
   const there = kindRoot(otherKind(kind)) + path.slice(kindRoot(kind).length)
   const other = root ? undefined : trees(otherKind(kind)).get(there)
+  const elsewhere = root
+    ? { href: kindRoot(otherKind(kind)), count: stationsOfKind(otherKind(kind)).length }
+    : other && { href: other.path, count: other.count }
   return {
-    ...(place ? { name: place.name, title: place.title, up: trail.at(-1) } : {}),
+    ...(place ? { name: place.name, title: place.title } : {}),
     crumbs: trail,
     sources: [...tally].sort(([, a], [, b]) => b - a).map(([name]) => name),
-    ...(other ? { other: { href: other.path, count: other.count } } : {}),
+    ...(elsewhere ? { other: elsewhere } : {}),
     places: below.places
       .map((p) => ({ href: p.path, name: p.name, count: p.count, ...(p.continent ? { continent: p.continent } : {}) }))
       .sort(byName),

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { covers, creditLines, liveSource, restingPlace, StationPage, stripAnchor } from './StationPage'
 import { loadCatalogue } from '#/lib/catalogue'
-import { dayStart } from '#/lib/format'
+import { dayLabel, dayStart } from '#/lib/format'
 import { fetchPortTides, gateEvents, signedSamples } from '#/lib/iwls'
 import gateFixture from '#/lib/__fixtures__/iwls.json' with { type: 'json' }
 import portFixture from '#/lib/__fixtures__/iwls-ports.json' with { type: 'json' }
@@ -80,7 +80,7 @@ describe('StationPage for a CHS station', () => {
 
   it('still offers the app, which is why these pages exist', () => {
     expect(html).toContain('https://apps.apple.com/app/slackwater-tides-current/id6813654837')
-    expect(html).toContain('Requires iOS 26 or later.')
+    expect(html).not.toContain('Requires iOS')
   })
 
   it('offers Arran coverage through the beta rather than the App Store', () => {
@@ -173,6 +173,10 @@ describe('StationPage once a CHS-only day has arrived', () => {
       // would be a precise claim and a false one.
       expect(html).toContain('Chart datum · published by the Canadian Hydrographic Service')
       expect(html).not.toMatch(/LLWLT|MLLW|LAT datum/)
+    })
+
+    it('qualifies its times in Station facts', () => {
+      expect(html).toContain('Every time on this page is local to')
     })
 
     it('claims no computation', () => {
@@ -382,11 +386,12 @@ describe('StationPage for a computed port with a CHS layer', () => {
     /** Each table row as [day, what, time, value, marked]. */
     const rows = (html: string) => {
       const table = html.match(/<table[\s\S]*?<\/table>/)![0]
-      return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].slice(1).map(([, attrs, row]) => {
-        const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, c]) => c)
+      return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].filter(([, , row]) => row.includes('<time')).map(([, attrs, row]) => {
+        const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, c]) => c.replace(/<[^>]+>/g, '').replace(/CHS$/, '').trim())
         const marked = /data-source="chs"/.test(attrs) && />CHS<\/span>/.test(row)
-        const text = cells.map((c) => c.replace(/<[^>]+>/g, '').replace(/CHS$/, '').trim())
-        return [...text, marked] as [string, string, string, string, boolean]
+        const day = dayLabel(new Date(row.match(/dateTime="([^"]+)"/)![1]), 'America/Vancouver')
+        const what = cells[2].replace(/^\S+\s/, '')
+        return [day, what[0] + what.slice(1).toLowerCase(), cells[0], cells[1], marked] as [string, string, string, string, boolean]
       })
     }
     const today = 'Tue 1 Sep 2026'
@@ -425,12 +430,16 @@ describe('StationPage for a computed port with a CHS layer', () => {
 
     it('say which numbers are whose, in the table and under the chart', () => {
       const caption = layered.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)![1]
-      expect(caption).toContain('Rows marked CHS are predictions published by the Canadian Hydrographic Service')
-      expect(caption).toContain('above chart datum')
+      expect(caption).not.toMatch(/CHS|datum|local to/)
+      const facts = layered.slice(layered.indexOf('Station facts'))
+      expect(facts).toContain('predictions published by the Canadian Hydrographic Service')
+      // The note is said once, and it prints: the printed table carries the marks.
+      expect(layered.match(/rows marked CHS/gi)).toHaveLength(1)
+      expect(layered).toMatch(/<p class="mt-3 text-sm text-sw-steel\/70">Rows marked CHS/)
       // The recorded day is a UTC day, so DFO's samples end at 17:00 local
       // and the credit names exactly those hours.
       expect(layered.replaceAll('&#x27;', "'")).toContain(
-        "Today's curve from 00:00 to 17:00 and the rows marked CHS in the 7-day table: predictions published by the Canadian Hydrographic Service",
+        "Today's curve from 00:00 to 17:00: predictions published by the Canadian Hydrographic Service",
       )
       expect(layered.replaceAll('&#x27;', "'")).toContain(
         "fetched from DFO by your browser. The computed curve is eased onto CHS's for twelve hours either side of its day. " +
@@ -458,7 +467,7 @@ describe('StationPage for a computed port with a CHS layer', () => {
       const cut = new Date('2026-09-01T13:00:00Z').getTime()
       const short = { ...refined, samples: refined.samples.filter((s) => s.time.getTime() <= cut) }
       const page = renderToStaticMarkup(<StationPage station={victoria} now={now} live refined={short} />).replaceAll('&#x27;', "'")
-      expect(page).toContain("Today's curve from 00:00 to 06:00 and the rows marked CHS")
+      expect(page).toContain("Today's curve from 00:00 to 06:00: predictions")
     })
 
     it('stop calling DFO’s day today once the reader’s day has moved on', async () => {
@@ -515,11 +524,21 @@ describe('StationPage for a bundled tide station', () => {
     expect(html).not.toMatch(/<h1[^>]*>[^<]*tide times/i)
   })
 
-  it('walks a breadcrumb of real pages, Open Waters first, then the tide root', () => {
+  it('walks a breadcrumb of links to the pages above, without Open Waters or the page itself', () => {
     const trail = html.match(/<nav aria-label="Breadcrumb"[\s\S]*?<\/nav>/)![0]
     const hrefs = [...trail.matchAll(/href="([^"]*)"/g)].map((m) => m[1])
-    expect(hrefs.slice(0, 2)).toEqual(['https://openwaters.io/', '/tides/en/'])
-    expect(trail).toContain('>Open Waters</a>')
+    expect(hrefs).toEqual(['/tides/en/'])
+    expect(trail).not.toContain('Open Waters')
+    expect(trail).not.toContain('aria-current')
+    expect(trail).not.toContain('Seattle')
+  })
+
+  it('lists every crumb it is given, as links only', () => {
+    const crumbs = [{ href: '/tides/', label: 'Tides' }, { href: '/tides/us/', label: 'United States' }, { href: '/tides/us/wa/', label: 'Washington' }]
+    const page = renderToStaticMarkup(<StationPage station={seattle} now={now} crumbs={crumbs} />)
+    const trail = page.match(/<nav aria-label="Breadcrumb"[\s\S]*?<\/nav>/)![0]
+    expect([...trail.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1])).toEqual(['Tides', 'United States', 'Washington'])
+    expect(trail.match(/<li/g)).toHaveLength(3)
   })
 
   it('draws one strip and no day pager', () => {
@@ -556,7 +575,7 @@ describe('StationPage for a bundled tide station', () => {
     // Still no claim about the reader's present.
     expect(strip(shared)).not.toMatch(/Today|Return to now/)
     // The table starts on the shared moment's day.
-    expect(shared).toContain('Sat 12 Sep 2026 through Fri 18 Sep 2026.')
+    expect(shared).toContain('Sat 12 Sep 2026 through Fri 18 Sep 2026</caption>')
   })
 
   it('serves the tiles with no reading, since the page we serve has no moment', () => {
@@ -603,7 +622,22 @@ describe('StationPage for a bundled tide station', () => {
   it('tables a week of highs and lows, grouped by day', () => {
     expect(html).toContain('<table')
     expect(html).toContain('Tide times for the next 7 days')
-    for (let d = 11; d <= 17; d++) expect(html).toContain(`${d} Sep 2026`)
+    const heads = [...html.matchAll(/<th[^>]*scope="rowgroup"/g)]
+    expect(heads).toHaveLength(7)
+    for (let d = 11; d <= 17; d++) expect(html).toContain(`Sep ${d}<`)
+    expect(html).toMatch(/Fri 11 Sep 2026 through Thu 17 Sep 2026/)
+  })
+
+  it('highlights and names today only once the reader has a clock, or the instant is fixed', () => {
+    const served = renderToStaticMarkup(<StationPage station={seattle} now={now} />)
+    expect(served).not.toMatch(/<tr[^>]*aria-current/)
+    expect(served).not.toMatch(/>Today</)
+    const live = renderToStaticMarkup(<StationPage station={seattle} now={now} live />)
+    expect(live.match(/<tr[^>]*aria-current="true"/g)).toHaveLength(1)
+    expect(live).toMatch(/>Today</)
+    const shared = renderToStaticMarkup(<StationPage station={seattle} now={now} selectedAt={new Date('2026-09-13T20:00:00Z')} />)
+    expect(shared.match(/<tr[^>]*aria-current="true"/g)).toHaveLength(1)
+    expect(shared).not.toMatch(/>Today</)
   })
 
   it.each([
@@ -615,12 +649,10 @@ describe('StationPage for a bundled tide station', () => {
     const caption = table.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)?.[1]
     expect(caption).toContain(firstDay)
     expect(caption).toContain(lastDay)
-    expect(caption).toContain('America/Los_Angeles')
-    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].slice(1)
+    expect(page.slice(page.indexOf('Station facts'))).toContain('America/Los_Angeles')
+    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].filter(([, row]) => row.includes('<time'))
     expect(rows.length).toBeGreaterThan(0)
     for (const [, row] of rows) {
-      const date = row.match(/<td[^>]*>(.*?)<\/td>/)![1]
-      expect(date).toMatch(/\w{3} \d{1,2} \w{3} 202[67]/)
       const time = row.match(/<time dateTime="([^"]+)"[^>]*>(\d{2}:\d{2})<\/time>/)
       expect(time).not.toBeNull()
       const local = new Date(time![1]).toLocaleTimeString('en-CA', {
@@ -638,6 +670,20 @@ describe('StationPage for a bundled tide station', () => {
     }} now={now} />)
     expect(andenes).toContain('Harmonic constituents from Kartverket / Norwegian Mapping Authority, Hydrographic Service')
     expect(andenes).toContain('Source: © Kartverket. Licensed CC BY 4.0.')
+  })
+
+  it('keeps the table caption to the dates and says the rest once under Station facts', () => {
+    const caption = html.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)![1]
+    expect(caption).toMatch(/^[^.]*\d{4} through [^.]*\d{4}$/)
+    expect(caption).not.toMatch(/local to|Heights|CHS|datum/)
+    const facts = html.slice(html.indexOf('Station facts'))
+    expect(facts).toContain('America/Los_Angeles')
+    expect(facts).toContain('Every time on this page is local to Seattle')
+    expect(facts).toContain('Heights in feet')
+    expect(html.match(/MLLW/g)).toHaveLength(1)
+    expect(html.match(/America\/Los_Angeles/g)).toHaveLength(1)
+    // Computed pages mark no CHS rows, so there is nothing to explain.
+    expect(html).not.toContain('Rows marked CHS')
   })
 
   it('states the datum under Station facts, not under the curve', () => {
@@ -692,10 +738,11 @@ describe('StationPage for a bundled current station', () => {
     expect(served).not.toMatch(/\bin \d+[hm]/)
   })
 
-  it('sends a reader who meets the slack table to the slack water guide', () => {
+  it('sends a reader of the slack table to the slack water guide, from Station facts', () => {
     const html = renderToStaticMarkup(<StationPage station={station} now={actualNow} />)
     const table = html.match(/<table[\s\S]*?<\/table>/)![0]
-    expect(table).toContain('href="https://slackwater.xyz/learn/slack-water/?utm_source=openwaters.io&amp;utm_medium=referral&amp;utm_content=station-table"')
+    expect(table).not.toContain('learn/slack-water')
+    expect(html.slice(html.indexOf('Station facts'))).toContain('href="https://slackwater.xyz/learn/slack-water/?utm_source=openwaters.io&amp;utm_medium=referral&amp;utm_content=station-table"')
   })
 
   it('names a subordinate current table reduction in the station facts', () => {
@@ -724,9 +771,9 @@ describe("the 7-day table at the seam where CHS's day meets the computed rows", 
     <StationPage station={SEAM_PORT} now={SEAM_DAY.start} selectedAt={SEAM_DAY.start} live refined={SEAM_DAY} />,
   )
   const table = page.match(/<table[\s\S]*?<\/table>/)![0]
-  const rows = [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].slice(1).map(([, attrs, row]) => ({
+  const rows = [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].filter(([, , row]) => row.includes('<time')).map(([, attrs, row]) => ({
     time: Date.parse(row.match(/<time dateTime="([^"]+)"/)![1]),
-    what: row.match(/<td[^>]*>[^<]*<\/td><td[^>]*>([^<]*)<\/td>/)![1],
+    what: row.includes('HIGH') ? 'High' : 'Low',
     value: row.match(/(-?[\d.]+) ft/)?.[1],
     chs: /data-source="chs"/.test(attrs),
   }))
@@ -780,7 +827,7 @@ describe('the 7-day table at a midnight seam', () => {
       <StationPage station={MIDNIGHT_PORT} now={selectedAt} selectedAt={selectedAt} live refined={refined} />,
     )
     const table = page.match(/<table[\s\S]*?<\/table>/)![0]
-    return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].slice(1).map(([, attrs, row]) => ({
+    return [...table.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].filter(([, , row]) => row.includes('<time')).map(([, attrs, row]) => ({
       time: Date.parse(row.match(/<time dateTime="([^"]+)"/)![1]),
       value: row.match(/(-?[\d.]+) ft/)?.[1],
       chs: /data-source="chs"/.test(attrs),
