@@ -8,7 +8,7 @@ const render = (kind: 'tide' | 'current', index: Partial<PlaceIndex>) =>
   renderToStaticMarkup(
     <Directory
       kind={kind}
-      page={{ page: 'place', lang: 'en', path: '/', index: { crumbs: [], sources: [], places: [], rows: [], count: 3, ...index } } as never}
+      page={{ page: 'place', lang: 'en', path: kind === 'tide' ? '/tides/' : '/currents/', index: { crumbs: [], sources: [], places: [], rows: [], count: 3, ...index } } as never}
     />,
   )
 
@@ -29,7 +29,7 @@ describe('listing pages', () => {
       other: { href: '/currents/us/ma/', count: 2 },
     })
     expect(crumbText(html)).toBe('Tides › United States')
-    expect(html).not.toContain('aria-current')
+    expect(trail(html)).not.toContain('aria-current')
     expect(/<h1[^>]*>Massachusetts<\/h1>/.test(html)).toBe(true)
   })
 

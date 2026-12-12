@@ -124,6 +124,7 @@ export function Directory({ kind, page }: { kind: Kind; page: Page }) {
         kind={kind}
         lang={page.lang}
         name={name}
+        path={page.path}
         crumbs={crumbs}
         places={places}
         rows={rows}

@@ -2,9 +2,10 @@ import type { ReactNode } from 'react'
 import { kindLabel, stationsLabel } from '#/lib/copy'
 import type { Crumb, PlaceLink, StationRow } from '#/lib/catalogue-server'
 import { UNPLACED } from '#/lib/places'
-import { DEFAULT_LANG, localPath, type Lang } from '#/lib/site'
+import { DEFAULT_LANG, LANGS, localPath, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { Breadcrumb } from './Breadcrumb'
+import { LanguageMenu } from './LanguageMenu'
 import { SearchBar } from './SearchBar'
 import { SlackwaterCta } from './SlackwaterCta'
 
@@ -78,6 +79,7 @@ export function StationIndex({
   rows,
   places = [],
   name,
+  path,
   crumbs = [],
   subtitle,
   sources = [],
@@ -87,6 +89,8 @@ export function StationIndex({
   lang?: Lang
   rows: StationRow[]
   places?: PlaceLink[]
+  /** The place's database path, for the language menu. Absent on a kind's index. */
+  path?: string
   /** The place's own name, for the heading and the last crumb. Absent on a kind's index. */
   name?: string
   /** Every page above this one, from the kind's index down. */
@@ -103,6 +107,7 @@ export function StationIndex({
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-4 sm:px-6">
       <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: kindLabel(kind) }]}>
         <SearchBar lang={lang} initial={name ?? ''} />
+        <LanguageMenu lang={lang} path={path ?? (kind === 'tide' ? '/tides/' : '/currents/')} available={LANGS} />
       </Breadcrumb>
       <h1 className="mt-8 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
       {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}

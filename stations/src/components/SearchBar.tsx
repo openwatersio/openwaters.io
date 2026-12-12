@@ -110,7 +110,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
     <div
       ref={wrapper}
       role={ready ? 'search' : undefined}
-      className="relative w-full sm:ml-auto sm:w-72 print:hidden"
+      className="relative order-last w-full sm:order-none sm:ml-auto sm:w-72 print:hidden"
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !open) return
         setOpen(false)

@@ -38,12 +38,13 @@ describe('StationIndex', () => {
         kind="tide"
         crumbs={[{ href: '/tides/', label: 'Tides' }, { href: '/tides/us/', label: 'United States' }]}
         name="Washington"
+        path="/tides/us/wa/"
         places={[{ href: '/tides/us/wa/', name: 'Washington', count: 1 }]}
         rows={[{ slug: 'oslo', name: 'Oslo', path: '/tides/no/oslo/' }]}
       />,
     )
     const hrefs = [...html.matchAll(/<a href="(\/tides\/[^"]*)"/g)].map((m) => m[1])
-    expect(hrefs).toEqual(['/tides/en/', '/tides/en/us/', '/tides/en/us/wa/', '/tides/en/no/oslo/'])
+    expect(hrefs).toEqual(['/tides/en/', '/tides/en/us/', '/tides/en/us/wa/', '/tides/en/us/wa/', '/tides/en/no/oslo/'])
   })
 
   it('says nothing about live readings on a page with none', () => {
@@ -107,5 +108,17 @@ describe('StationIndex', () => {
     expect(html).toContain('</p><ul')
     expect((html.match(/<h1/g) ?? []).length).toBe(1)
     expect(html).not.toContain('<h2')
+  })
+
+  it('ends the breadcrumb row with a language menu for the place', () => {
+    const html = renderToStaticMarkup(<StationIndex kind="tide" path="/tides/us/wa/" name="Washington" crumbs={[{ href: '/tides/', label: 'Tides' }]} rows={[]} />)
+    const row = /<div class="[^"]*border-b border-sw-steel\/20.*?<\/details>/s.exec(html)![0]
+    expect(row.indexOf('<details')).toBeGreaterThan(row.indexOf('all tides'))
+    expect(row).toContain('href="/tides/en/us/wa/"')
+  })
+
+  it('falls back to the kind root without a path', () => {
+    const html = renderToStaticMarkup(<StationIndex kind="current" rows={[]} />)
+    expect(/<details.*?<\/details>/s.exec(html)![0]).toContain('href="/currents/en/"')
   })
 })

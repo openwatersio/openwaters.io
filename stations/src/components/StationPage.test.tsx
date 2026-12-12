@@ -62,7 +62,7 @@ describe('StationPage for a CHS station', () => {
   })
 
   it('draws no curve', () => {
-    expect(html).not.toContain('<svg')
+    expect(html.replace(/<details.*?<\/details>/s, '')).not.toContain('<svg')
   })
 
   it('links the slack water guide without a slack table to sit beside', () => {
@@ -130,7 +130,7 @@ describe('StationPage offers the CHS curve without fetching anything itself', ()
     // The licensing rule, and the one that did not move: nothing we serve may
     // contain a CHS prediction. Fetching on load changes who starts the
     // request, not who serves the numbers.
-    expect(html).not.toContain('<svg')
+    expect(html.replace(/<details.*?<\/details>/s, '')).not.toContain('<svg')
     expect(html).not.toContain('published by the Canadian Hydrographic Service')
   })
 })
@@ -270,7 +270,7 @@ describe('StationPage for a CHS tide port', () => {
   it('prerenders no curve, exactly as a gate does not', () => {
     // The licensing rule does not care which kind of water it is: nothing we
     // serve may contain a CHS prediction.
-    expect(html).not.toContain('<svg')
+    expect(html.replace(/<details.*?<\/details>/s, '')).not.toContain('<svg')
     expect(html).not.toMatch(/Chart datum|published by the Canadian/)
   })
 
@@ -1225,5 +1225,23 @@ describe('liveSource for a NOAA station', () => {
       expect(html).not.toContain('Live readings')
       expect(html).not.toContain('water levels service')
     })
+  })
+})
+
+describe('the language menu on a station page', () => {
+  const at = new Date('2026-09-01T12:00:00Z')
+  const menu = (html: string) => /<details.*?<\/details>/s.exec(html)![0]
+
+  it('ends the breadcrumb row, after the search bar', () => {
+    const html = renderToStaticMarkup(<StationPage station={dodd} now={at} />)
+    const row = /<div class="[^"]*border-b border-sw-steel\/20.*?<\/details>/s.exec(html)![0]
+    expect(row.indexOf('all tides'), 'the search bar').toBeGreaterThan(-1)
+    expect(row.indexOf('<details')).toBeGreaterThan(row.indexOf('all tides'))
+  })
+
+  it('links the station page in each language, never an instant', () => {
+    const html = renderToStaticMarkup(<StationPage station={dodd} now={at} selectedAt={at} />)
+    expect(menu(html)).toContain('href="/currents/en/ca/bc/dodd-narrows/"')
+    expect(menu(html)).not.toMatch(/href="[^"]*\d{4}-?\d\d/)
   })
 })

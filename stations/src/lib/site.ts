@@ -6,6 +6,10 @@ export const SLACKWATER_SITE = 'https://slackwater.xyz'
 export const LANGS = ['en'] as const
 export type Lang = (typeof LANGS)[number]
 export const DEFAULT_LANG: Lang = 'en'
+/** The cookie that remembers the reader's chosen language; the redirect for addresses without one reads it. */
+export const LANG_COOKIE = 'ow-lang'
+/** Each language's own name, as the language menu lists it. */
+export const LANG_NAMES: Record<Lang, string> = { en: 'English' }
 /** Prefix for every URL that is not a page: built assets, preview images, the station index. */
 export const APP_BASE = '/tides/_app/'
 /** False until launch. Drives the noindex header and meta tag. */

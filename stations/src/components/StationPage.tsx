@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedCallback } from '@slackwater/react'
 import { NearbyMap } from './NearbyMap'
+import { LanguageMenu } from './LanguageMenu'
 import { SearchBar } from './SearchBar'
 import { STRIP_AFTER_HOURS, STRIP_BEFORE_HOURS, StationStrip, drawsLive } from './StationStrip'
 import { StationTiles, useMomentStore, type MomentStore } from './StationTiles'
@@ -15,7 +16,7 @@ import { slackwaterUrl } from '#/lib/links'
 import { Breadcrumb } from './Breadcrumb'
 import { Schedule, scheduleRows, type ScheduleRow, type Turns } from './Schedule'
 import { SlackwaterCta } from './SlackwaterCta'
-import { DEFAULT_LANG, localPath, pageUrl, type Lang } from '#/lib/site'
+import { DEFAULT_LANG, LANGS, localPath, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
 import type { PassGuide } from '#/lib/passes'
 import { findEvents, tideExtremes, type Sample } from '#/lib/predict'
@@ -255,7 +256,10 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
  * out, since the header links home and the heading names the station.
  */
 function StationCrumbs({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
-  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]}><SearchBar lang={lang} initial={station.name} /></Breadcrumb>
+  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]}>
+      <SearchBar lang={lang} initial={station.name} />
+      <LanguageMenu lang={lang} path={station.path} available={LANGS} />
+    </Breadcrumb>
 }
 
 /** The kind's index, as a database path like every crumb; the breadcrumb and Nearby list localize it. */
