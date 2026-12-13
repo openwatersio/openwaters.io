@@ -10,13 +10,13 @@ import SkyDome from "../../components/sky/SkyDome";
 
 const REPO = "https://github.com/openwatersio/almanac";
 const PERFORMANCE = `${REPO}#performance`;
-const VERSION = "0.12.1";
+const VERSION = "0.16.0";
 const explore = [
   {
     href: "/sky/planets/",
     icon: "mdi:orbit",
     title: "Planets",
-    body: "Seven planets through tonight's sky, and linked orbital and sky views that explain retrograde motion.",
+    body: "Find planet parades above your horizon, follow retrograde motion and measure how closely planets group around the Sun.",
     cta: "Explore the planets",
   },
   {
@@ -49,7 +49,7 @@ const features = [
   {
     icon: "mdi:weather-night",
     title: "Sun, Moon, planets and eclipses",
-    body: "Positions, rise and set, all three twilights, any Sun altitude for golden and blue hour, upper and lower transits, moon phase, illumination and tilt, all eight planets, lunar and local solar eclipses with contact times, every solar eclipse on Earth with its central line, and alt/az for any star you give a catalog position.",
+    body: "Positions, rise and set, all three twilights, any Sun altitude for golden and blue hour, upper and lower transits, moon phase, illumination and tilt, planet parades and Sun-centered alignments, lunar and local solar eclipses with contact times, every solar eclipse on Earth with its central line, and alt/az for any star you give a catalog position.",
   },
   {
     icon: "mdi:target",
@@ -356,7 +356,7 @@ for (event in sunEvents(now, tomorrow, observer)) {
                 Add Almanac as a Gradle source dependency for JVM or Android
                 (API 26 and up). Follow the{" "}
                 <a
-                  href={`${REPO}/tree/main/kotlin#readme`}
+                  href={`${REPO}/tree/v${VERSION}/kotlin#readme`}
                   class="text-accent hover:underline"
                 >
                   Kotlin setup instructions

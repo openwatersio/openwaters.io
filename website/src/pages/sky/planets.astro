@@ -6,15 +6,18 @@ import Icon from "../../components/Icon.astro";
 import PlanetTonight from "../../components/sky/PlanetTonight";
 import PlanetWander from "../../components/sky/PlanetWander";
 import SolarSystem from "../../components/sky/SolarSystem";
-const tonightCode = `import { planetAltAz, planetEvents, planetIllumination } from '@openwaters/almanac';
+const tonightCode = `import { planetAltAz, planetEvents, planetParades } from '@openwaters/almanac';
 
+// The evening of February 28 on the Salish Sea.
 const observer = { latitudeDeg: 48.5, longitudeDeg: -123 };
-const start = new Date('2026-10-10T02:00:00Z');
-const end = new Date('2026-10-10T15:00:00Z');
-for (const planet of ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const) {
-  console.log(planet, planetAltAz(planet, start, observer));
-  console.log(planetIllumination(planet, start).magnitude);
-  console.log(planetEvents(planet, start, end, observer));
+const start = new Date('2026-02-28T17:00:00-08:00');
+const end = new Date('2026-03-01T07:00:00-08:00');
+for (const window of planetParades(start, end, observer, 6, -6)) {
+  console.log(window.startUtc, window.endUtc, window.representativeTime);
+  for (const { planet, magnitude } of window.planets) {
+    console.log(planet, magnitude, planetAltAz(planet, window.representativeTime, observer));
+    console.log(planetEvents(planet, start, end, observer));
+  }
 }`;
 const wanderCode = `import { planetHeliocentricPosition, planetPosition } from '@openwaters/almanac';
 
@@ -32,7 +35,7 @@ for (let day = 0; day <= 181; day++) {
 
 <MainLayout
   title="Planets · Almanac"
-  description="Explore the planets through tonight's sky and see how Earth's motion produces retrograde loops, computed offline by Almanac."
+  description="Find planet parades for your location, see why planets appear to move backwards and measure planetary alignments around the Sun with Almanac."
 >
   <Container class="py-16">
     <div class="mx-auto max-w-4xl">
@@ -50,13 +53,13 @@ for (let day = 0; day <= 181; day++) {
         <h1 class="mb-0">Planets</h1>
       </div>
       <div class="text-lead mt-2 mb-4">
-        Tonight's sky and the wandering planets
+        Planet parades, retrograde motion and alignments
       </div>
       <div class="prose prose-xl mb-10 max-w-none">
         <p>
-          Find Mercury, Venus, Mars, Jupiter, Saturn, Uranus, and Neptune above
-          your horizon, then step back to see why their paths sometimes reverse.
-          Every position here is Almanac running in your browser.
+          Several planets can share your night sky even when they're far apart
+          around the Sun. Compare the view from Earth with a view from above the
+          solar system. Almanac calculates both in your browser.
         </p>
       </div>
       <section
@@ -69,9 +72,10 @@ for (let day = 0; day <= 181; day++) {
             Planets tonight
           </h2>
           <p class="text-fg-muted">
-            Follow seven planets from sunset to sunrise. Choose a place and
-            evening date, select a planet, and scrub through the night to find
-            its altitude and direction.
+            A parade starts when enough planets are above your horizon and the
+            Sun is low enough. Choose how many planets and how dark the sky
+            should be. Scrub through the night to track any of the seven
+            planets.
           </p>
         </div>
         <PlanetTonight client:only="react">
@@ -120,8 +124,9 @@ for (let day = 0; day <= 181; day++) {
             The solar system in motion
           </h2>
           <p class="text-fg-muted">
-            Thirty years, eight planets, one Sun. Scrub through the years or
-            press Play to watch each planet circle at its own pace.
+            Select planets to measure the smallest arc that contains them as
+            seen from the Sun. Scrub through thirty years or press Play to see
+            the arc widen and narrow as the planets orbit.
           </p>
         </div>
         <SolarSystem client:load />
@@ -131,14 +136,18 @@ for (let day = 0; day <= 181; day++) {
           </summary>
           <CodeBlock
             class="mt-4"
-            code={`import { planetHeliocentricPosition } from '@openwaters/almanac';
+            code={`import { planetHeliocentricAlignment, planetHeliocentricPosition } from '@openwaters/almanac';
 
-const time = new Date('2026-01-01T00:00:00Z');
-for (const planet of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const) {
+const time = new Date('2037-12-08T00:00:00Z');
+const planets = ['mercury', 'venus', 'earth', 'mars'] as const;
+const arc = planetHeliocentricAlignment(planets, time);
+// Follow increasing longitude, even when the arc crosses 0°.
+console.log(arc.startLongitudeDeg, arc.endLongitudeDeg, arc.spreadDeg);
+
+for (const planet of planets) {
   console.log(planet, planetHeliocentricPosition(planet, time));
 }
-// Sun-centered vectors in AU, in the fixed J2000 equatorial frame.
-// Update the date to move all eight planets together.`}
+// Positions are J2000 equatorial vectors in AU. The arc is ecliptic.`}
           />
         </details>
       </section>

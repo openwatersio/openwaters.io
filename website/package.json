@@ -27,7 +27,7 @@
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@iconify-json/mdi": "^1.2.3",
-    "@openwaters/almanac": "^0.15.0",
+    "@openwaters/almanac": "^0.16.0",
     "@openwaters/seascape": "^0.4.0",
     "@slackwater/api": "^1.0.0-beta.6",
     "@slackwater/database": "^1.0.1-beta.20261107",
