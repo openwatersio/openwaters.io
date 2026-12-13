@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { DEVELOPER_LINKS } from '#/components/StationIndex'
 import { Directory, loadDirectory } from '../routes/-directory'
 
 // The lookup is a server function, which needs a Start server context a unit
@@ -17,8 +18,14 @@ function internalHrefs(html: string): string[] {
   return [...html.matchAll(/\b(?:href|src)="(\/(?!\/)[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, '&'))
 }
 
+/** The kind roots' "For developers" links go to the website's own pages, on purpose. */
+const WEBSITE_LINKS: string[] = Object.values(DEVELOPER_LINKS).flatMap((links) => links.map((l) => l.href))
+
 const insideFolder = (href: string) =>
-  href.startsWith('/tides/en/') || href.startsWith('/currents/en/') || href.startsWith('/tides/_app/')
+  href.startsWith('/tides/en/') ||
+  href.startsWith('/currents/en/') ||
+  href.startsWith('/tides/_app/') ||
+  WEBSITE_LINKS.includes(href)
 
 const render = async (kind: 'tide' | 'current', splat: string | undefined) =>
   renderToStaticMarkup(createElement(Directory, { kind, page: await loadDirectory(kind, 'en', splat) }))

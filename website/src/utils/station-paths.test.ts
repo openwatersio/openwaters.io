@@ -17,14 +17,14 @@ test("claims tide and current paths that are not this site's pages", () => {
     "/currents/us/wa/",
     "/tides/en",
     "/tides/en/",
+    "/tides",
+    "/tides/",
   ])
     assert.equal(isStationPath(p), true, p);
 });
 
 test("keeps this site's own pages", () => {
   for (const p of [
-    "/tides",
-    "/tides/",
     "/tides/harmonics",
     "/tides/harmonics/",
     "/tides/database/",
@@ -54,7 +54,12 @@ test("hands station paths to the STATIONS binding and nothing else", async () =>
       return new Response("stations");
     },
   };
-  for (const p of ["/tides/ca/bc/victoria/", "/currents/", "/tides/en/"]) {
+  for (const p of [
+    "/tides/ca/bc/victoria/",
+    "/currents/",
+    "/tides/en/",
+    "/tides/",
+  ]) {
     const response = routeToStations(
       new Request(`https://openwaters.io${p}`),
       stations,
@@ -62,8 +67,6 @@ test("hands station paths to the STATIONS binding and nothing else", async () =>
     assert.equal(await (await response)?.text(), "stations", p);
   }
   for (const p of [
-    "/tides",
-    "/tides/",
     "/tides/harmonics/",
     "/tides/stations/noaa/9447130",
     "/ais/",
@@ -77,5 +80,6 @@ test("hands station paths to the STATIONS binding and nothing else", async () =>
     "/tides/ca/bc/victoria/",
     "/currents/",
     "/tides/en/",
+    "/tides/",
   ]);
 });

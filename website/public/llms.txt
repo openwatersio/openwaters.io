@@ -2,7 +2,7 @@
 
 > Open source marine software and data: tide and tidal current predictions, live AIS vessel traffic, nautical charts, sun and moon almanac, and crowd-sourced bathymetry. Open Waters AIS is free for personal use. Commercial AIS access requires a paid plan or qualifying receiver contributions. The code lives at https://github.com/openwatersio.
 
-Every page also serves Markdown for `Accept: text/markdown`. The chart viewers are interactive and need JavaScript. Per-station tide and current pages live at https://slackwater.xyz/tides/ and https://slackwater.xyz/currents/. Every page is listed in https://openwaters.io/sitemap.xml. Nonexistent paths return HTTP 404, except under /tides/stations/, which redirects to slackwater.xyz.
+Every page also serves Markdown for `Accept: text/markdown`. The chart viewers are interactive and need JavaScript. Per-station tide and current pages live at https://openwaters.io/tides/en/ and https://openwaters.io/currents/en/. Every page is listed in https://openwaters.io/sitemap.xml. Nonexistent paths return HTTP 404, except under /tides/stations/, which redirects to those station pages.
 
 ## When to use this
 
@@ -57,8 +57,8 @@ Factual contrasts with the usual alternatives, checked September 2026. Their ter
 
 ## Tools and data
 
-- [Tides](https://openwaters.io/tides/): predictions from the Slackwater engine for thousands of stations worldwide
-- [Tide and current stations](https://slackwater.xyz/stations/): per-station pages by region on slackwater.xyz, from the same database and engine. Slackwater is also an iPhone app.
+- [Tides](https://openwaters.io/tides/en/): predictions from the Slackwater engine for thousands of stations worldwide
+- [Tide and current stations](https://openwaters.io/tides/en/): per-station pages by region, from the same database and engine, with current stations at https://openwaters.io/currents/en/. Slackwater is also an iPhone app.
 - [Tide station database](https://openwaters.io/tides/database/): sources and coverage of the harmonic constituent data
 - [Charts](https://openwaters.io/charts/): Seamap (nautical) and Seascape (seafloor) map styles
 - [AIS](https://openwaters.io/ais/): Open Waters AIS, live vessel traffic from open government feeds and volunteer receivers

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { DEVELOPER_LINKS } from '#/components/StationIndex'
 
 // Reads the build output, so vitest.config.ts skips it until `npm run build`
 // has run. On openwaters.io this Worker owns only /tides/en/*, /currents/en/*
@@ -14,6 +15,9 @@ const OUT = '.output/public'
  * directory as configuration.
  */
 const ASSET_CONFIG = ['_headers', '_redirects']
+
+/** Links from the kind index to the website's own pages: navigation, not files this Worker serves. */
+const WEBSITE_LINKS: string[] = Object.values(DEVELOPER_LINKS).flatMap((links) => links.map((l) => l.href))
 
 const ROOT_RELATIVE = /^\/(?!\/)/
 
@@ -74,7 +78,7 @@ describe('build output', () => {
       // Scripts and styles at least, so a parser that finds nothing cannot pass.
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.js'))).toBe(true)
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.css'))).toBe(true)
-      for (const ref of refs) {
+      for (const ref of refs.filter((r) => !WEBSITE_LINKS.includes(r))) {
         expect(ref, file).toMatch(/^\/(tides\/(en|_app)|currents\/en)\//)
       }
       expect(html).toContain('<link rel="canonical" href="https://openwaters.io/')

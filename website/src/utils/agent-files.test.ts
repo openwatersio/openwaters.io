@@ -35,12 +35,15 @@ test("the 404 page is not listed in the sitemap", { skip }, () => {
   assert.doesNotMatch(read("sitemap.xml"), /404/);
 });
 
-test("station pages live on slackwater.xyz, not here", { skip }, () => {
+test("station pages live on the stations Worker, not here", { skip }, () => {
   assert.doesNotMatch(read("sitemap.xml"), /\/tides\/stations\//);
   assert.ok(!existsSync(new URL("tides/stations/", dist)));
-  for (const page of ["tides/", "tides/slackwater/", "tides/database/"]) {
+  // The website has no hub page: /tides/ belongs to the stations Worker.
+  assert.ok(!existsSync(new URL("tides/index.html", dist)));
+  for (const page of ["tides/slackwater/", "tides/database/"]) {
     const md = read(`${page}index.md`);
-    assert.match(md, /https:\/\/slackwater\.xyz\/tides\//, page);
+    assert.match(md, /\]\(\/tides\/en\/\)/, page);
+    assert.doesNotMatch(md, /https:\/\/slackwater\.xyz\/tides\//, page);
     assert.match(md, /https:\/\/slackwater\.xyz\/\)/, `${page}: app link`);
   }
 });
@@ -511,8 +514,9 @@ test(
 );
 
 test("every internal link on a prerendered page resolves", { skip }, () => {
-  // Routes served by the AIS Worker on openwaters.io, not built here.
-  const external = /^\/ais\/(vessels|stations|network|map|sitemap)([/.?#]|$)/;
+  // Routes served by the AIS and stations Workers on openwaters.io, not built here.
+  const external =
+    /^\/(ais\/(vessels|stations|network|map|sitemap)|tides\/(en|_app)|currents\/en)([/.?#]|$)/;
   const exists = (path: string) => {
     if (path === "/") return true;
     const clean = path.replace(/^\//, "").replace(/\/$/, "");

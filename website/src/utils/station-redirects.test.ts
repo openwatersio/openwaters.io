@@ -121,7 +121,10 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
 });
 
 const targets: Targets = {
-  pages: { "noaa/1": "/tides/us/pa/bridesburg/" },
+  pages: {
+    "noaa/1": "/tides/us/pa/bridesburg/",
+    "noaa/2": "/currents/us/wa/deception-pass/",
+  },
   fallbacks: { "chs-a": "/tides/ca/" },
 };
 const redirect = (path: string) => {
@@ -135,46 +138,38 @@ const redirect = (path: string) => {
   );
 };
 
-const DAY = "public, max-age=86400";
-
-test("stationRedirect: a station page is a permanent redirect, with or without a slash", () => {
+test("stationRedirect: a station page is a temporary redirect into the language folder, with or without a slash", () => {
   for (const path of [
     "/tides/stations/noaa/1/",
     "/tides/stations/noaa/1",
     "/tides/stations/noaa%2F1/",
   ]) {
     assert.deepEqual(redirect(path), {
-      location: "https://slackwater.xyz/tides/us/pa/bridesburg/",
-      status: 301,
-      cache: DAY,
+      location: "https://openwaters.io/tides/en/us/pa/bridesburg/",
+      status: 302,
+      cache: null,
     });
   }
+});
+
+test("stationRedirect: a current station goes to the currents folder", () => {
+  assert.equal(
+    redirect("/tides/stations/noaa/2/")?.location,
+    "https://openwaters.io/currents/en/us/wa/deception-pass/",
+  );
 });
 
 test("stationRedirect: the query string carries over", () => {
   assert.equal(
     redirect("/tides/stations/noaa/1/?utm_source=x")?.location,
-    "https://slackwater.xyz/tides/us/pa/bridesburg/?utm_source=x",
+    "https://openwaters.io/tides/en/us/pa/bridesburg/?utm_source=x",
   );
 });
 
-test("stationRedirect: the index moves permanently to the station hub", () => {
-  for (const path of ["/tides/stations", "/tides/stations/"]) {
-    assert.deepEqual(redirect(path), {
-      location: "https://slackwater.xyz/stations/",
-      status: 301,
-      cache: DAY,
-    });
-  }
-});
-
-test("stationRedirect: fallbacks are temporary, so a later page can replace them", () => {
-  assert.deepEqual(redirect("/tides/stations/chs-a/"), {
-    location: "https://slackwater.xyz/tides/ca/",
-    status: 302,
-    cache: null,
-  });
+test("stationRedirect: the index and unknown ids go to the finder", () => {
   for (const path of [
+    "/tides/stations",
+    "/tides/stations/",
     "/tides/stations/noaa/999/",
     "/tides/stations/toString/",
     "/tides/stations/%E0%A4%A/",
@@ -182,13 +177,20 @@ test("stationRedirect: fallbacks are temporary, so a later page can replace them
     assert.deepEqual(
       redirect(path),
       {
-        location: "https://slackwater.xyz/stations/",
+        location: "https://openwaters.io/tides/en/",
         status: 302,
         cache: null,
       },
       path,
     );
   }
+});
+
+test("stationRedirect: a fallback goes to its place page", () => {
+  assert.equal(
+    redirect("/tides/stations/chs-a/")?.location,
+    "https://openwaters.io/tides/en/ca/",
+  );
 });
 
 test("stationRedirect: other paths are left alone", () => {
@@ -212,7 +214,7 @@ test("stationTargets: the real database", async () => {
     real.pages["chs-abbotts-harbour"],
     "/tides/ca/ns/abbotts-harbour/",
   );
-  // Every routed id has a target, and every target is a slackwater.xyz path.
+  // Every routed id has a target, and every target is a database path.
   for (const kind of ["tide", "current"] as const) {
     for (const route of database.stationRoutes(kind)) {
       for (const id of route.stationIds) {

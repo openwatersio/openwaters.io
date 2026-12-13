@@ -5,7 +5,7 @@ import { cn } from "../../utils/cn";
 
 const navItems = [
   { name: "Apps", href: "/apps/" },
-  { name: "Tides", href: "/tides/" },
+  { name: "Tides", href: "/tides/en/", section: "/tides/" },
   { name: "Charts", href: "/charts/" },
   { name: "AIS", href: "/ais/" },
   { name: "Sky", href: "/sky/" },
@@ -15,7 +15,8 @@ const navItems = [
 ];
 
 const currentPath = Astro.url.pathname;
-const isCurrent = (href: string) => currentPath.startsWith(href);
+const isCurrent = (item: { href: string; section?: string }) =>
+  currentPath.startsWith(item.section ?? item.href);
 ---
 
 <header id="site-header">
@@ -33,10 +34,10 @@ const isCurrent = (href: string) => currentPath.startsWith(href);
         <li>
           <a
             href={item.href}
-            aria-current={isCurrent(item.href) ? "page" : undefined}
+            aria-current={isCurrent(item) ? "page" : undefined}
             class={cn(
               "hover:text-fg-strong font-medium",
-              isCurrent(item.href) ? "text-fg-strong" : "text-fg-muted",
+              isCurrent(item) ? "text-fg-strong" : "text-fg-muted",
             )}
           >
             {item.name}
@@ -84,10 +85,10 @@ const isCurrent = (href: string) => currentPath.startsWith(href);
       <li>
         <a
           href={item.href}
-          aria-current={isCurrent(item.href) ? "page" : undefined}
+          aria-current={isCurrent(item) ? "page" : undefined}
           class={cn(
             "block rounded-lg px-3 py-2 font-medium",
-            isCurrent(item.href)
+            isCurrent(item)
               ? "bg-surface text-fg-strong"
               : "text-fg-muted hover:bg-surface hover:text-fg-strong",
           )}

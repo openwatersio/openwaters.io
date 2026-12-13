@@ -40,6 +40,8 @@ describe('languageRedirect', () => {
     expect((await go('/tides/victoria/'))!.headers.get('location')).toBe('/tides/en/ca/bc/victoria/')
     expect((await go('/tides/ca/bc/victoria'))!.headers.get('location')).toBe('/tides/en/ca/bc/victoria/')
     expect((await go('/tides/ca/bc/'))!.headers.get('location')).toBe('/tides/en/ca/bc/')
+    expect((await go('/tides/'))!.headers.get('location')).toBe('/tides/en/')
+    expect((await go('/tides'))!.headers.get('location')).toBe('/tides/en/')
     expect((await go('/currents/'))!.headers.get('location')).toBe('/currents/en/')
     expect((await go('/currents'))!.headers.get('location')).toBe('/currents/en/')
   })

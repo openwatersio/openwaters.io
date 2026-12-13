@@ -117,6 +117,27 @@ describe('StationIndex', () => {
     expect(row).toContain('href="/tides/en/us/wa/"')
   })
 
+  it('offers developers their way in on the kind roots only', () => {
+    const tides = renderToStaticMarkup(<StationIndex kind="tide" path="/tides/" rows={[]} />)
+    expect(tides).toContain('For developers')
+    for (const href of ['/api/tides/', '/tides/slackwater/', '/tides/database/', '/tides/harmonics/'])
+      expect(tides).toContain(`<a href="${href}"`)
+    // The block sits below the app pitch and above the sources.
+    const html = renderToStaticMarkup(<StationIndex kind="tide" rows={[]} sources={['NOAA']} />)
+    expect(html.indexOf('For developers')).toBeGreaterThan(html.indexOf('Slackwater'))
+    expect(html.indexOf('For developers')).toBeLessThan(html.indexOf('Sources:'))
+
+    const currents = renderToStaticMarkup(<StationIndex kind="current" path="/currents/" rows={[]} />)
+    expect(currents).toContain('For developers')
+    expect(currents).toContain('<a href="/api/currents/"')
+    expect(currents).not.toContain('/api/tides/')
+
+    const place = renderToStaticMarkup(
+      <StationIndex kind="tide" path="/tides/us/" name="United States" crumbs={[{ href: '/tides/', label: 'Tides' }]} rows={[]} />,
+    )
+    expect(place).not.toContain('For developers')
+  })
+
   it('falls back to the kind root without a path', () => {
     const html = renderToStaticMarkup(<StationIndex kind="current" rows={[]} />)
     expect(/<details.*?<\/details>/s.exec(html)![0]).toContain('href="/currents/en/"')

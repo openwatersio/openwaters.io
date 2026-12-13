@@ -72,11 +72,8 @@ const dataset = {
           predictions.
         </p>
         <p>
-          Every station with a published page is on{" "}
-          <a href={slackwaterLink("/tides/", "database-text")}>
-            slackwater.xyz
-          </a>
-          , and the{" "}
+          Every station with a published page is in the{" "}
+          <a href="/tides/en/">station finder</a>, and the{" "}
           <a href={slackwaterLink("/", "database-app-text")}>Slackwater app</a>{" "}
           for iPhone predicts tides from this database.
         </p>
@@ -270,7 +267,7 @@ const dataset = {
             </div>
           </Card>
 
-          <Card href={slackwaterLink("/tides/", "database-card")}>
+          <Card href="/tides/en/">
             <div class="flex items-start gap-3">
               <div class="text-accent">
                 <svg
@@ -291,7 +288,7 @@ const dataset = {
                 <h3 class="mb-2 text-lg font-semibold">Station Pages</h3>
                 <p class="text-fg-muted mb-3 text-sm">
                   Tide and current predictions for each station, organized by
-                  country and region, on slackwater.xyz.
+                  country and region.
                 </p>
                 <span class="hover:text-accent-hover text-accent inline-flex items-center gap-1 text-sm font-medium">
                   Browse Stations
