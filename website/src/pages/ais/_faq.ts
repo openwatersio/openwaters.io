@@ -80,7 +80,24 @@ export const aisFaq = [
     featured: true,
     link: { href: "/contact/", label: "Contact us about hosting" },
     q: "Can I get a receiver kit to host an AIS station?",
-    a: "For approved sites, Open Waters AIS provides the receiver equipment and software and covers shipping. To propose a site, tell us where it is and where you can mount an antenna.",
+    a: "Yes, at cost. We send a Raspberry Pi, an SDR, an antenna, and an SD card with the Open Waters receiver software installed. You pay what the kit costs us, including shipping, duties, and taxes, and the kit is yours. While it feeds Open Waters, you get normal contributor access. To get a quote by email, tell us where the site is, how high you can mount the antenna, what water it can see, and whether it has steady power and internet. You are responsible for any local rules on radio equipment. If you already have a computer and an SDR, start with the setup guide instead.",
+  },
+  {
+    id: "feed-other-networks",
+    group: "Coverage",
+    link: {
+      href: "/ais/getting-started/ashore/",
+      label: "Set up a receiver",
+    },
+    q: "Can my station feed other networks too?",
+    a: "Yes. You can add other outputs as long as they don't interrupt the Open Waters feed. Contributor access continues for as long as your station feeds Open Waters.",
+  },
+  {
+    id: "clubs-and-groups",
+    group: "Coverage",
+    link: { href: "/contact/", label: "Tell us about your group" },
+    q: "Do you support radio clubs and other groups?",
+    a: "Yes. We work with radio clubs, universities, ports, and other organizations that host stations. When a group's station adds coverage the network otherwise lacks, we may offer hardware for a second station at another site, to reach new water or keep the area covered if one station goes down. We decide these offers case by case.",
   },
   {
     id: "missing-or-stale-vessel",
