@@ -14,8 +14,8 @@ describe('the root head', () => {
     expect(meta('og:image')).toMatch(/^https:\/\/openwaters\.io\/og\/[a-z-]+\.png$/)
   })
 
-  it('asks crawlers not to index while the site is not launched', () => {
-    expect(meta('robots')).toBe('noindex')
+  it('does not ask crawlers to stay away', () => {
+    expect(meta('robots')).toBeUndefined()
   })
 
   it('sends origin-only referrers and loads no tracker tag of its own', () => {

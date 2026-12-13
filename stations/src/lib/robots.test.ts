@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { buildHeaders, withRobots } from './robots'
 
 describe('withRobots', () => {
-  it('marks responses noindex until launch', () => {
-    expect(withRobots(new Response('x')).headers.get('x-robots-tag')).toBe('noindex')
+  it('adds no robots header, so pages are indexable', () => {
+    expect(withRobots(new Response('x')).headers.get('x-robots-tag')).toBeNull()
   })
 
   it('keeps the body, status and other headers', async () => {
@@ -13,9 +13,9 @@ describe('withRobots', () => {
     expect(await out.text()).toBe('body')
   })
 
-  it('works on a response whose headers are immutable', () => {
+  it('passes a response with immutable headers through', () => {
     const immutable = Response.redirect('https://openwaters.io/', 302)
-    expect(withRobots(immutable).headers.get('x-robots-tag')).toBe('noindex')
+    expect(withRobots(immutable).headers.get('x-robots-tag')).toBeNull()
   })
 })
 

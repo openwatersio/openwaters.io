@@ -5,7 +5,7 @@ import { withRobots } from './robots'
 /**
  * What the Worker answers itself, before Start sees the request: the analytics
  * proxy and the redirect for addresses without a language. Undefined for
- * everything else. Every answer carries the noindex header like the pages do.
+ * everything else. Every answer passes through `withRobots`, as the pages do.
  */
 export async function beforeStart(request: Request, pages: readonly string[]): Promise<Response | undefined> {
   const analytics = proxyAnalytics(request, pages)

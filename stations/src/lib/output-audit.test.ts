@@ -99,9 +99,9 @@ describe('build output', () => {
     expect(index.origin).toBe('https://openwaters.io')
   })
 
-  it('serves static files noindex without losing the immutable cache rule for built assets', () => {
+  it('serves static files without a robots header and keeps the immutable cache rule for built assets', () => {
     const headers = readFileSync(`${OUT}/_headers`, 'utf8')
-    expect(headers).toMatch(/^\/\*\n {2}X-Robots-Tag: noindex$/m)
+    expect(headers).not.toMatch(/x-robots-tag/i)
     expect(headers).toContain('/tides/_app/assets/*\n  cache-control: public, max-age=31536000, immutable')
   })
 })
