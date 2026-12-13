@@ -117,6 +117,10 @@ export default defineConfig({
       // build still reports success while emitting zero station pages.
       // Public paths, language folder included: the routes serve nothing else.
       pages: [...stationPages, ...placePages].map(({ path }) => ({ path: localPath('en', path) })),
+      // A page's server calls go under /tides/_app/ too. At Start's default, /_serverFn/, they
+      // reached the website Worker, which refused them with a 406, and a page whose URL followed
+      // the strip to a moment showed an error.
+      serverFns: { base: `${APP_BASE}_serverFn` },
       prerender: {
         enabled: true,
         autoSubfolderIndex: true,
