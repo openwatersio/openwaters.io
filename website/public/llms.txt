@@ -2,7 +2,7 @@
 
 > Open source marine software and data: tide and tidal current predictions, live AIS vessel traffic, nautical charts, sun and moon almanac, and crowd-sourced bathymetry. Open Waters AIS is free for personal use. Commercial AIS access requires a paid plan or qualifying receiver contributions. The code lives at https://github.com/openwatersio.
 
-Every page also serves Markdown for `Accept: text/markdown`. The chart viewers are interactive and need JavaScript. Per-station tide and current pages live at https://openwaters.io/tides/en/ and https://openwaters.io/currents/en/. Every page is listed in https://openwaters.io/sitemap.xml. Nonexistent paths return HTTP 404, except under /tides/stations/, which redirects to those station pages.
+Every page also serves Markdown for `Accept: text/markdown`. The chart viewers are interactive and need JavaScript. Per-station tide and current pages live at https://openwaters.io/tides/en/ and https://openwaters.io/currents/en/. The station pages are listed in https://openwaters.io/tides/en/sitemap.xml and https://openwaters.io/currents/en/sitemap.xml, and every other page in https://openwaters.io/sitemap.xml. Addresses that leave out the language (`/tides/…`, `/currents/…`) and `/tides/stations/<id>` redirect to the matching station page. Other nonexistent paths return HTTP 404.
 
 ## When to use this
 

@@ -11,8 +11,7 @@ const OUT = '.output/public'
 /**
  * Files at the top of the output that are not served at a URL of their own:
  * Cloudflare reads `_redirects` (the canonical redirects) and `_headers` (the
- * noindex header and the immutable asset cache rule) from the assets
- * directory as configuration.
+ * immutable asset cache rule) from the assets directory as configuration.
  */
 const ASSET_CONFIG = ['_headers', '_redirects']
 

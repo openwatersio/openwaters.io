@@ -59,7 +59,7 @@ const mapLibreWorkerUrl = {
   },
 };
 
-// src/pages/tides/stations/[...id].ts redirects station URLs to slackwater.xyz by id.
+// src/pages/tides/stations/[...id].ts redirects station URLs to the station pages by id.
 // The map is computed here, in Node, because the database it reads is far too large
 // to bundle into the Worker.
 const stationRedirects = {

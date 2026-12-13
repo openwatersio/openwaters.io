@@ -27,14 +27,14 @@ const KIND_ROOT: Record<Kind, string> = {
 };
 
 /**
- * Whether slackwater.xyz publishes a page at this route's path.
+ * Whether the station pages publish a page at this route's path.
  *
- * Mirrors loadCatalogue in slackwater.xyz src/lib/catalogue.ts and chsStations in
- * src/lib/registry.ts: a provider row (`noaa/…`, `ticon/…`) that the quality pass
+ * Mirrors loadCatalogue in stations/src/lib/catalogue.ts and chsStations in
+ * stations/src/lib/registry.ts: a provider row (`noaa/…`, `ticon/…`) that the quality pass
  * accepts, is licensed for commercial use, and can be predicted; or any curated
  * CHS record the database routes, gate or tide port, since the page fetches CHS
- * predictions in the browser. If slackwater.xyz changes this rule, a station here
- * redirects to its place page instead, or to a missing page there
+ * predictions in the browser. If stations/ changes this rule, a station here
+ * redirects to its place page instead, or to a missing page
  * (`npm run check:station-redirects` catches both).
  */
 export function hasPage(
@@ -46,9 +46,9 @@ export function hasPage(
   return route.stationIds.some((id) => {
     const record = db.byId(id);
     if (!record) return false;
-    if (!id.includes("/")) {
-      return record.source?.name === "Canadian Hydrographic Service";
-    }
+    // Curated CHS records are `chs-…` ids in older releases and `chs/…` in newer ones.
+    if (record.source?.name === "Canadian Hydrographic Service") return true;
+    if (!id.includes("/")) return false;
     const predictable =
       (record.harmonic_constituents ?? []).length > 0 ||
       (kind === "current" && Boolean(record.current?.offsets));

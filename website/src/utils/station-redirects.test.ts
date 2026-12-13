@@ -89,7 +89,10 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
   const targets = stationTargets(
     fixture(
       {
-        tide: [{ path: "/tides/ca/bc/port/", stationIds: ["chs-port"] }],
+        tide: [
+          { path: "/tides/ca/bc/port/", stationIds: ["chs-port"] },
+          { path: "/tides/ca/nb/wood-island/", stationIds: ["chs/00001"] },
+        ],
         current: [
           { path: "/currents/ca/bc/gate/", stationIds: ["chs-gate"] },
           {
@@ -101,6 +104,7 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
       },
       {
         "chs-port": chs,
+        "chs/00001": chs,
         "chs-gate": chs,
         "chs-arran-rapids": chs,
         "noaa/c": {
@@ -116,6 +120,7 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
     "/currents/ca/bc/arran-rapids/",
   );
   assert.equal(targets.pages["chs-port"], "/tides/ca/bc/port/");
+  assert.equal(targets.pages["chs/00001"], "/tides/ca/nb/wood-island/");
   // A NOAA subordinate current is predicted from its reference's offsets.
   assert.equal(targets.pages["noaa/c"], "/currents/us/wa/noaa/");
 });
@@ -206,12 +211,12 @@ test("stationTargets: the real database", async () => {
   assert.equal(real.pages["noaa/8722588"], "/tides/us/fl/port-of-palm-beach/");
   assert.equal(real.pages["noaa/1611401"], "/tides/us/hi/waimea-bay/");
   assert.equal(
-    real.pages["chs-seymour-narrows"],
+    real.pages["chs/08108"],
     "/currents/ca/bc/seymour-narrows/",
   );
   // A CHS tide port, published with predictions fetched from CHS in the browser.
   assert.equal(
-    real.pages["chs-abbotts-harbour"],
+    real.pages["chs/00382"],
     "/tides/ca/ns/abbotts-harbour/",
   );
   // Every routed id has a target, and every target is a database path.
