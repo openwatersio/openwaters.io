@@ -93,22 +93,26 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
           <strong>Canadian stations.</strong> For Canadian tide ports and
           current gates, your browser asks Fisheries and Oceans Canada
           directly, at <code>api-iwls.dfo-mpo.gc.ca</code>, for predictions and
-          for a port's recent measured water levels. The request names the
-          station by its public station code and a time range. A station with
-          no code is found by asking for the list of Canadian stations that
-          publish a given kind of data, which your browser then searches
-          itself. No request carries a location. The requests do not pass
+          for a port's recent measured water levels. The requests carry a
+          station identifier and, for predictions and readings, a time range.
+          A station with no public code is found by asking for the list of
+          Canadian stations that publish a given kind of data, which your
+          browser then searches itself. No request carries a location. The requests do not pass
           through us, and we do not receive or store the answers. Fisheries and
           Oceans Canada sees ordinary connection information, such as your IP
-          address, and handles it under its own policies.
+          address, and handles it under its own policies. Blocking that host
+          in your browser stops these requests; a Canadian station whose
+          predictions come only from Fisheries and Oceans Canada then shows
+          that its predictions could not be loaded.
         </p>
 
         <p>
           <strong>Live gauge readings.</strong> A station with a gauge in our
           own water levels service loads recent readings from{" "}
           <code>api.openwaters.io/water-levels</code>. The request carries a
-          station identifier and a time range, and no location. Blocking either host in your browser stops these requests,
-          and the page still shows its predictions.
+          station identifier and a time range, and no location. Blocking <code>api.openwaters.io</code> in your browser
+          stops these requests, and the page still shows its predictions
+          without the live readings.
         </p>
 
         <p>
