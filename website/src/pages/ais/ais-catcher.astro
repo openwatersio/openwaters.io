@@ -259,6 +259,16 @@ const faqSchema = {
             </div>
             <CodeBlock code={p.cmd} token={p.token} class="mb-2" />
             <p class="text-fg-muted text-sm">{p.when}</p>
+            {p.token && (
+              <a
+                data-nosnippet
+                data-check-station
+                hidden
+                class="text-accent text-sm font-medium"
+              >
+                Check my station
+              </a>
+            )}
           </div>
         ))}
       </div>
@@ -460,7 +470,8 @@ const faqSchema = {
       </h2>
       <div class="text-fg-muted mb-12 space-y-4">
         <p>
-          Your station gets a page as soon as it is heard, showing the vessels
+          With a valid token, the web guide shows Check my station beside the MQTT and HTTP commands.
+          Once we hear your station, its activity page shows the vessels
           it has heard, how far it reaches, and how many messages it was the
           first to deliver. That last number is the one worth watching. A
           rooftop in a busy harbour can log millions of messages that three
@@ -481,7 +492,7 @@ const faqSchema = {
 
       {/* Filled in from /v1/stations/<id> when the visitor has a token. Hidden
           in the shipped HTML, so nobody without one sees an empty frame. */}
-      <Card class="mb-12 p-5" data-stats hidden>
+      <Card class="mb-12 p-5" data-stats data-nosnippet hidden>
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 class="text-base font-semibold" data-stats-name></h3>
           <a
@@ -489,7 +500,7 @@ const faqSchema = {
             href={STATIONS}
             class="text-accent hover:text-accent-hover text-sm font-medium"
           >
-            Station page
+            Check my station
           </a>
         </div>
         <p class="text-fg-muted mb-4 text-sm" data-stats-note></p>
@@ -570,7 +581,11 @@ const faqSchema = {
 </MainLayout>
 
 <script>
-  import { onTokenChange, stationLabel } from "../../utils/aiscast-token";
+  import {
+    onTokenChange,
+    stationLabel,
+    stationHref,
+  } from "../../utils/aiscast-token";
 
   const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -584,6 +599,13 @@ const faqSchema = {
   };
 
   onTokenChange((t) => {
+    document
+      .querySelectorAll<HTMLAnchorElement>("[data-check-station]")
+      .forEach((check) => {
+        check.hidden = !t;
+        if (t) check.href = stationHref(t.claims) + "?setup=1";
+        else check.removeAttribute("href");
+      });
     if (!t) {
       title.textContent = noToken.title;
       body.textContent = noToken.body;
@@ -676,7 +698,7 @@ const faqSchema = {
       return;
     }
     const href = stationHref(t.claims);
-    linkEl.href = href;
+    linkEl.href = href + "?setup=1";
     try {
       const res = await fetch(
         `https://ais.openwaters.io/v1/stations/station:${t.claims.sub}`,
@@ -686,7 +708,7 @@ const faqSchema = {
       if (res.status === 404) {
         nameEl.textContent = t.name || "Your station";
         noteEl.textContent =
-          "Nothing heard from this token yet. Run one of the commands above and this fills in within a minute or two.";
+          "No recent reports for this station. After saving your output, choose Check my station to watch for a report.";
         listEl.replaceChildren();
         creditEl.classList.add("hidden");
         card.hidden = false;
