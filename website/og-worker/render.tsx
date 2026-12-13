@@ -6,6 +6,7 @@ import interRegularExt from "@fontsource/inter/files/inter-latin-ext-400-normal.
 import interSemibold from "@fontsource/inter/files/inter-latin-600-normal.woff?inline";
 import aisMap from "../src/assets/share-ais.jpg?inline";
 import shareMap from "../src/assets/share-bathymetry.png?inline";
+import { showMap } from "./show-map";
 import logo from "../public/favicon.svg?raw";
 
 const svgUrl = (svg: string) =>
@@ -40,18 +41,18 @@ function ShareCard({
   artwork,
   site,
 }: ShareCardProps) {
-  const showMap = site !== "slackwater" || background !== undefined;
+  const map = showMap({ artwork, site, background });
   return (
     <div
       style={{
         display: "flex",
         width: "100%",
         height: "100%",
-        background: showMap ? "#071421" : "#05122a",
+        background: map ? "#071421" : "#05122a",
         fontFamily: "Inter",
       }}
     >
-      {showMap && (
+      {map && (
         <>
           <img
             src={background === "ais" ? aisMap : shareMap}
