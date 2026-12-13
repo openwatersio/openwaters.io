@@ -145,7 +145,6 @@ export async function serveStationCard(request: OgRequest, station: Station, now
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          site: 'slackwater',
           title: station.name,
           description: curveDescription(station, now, live),
           artwork,

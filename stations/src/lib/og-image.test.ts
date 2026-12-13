@@ -30,8 +30,9 @@ describe('serveStationCard', () => {
     const [url, options] = fetch.mock.calls[0]
     expect(url).toBe('https://og.internal/render')
     expect(options.method).toBe('POST')
-    expect(JSON.parse(String(options.body))).toMatchObject({
-      site: 'slackwater',
+    const body = JSON.parse(String(options.body))
+    expect(body).not.toHaveProperty('site')
+    expect(body).toMatchObject({
       title: S.name,
       description: expect.stringContaining('Sun 30 Aug 14:30'),
       artwork: expect.stringMatching(/^data:image\/png;base64,/),

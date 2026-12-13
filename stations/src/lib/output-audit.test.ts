@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { DEVELOPER_LINKS } from '#/components/StationIndex'
 
 // Reads the build output, so vitest.config.ts skips it until `npm run build`
 // has run. On openwaters.io this Worker owns only /tides/en/*, /currents/en/*
@@ -10,10 +11,12 @@ const OUT = '.output/public'
 /**
  * Files at the top of the output that are not served at a URL of their own:
  * Cloudflare reads `_redirects` (the canonical redirects) and `_headers` (the
- * noindex header and the immutable asset cache rule) from the assets
- * directory as configuration.
+ * immutable asset cache rule) from the assets directory as configuration.
  */
 const ASSET_CONFIG = ['_headers', '_redirects']
+
+/** Links from the kind index to the website's own pages: navigation, not files this Worker serves. */
+const WEBSITE_LINKS: string[] = Object.values(DEVELOPER_LINKS).flatMap((links) => links.map((l) => l.href))
 
 const ROOT_RELATIVE = /^\/(?!\/)/
 
@@ -74,7 +77,7 @@ describe('build output', () => {
       // Scripts and styles at least, so a parser that finds nothing cannot pass.
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.js'))).toBe(true)
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.css'))).toBe(true)
-      for (const ref of refs) {
+      for (const ref of refs.filter((r) => !WEBSITE_LINKS.includes(r))) {
         expect(ref, file).toMatch(/^\/(tides\/(en|_app)|currents\/en)\//)
       }
       expect(html).toContain('<link rel="canonical" href="https://openwaters.io/')
@@ -95,9 +98,9 @@ describe('build output', () => {
     expect(index.origin).toBe('https://openwaters.io')
   })
 
-  it('serves static files noindex without losing the immutable cache rule for built assets', () => {
+  it('serves static files without a robots header and keeps the immutable cache rule for built assets', () => {
     const headers = readFileSync(`${OUT}/_headers`, 'utf8')
-    expect(headers).toMatch(/^\/\*\n {2}X-Robots-Tag: noindex$/m)
+    expect(headers).not.toMatch(/x-robots-tag/i)
     expect(headers).toContain('/tides/_app/assets/*\n  cache-control: public, max-age=31536000, immutable')
   })
 })

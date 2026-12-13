@@ -23,8 +23,8 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
         <h2 class="mt-12 mb-6">The website</h2>
 
         <p>
-          On our information and token pages, page views and selected actions
-          are counted with <a href="https://plausible.io/">Plausible</a>, which
+          On our information and token pages, and on the tide and current
+          station pages, page views and selected actions are counted with <a href="https://plausible.io/">Plausible</a>, which
           is hosted in the EU and does not use cookies. Your browser sends these
           requests to openwaters.io, which forwards the events to Plausible. We
           send the page category, an approved referring site, and a small set of
@@ -32,6 +32,11 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
           browser, and device information. Plausible uses your IP address to
           count visitors and estimate location without storing the raw address.
           No advertising or social network scripts load here.
+        </p>
+
+        <p>
+          The tide and current station pages count a page view the same way,
+          through the same forwarding on openwaters.io.
         </p>
 
         <p>
@@ -60,7 +65,54 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
           <a href="https://carto.com/basemaps/">Carto</a> and{" "}
           <a href="https://s2maps.eu/">EOX</a> for Sentinel-2 imagery. Those
           servers see your IP address and the tiles you asked for, under their
-          own policies, and nothing else about you.
+          own policies, and nothing else about you. A tide or current station
+          page loads a small map of nearby stations from{" "}
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
+          only when that map scrolls into view, and OpenStreetMap's servers
+          see the same things.
+        </p>
+
+        <h2 class="mt-12 mb-6">Tide and current station pages</h2>
+
+        <p>
+          The station pages at <a href="/tides/en/">/tides/</a> work without an
+          account. Three things happen in your browser rather than on our
+          servers.
+        </p>
+
+        <p>
+          <strong>Nearby search.</strong> "Use my location" asks your browser
+          for your location only when you press it. The browser downloads the
+          published station list from openwaters.io and compares your position
+          with it on your device, so no coordinates are sent to us or anyone
+          else. You can decline, or revoke the permission in your browser
+          settings, and searching by station name still works.
+        </p>
+
+        <p>
+          <strong>Canadian stations.</strong> For Canadian tide ports and
+          current gates, your browser asks Fisheries and Oceans Canada
+          directly, at <code>api-iwls.dfo-mpo.gc.ca</code>, for predictions and
+          for a port's recent measured water levels. The requests carry a
+          station identifier and, for predictions and readings, a time range.
+          A station with no public code is found by asking for the list of
+          Canadian stations that publish a given kind of data, which your
+          browser then searches itself. No request carries a location. The requests do not pass
+          through us, and we do not receive or store the answers. Fisheries and
+          Oceans Canada sees ordinary connection information, such as your IP
+          address, and handles it under its own policies. Blocking that host
+          in your browser stops these requests; a Canadian station whose
+          predictions come only from Fisheries and Oceans Canada then shows
+          that its predictions could not be loaded.
+        </p>
+
+        <p>
+          <strong>Live gauge readings.</strong> A station with a gauge in our
+          own water levels service loads recent readings from{" "}
+          <code>api.openwaters.io/water-levels</code>. The request carries a
+          station identifier and a time range, and no location. Blocking <code>api.openwaters.io</code> in your browser
+          stops these requests, and the page still shows its predictions
+          without the live readings.
         </p>
 
         <p>

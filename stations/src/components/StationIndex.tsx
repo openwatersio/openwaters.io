@@ -103,6 +103,7 @@ export function StationIndex({
   const placed = rows.filter((r) => r.region && isPlace(r.region)).length
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
   const label = name ?? stationsLabel(kind)
+  const isKindRoot = !name && (path === undefined || path === kindRootPath(kind))
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-4 sm:px-6">
       <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: kindLabel(kind) }]}>
@@ -135,8 +136,43 @@ export function StationIndex({
         </div>
       ) : null}
       <SlackwaterCta placement="directory-cta" />
+      {isKindRoot && <ForDevelopers kind={kind} />}
       {sources.length > 0 && <p className="mt-6 text-sm text-sw-steel">{`Sources: ${sources.join(', ')}.`}</p>}
     </main>
+  )
+}
+
+const kindRootPath = (kind: Kind) => (kind === 'tide' ? '/tides/' : '/currents/')
+
+/**
+ * Where a developer goes from the finder to the data behind it. These are
+ * openwaters.io's own pages, outside the language folder, so they are not
+ * passed through `localPath`.
+ */
+export const DEVELOPER_LINKS: Record<Kind, { href: string; label: string }[]> = {
+  tide: [
+    { href: '/api/tides/', label: 'Tides API' },
+    { href: '/tides/slackwater/', label: 'Slackwater prediction engine' },
+    { href: '/tides/database/', label: 'Tide station database' },
+    { href: '/tides/harmonics/', label: 'How tides are predicted' },
+  ],
+  current: [{ href: '/api/currents/', label: 'Currents API' }],
+}
+
+function ForDevelopers({ kind }: { kind: Kind }) {
+  return (
+    <section className="mt-10 print:hidden">
+      <h2 className="text-sm font-medium uppercase tracking-wider text-sw-leaf">For developers</h2>
+      <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+        {DEVELOPER_LINKS[kind].map((l) => (
+          <li key={l.href}>
+            <a href={l.href} className="text-sw-paper/90 hover:text-sw-leaf">
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

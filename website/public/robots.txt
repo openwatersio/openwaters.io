@@ -17,3 +17,5 @@ Allow: /
 
 Sitemap: https://openwaters.io/sitemap.xml
 Sitemap: https://openwaters.io/ais/sitemap.xml
+Sitemap: https://openwaters.io/tides/en/sitemap.xml
+Sitemap: https://openwaters.io/currents/en/sitemap.xml

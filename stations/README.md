@@ -6,7 +6,9 @@ The tide and current station pages for openwaters.io, built with TanStack Start 
 - `/currents/en/*` for current stations.
 - `/tides/_app/*` for this build's own scripts, styles, preview images, and station index.
 
-Every other path on `openwaters.io` stays with the website Worker. Every response carries `X-Robots-Tag: noindex` until launch. `INDEXABLE` in `src/lib/site.ts` is `false`, and it also drives the `noindex` meta tag.
+Every other path on `openwaters.io` stays with the website Worker. The pages are open to search engines, and `robots.txt` on the website Worker lists both sitemaps. `INDEXABLE` in `src/lib/site.ts` is `true`; setting it to `false` sends `X-Robots-Tag: noindex` on every response and adds the `noindex` meta tag.
+
+IndexNow tells Bing and the other participating engines about the pages. After a deploy, `node tools/indexnow.mjs all` submits every URL in the two sitemaps once (`--dry-run` prints the count without posting). Its key file is `website/public/<key>.txt`, served by the website Worker. Do not repeat it daily; IndexNow answers that with a 429.
 
 ## Where paths come from
 

@@ -2,7 +2,7 @@ import { INDEXABLE } from './site'
 
 const NOINDEX = 'noindex'
 
-/** Adds `X-Robots-Tag: noindex` until launch (INDEXABLE), and passes the response through untouched after. */
+/** Adds `X-Robots-Tag: noindex` unless INDEXABLE, and otherwise passes the response through untouched. */
 export function withRobots(response: Response): Response {
   if (INDEXABLE) return response
   // A redirect or a proxied response has immutable headers, so copy rather than set.

@@ -1,6 +1,6 @@
 export type Kind = "tide" | "current";
 
-const SLACKWATER = "https://slackwater.xyz";
+const ORIGIN = "https://openwaters.io";
 
 export interface Route {
   path: string;
@@ -13,6 +13,7 @@ interface StationRecord {
   harmonic_constituents?: unknown[];
   current?: { offsets?: unknown };
   source?: { name?: string };
+  legacy_id?: string;
 }
 
 export interface Database {
@@ -27,14 +28,14 @@ const KIND_ROOT: Record<Kind, string> = {
 };
 
 /**
- * Whether slackwater.xyz publishes a page at this route's path.
+ * Whether the station pages publish a page at this route's path.
  *
- * Mirrors loadCatalogue in slackwater.xyz src/lib/catalogue.ts and chsStations in
- * src/lib/registry.ts: a provider row (`noaa/…`, `ticon/…`) that the quality pass
+ * Mirrors loadCatalogue in stations/src/lib/catalogue.ts and chsStations in
+ * stations/src/lib/registry.ts: a provider row (`noaa/…`, `ticon/…`) that the quality pass
  * accepts, is licensed for commercial use, and can be predicted; or any curated
  * CHS record the database routes, gate or tide port, since the page fetches CHS
- * predictions in the browser. If slackwater.xyz changes this rule, a station here
- * redirects to its place page instead, or to a missing page there
+ * predictions in the browser. If stations/ changes this rule, a station here
+ * redirects to its place page instead, or to a missing page
  * (`npm run check:station-redirects` catches both).
  */
 export function hasPage(
@@ -46,9 +47,9 @@ export function hasPage(
   return route.stationIds.some((id) => {
     const record = db.byId(id);
     if (!record) return false;
-    if (!id.includes("/")) {
-      return record.source?.name === "Canadian Hydrographic Service";
-    }
+    // A curated CHS record has the id `chs/<code>`, whichever kind of station it is.
+    if (record.source?.name === "Canadian Hydrographic Service") return true;
+    if (!id.includes("/")) return false;
     const predictable =
       (record.harmonic_constituents ?? []).length > 0 ||
       (kind === "current" && Boolean(record.current?.offsets));
@@ -66,7 +67,7 @@ export interface Targets {
 }
 
 /**
- * Maps every routed station id to its slackwater.xyz path.
+ * Maps every routed station id to its database path.
  *
  * A station without a page goes to the nearest place page above it (its
  * subdivision, then its country), which exists exactly when some published station
@@ -92,8 +93,14 @@ export function stationTargets(db: Database): Targets {
     const fallback =
       ancestors(route.path).find((p) => places.has(p)) ?? KIND_ROOT[kind];
     for (const id of route.stationIds) {
-      if (page) targets.pages[id] = route.path;
-      else targets.fallbacks[id] = fallback;
+      const put = (key: string) => {
+        if (page) targets.pages[key] ??= route.path;
+        else targets.fallbacks[key] ??= fallback;
+      };
+      put(id);
+      // Published links name a CHS station by its former `chs-<slug>` id.
+      const legacy = db.byId(id)?.legacy_id;
+      if (legacy) put(legacy);
     }
   }
   return targets;
@@ -114,34 +121,33 @@ const STATION_PATH = /^\/tides\/stations(?:\/(.*?))?\/?$/;
 const lookup = (map: Record<string, string>, id: string) =>
   Object.hasOwn(map, id) ? map[id] : undefined;
 
+/** "/tides/us/pa/bridesburg/" -> "/tides/en/us/pa/bridesburg/": the kind, the language, the rest. */
+const inLanguageFolder = (path: string) =>
+  path.replace(/^\/([^/]+)\//, "/$1/en/");
+
 /**
- * Where an openwaters.io station URL goes on slackwater.xyz, or null when the URL is
- * not under /tides/stations.
+ * Where an openwaters.io station URL goes on the station pages, or null when the URL
+ * is not under /tides/stations.
  *
- * Only a station's own page is permanent, and even that is cached for a day rather
- * than indefinitely: slackwater.xyz deploys from its own copy of the database, so a
- * path can move before this map is rebuilt. A fallback (a place page, or the hub for
- * an unknown id) is temporary, since the station may get a page in a later release.
+ * Always temporary: English is the only language folder today, and a later release
+ * answers with the reader's own language instead. A station without a page goes to the
+ * place page above it, and an unknown id or the index to the tide finder.
  */
 export function stationRedirect(url: URL, targets: Targets): Response | null {
   const match = STATION_PATH.exec(url.pathname);
   if (!match) return null;
-  const to = (path: string, status: 301 | 302) =>
+  const to = (path: string) =>
     new Response(null, {
-      status,
-      headers: {
-        location: `${SLACKWATER}${path}${url.search}`,
-        ...(status === 301 ? { "cache-control": "public, max-age=86400" } : {}),
-      },
+      status: 302,
+      headers: { location: `${ORIGIN}${inLanguageFolder(path)}${url.search}` },
     });
   let id: string;
   try {
     id = decodeURIComponent(match[1] ?? "");
   } catch {
-    return to("/stations/", 302);
+    return to(KIND_ROOT.tide);
   }
-  if (!id) return to("/stations/", 301);
-  const page = lookup(targets.pages, id);
-  if (page) return to(page, 301);
-  return to(lookup(targets.fallbacks, id) ?? "/stations/", 302);
+  if (!id) return to(KIND_ROOT.tide);
+  const target = lookup(targets.pages, id) ?? lookup(targets.fallbacks, id);
+  return to(target ?? KIND_ROOT.tide);
 }

@@ -4,7 +4,7 @@
 
 export const PROJECTS = {
   ais: { name: "AIS", href: "/ais/" },
-  tides: { name: "Tides & Currents", href: "/tides/" },
+  tides: { name: "Tides & Currents", href: "/tides/en/" },
   charts: { name: "Charts", href: "/charts/" },
   sky: { name: "Sky", href: "/sky/" },
 } as const;

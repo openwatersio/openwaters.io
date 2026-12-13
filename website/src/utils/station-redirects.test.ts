@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import { loadStations } from "@slackwater/database";
@@ -89,7 +90,10 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
   const targets = stationTargets(
     fixture(
       {
-        tide: [{ path: "/tides/ca/bc/port/", stationIds: ["chs-port"] }],
+        tide: [
+          { path: "/tides/ca/bc/port/", stationIds: ["chs-port"] },
+          { path: "/tides/ca/nb/wood-island/", stationIds: ["chs/00001"] },
+        ],
         current: [
           { path: "/currents/ca/bc/gate/", stationIds: ["chs-gate"] },
           {
@@ -101,6 +105,7 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
       },
       {
         "chs-port": chs,
+        "chs/00001": { ...chs, legacy_id: "chs-wood-island" },
         "chs-gate": chs,
         "chs-arran-rapids": chs,
         "noaa/c": {
@@ -116,12 +121,18 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
     "/currents/ca/bc/arran-rapids/",
   );
   assert.equal(targets.pages["chs-port"], "/tides/ca/bc/port/");
+  assert.equal(targets.pages["chs/00001"], "/tides/ca/nb/wood-island/");
+  // The id production links used before the database renamed it.
+  assert.equal(targets.pages["chs-wood-island"], "/tides/ca/nb/wood-island/");
   // A NOAA subordinate current is predicted from its reference's offsets.
   assert.equal(targets.pages["noaa/c"], "/currents/us/wa/noaa/");
 });
 
 const targets: Targets = {
-  pages: { "noaa/1": "/tides/us/pa/bridesburg/" },
+  pages: {
+    "noaa/1": "/tides/us/pa/bridesburg/",
+    "noaa/2": "/currents/us/wa/deception-pass/",
+  },
   fallbacks: { "chs-a": "/tides/ca/" },
 };
 const redirect = (path: string) => {
@@ -135,46 +146,38 @@ const redirect = (path: string) => {
   );
 };
 
-const DAY = "public, max-age=86400";
-
-test("stationRedirect: a station page is a permanent redirect, with or without a slash", () => {
+test("stationRedirect: a station page is a temporary redirect into the language folder, with or without a slash", () => {
   for (const path of [
     "/tides/stations/noaa/1/",
     "/tides/stations/noaa/1",
     "/tides/stations/noaa%2F1/",
   ]) {
     assert.deepEqual(redirect(path), {
-      location: "https://slackwater.xyz/tides/us/pa/bridesburg/",
-      status: 301,
-      cache: DAY,
+      location: "https://openwaters.io/tides/en/us/pa/bridesburg/",
+      status: 302,
+      cache: null,
     });
   }
+});
+
+test("stationRedirect: a current station goes to the currents folder", () => {
+  assert.equal(
+    redirect("/tides/stations/noaa/2/")?.location,
+    "https://openwaters.io/currents/en/us/wa/deception-pass/",
+  );
 });
 
 test("stationRedirect: the query string carries over", () => {
   assert.equal(
     redirect("/tides/stations/noaa/1/?utm_source=x")?.location,
-    "https://slackwater.xyz/tides/us/pa/bridesburg/?utm_source=x",
+    "https://openwaters.io/tides/en/us/pa/bridesburg/?utm_source=x",
   );
 });
 
-test("stationRedirect: the index moves permanently to the station hub", () => {
-  for (const path of ["/tides/stations", "/tides/stations/"]) {
-    assert.deepEqual(redirect(path), {
-      location: "https://slackwater.xyz/stations/",
-      status: 301,
-      cache: DAY,
-    });
-  }
-});
-
-test("stationRedirect: fallbacks are temporary, so a later page can replace them", () => {
-  assert.deepEqual(redirect("/tides/stations/chs-a/"), {
-    location: "https://slackwater.xyz/tides/ca/",
-    status: 302,
-    cache: null,
-  });
+test("stationRedirect: the index and unknown ids go to the finder", () => {
   for (const path of [
+    "/tides/stations",
+    "/tides/stations/",
     "/tides/stations/noaa/999/",
     "/tides/stations/toString/",
     "/tides/stations/%E0%A4%A/",
@@ -182,13 +185,20 @@ test("stationRedirect: fallbacks are temporary, so a later page can replace them
     assert.deepEqual(
       redirect(path),
       {
-        location: "https://slackwater.xyz/stations/",
+        location: "https://openwaters.io/tides/en/",
         status: 302,
         cache: null,
       },
       path,
     );
   }
+});
+
+test("stationRedirect: a fallback goes to its place page", () => {
+  assert.equal(
+    redirect("/tides/stations/chs-a/")?.location,
+    "https://openwaters.io/tides/en/ca/",
+  );
 });
 
 test("stationRedirect: other paths are left alone", () => {
@@ -204,15 +214,19 @@ test("stationTargets: the real database", async () => {
   assert.equal(real.pages["noaa/8722588"], "/tides/us/fl/port-of-palm-beach/");
   assert.equal(real.pages["noaa/1611401"], "/tides/us/hi/waimea-bay/");
   assert.equal(
+    real.pages["chs/08108"],
+    "/currents/ca/bc/seymour-narrows/",
+  );
+  assert.equal(
     real.pages["chs-seymour-narrows"],
     "/currents/ca/bc/seymour-narrows/",
   );
   // A CHS tide port, published with predictions fetched from CHS in the browser.
   assert.equal(
-    real.pages["chs-abbotts-harbour"],
+    real.pages["chs/00382"],
     "/tides/ca/ns/abbotts-harbour/",
   );
-  // Every routed id has a target, and every target is a slackwater.xyz path.
+  // Every routed id has a target, and every target is a database path.
   for (const kind of ["tide", "current"] as const) {
     for (const route of database.stationRoutes(kind)) {
       for (const id of route.stationIds) {
@@ -221,4 +235,14 @@ test("stationTargets: the real database", async () => {
       }
     }
   }
+});
+
+test("the website pins the same @slackwater/database as stations/", async () => {
+  const version = async (file: string) =>
+    JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"))
+      .dependencies["@slackwater/database"];
+  assert.equal(
+    await version("../../package.json"),
+    await version("../../../stations/package.json"),
+  );
 });

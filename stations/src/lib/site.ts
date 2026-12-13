@@ -12,8 +12,8 @@ export const LANG_COOKIE = 'ow-lang'
 export const LANG_NAMES: Record<Lang, string> = { en: 'English' }
 /** Prefix for every URL that is not a page: built assets, preview images, the station index. */
 export const APP_BASE = '/tides/_app/'
-/** False until launch. Drives the noindex header and meta tag. */
-export const INDEXABLE = false
+/** Whether search engines may index the pages. False adds the `X-Robots-Tag: noindex` header and the `noindex` meta tag. */
+export const INDEXABLE = true
 
 const KIND_PATH = /^\/(tides|currents)(\/.*)?$/
 const LOCAL_PATH = /^\/(tides|currents)\/([^/]+)(\/.*)?$/
