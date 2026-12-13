@@ -1,12 +1,11 @@
 import cloudflare from '#cloudflare-handler'
-import { proxyAnalytics } from '#/lib/analytics-proxy'
+import { beforeStart } from '#/lib/entry'
 import { withRobots } from '#/lib/robots'
 
 export default {
   ...cloudflare,
   async fetch(...args: Parameters<NonNullable<typeof cloudflare.fetch>>) {
-    const analytics = proxyAnalytics(args[0], __ANALYTICS_PAGES__)
-    if (analytics) return analytics
-    return withRobots(await cloudflare.fetch!(...args))
+    const early = await beforeStart(args[0], __ANALYTICS_PAGES__)
+    return early ?? withRobots(await cloudflare.fetch!(...args))
   },
 }

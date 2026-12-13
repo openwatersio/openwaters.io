@@ -3,7 +3,7 @@
   "name": "openwaters-stations",
   // No "main"/"assets" here: nitro's cloudflare preset reads this file and emits
   // the deployable config at .output/server/wrangler.json with paths rewritten.
-  // Deploy with that one — `npm run deploy` does.
+  // Cloudflare Workers Builds deploys that one (see CONTRIBUTING.md).
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat"],
   "services": [{ "binding": "OG", "service": "openwaters-og" }],
