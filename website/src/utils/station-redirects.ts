@@ -13,6 +13,7 @@ interface StationRecord {
   harmonic_constituents?: unknown[];
   current?: { offsets?: unknown };
   source?: { name?: string };
+  legacy_id?: string;
 }
 
 export interface Database {
@@ -46,7 +47,7 @@ export function hasPage(
   return route.stationIds.some((id) => {
     const record = db.byId(id);
     if (!record) return false;
-    // Curated CHS records are `chs-…` ids in older releases and `chs/…` in newer ones.
+    // A curated CHS record has the id `chs/<code>`, whichever kind of station it is.
     if (record.source?.name === "Canadian Hydrographic Service") return true;
     if (!id.includes("/")) return false;
     const predictable =
@@ -92,8 +93,14 @@ export function stationTargets(db: Database): Targets {
     const fallback =
       ancestors(route.path).find((p) => places.has(p)) ?? KIND_ROOT[kind];
     for (const id of route.stationIds) {
-      if (page) targets.pages[id] = route.path;
-      else targets.fallbacks[id] = fallback;
+      const put = (key: string) => {
+        if (page) targets.pages[key] ??= route.path;
+        else targets.fallbacks[key] ??= fallback;
+      };
+      put(id);
+      // Published links name a CHS station by its former `chs-<slug>` id.
+      const legacy = db.byId(id)?.legacy_id;
+      if (legacy) put(legacy);
     }
   }
   return targets;

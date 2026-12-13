@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import { loadStations } from "@slackwater/database";
@@ -104,7 +105,7 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
       },
       {
         "chs-port": chs,
-        "chs/00001": chs,
+        "chs/00001": { ...chs, legacy_id: "chs-wood-island" },
         "chs-gate": chs,
         "chs-arran-rapids": chs,
         "noaa/c": {
@@ -121,6 +122,8 @@ test("stationTargets: every curated CHS gate and tide port has a page", () => {
   );
   assert.equal(targets.pages["chs-port"], "/tides/ca/bc/port/");
   assert.equal(targets.pages["chs/00001"], "/tides/ca/nb/wood-island/");
+  // The id production links used before the database renamed it.
+  assert.equal(targets.pages["chs-wood-island"], "/tides/ca/nb/wood-island/");
   // A NOAA subordinate current is predicted from its reference's offsets.
   assert.equal(targets.pages["noaa/c"], "/currents/us/wa/noaa/");
 });
@@ -214,6 +217,10 @@ test("stationTargets: the real database", async () => {
     real.pages["chs/08108"],
     "/currents/ca/bc/seymour-narrows/",
   );
+  assert.equal(
+    real.pages["chs-seymour-narrows"],
+    "/currents/ca/bc/seymour-narrows/",
+  );
   // A CHS tide port, published with predictions fetched from CHS in the browser.
   assert.equal(
     real.pages["chs/00382"],
@@ -228,4 +235,14 @@ test("stationTargets: the real database", async () => {
       }
     }
   }
+});
+
+test("the website pins the same @slackwater/database as stations/", async () => {
+  const version = async (file: string) =>
+    JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"))
+      .dependencies["@slackwater/database"];
+  assert.equal(
+    await version("../../package.json"),
+    await version("../../../stations/package.json"),
+  );
 });
