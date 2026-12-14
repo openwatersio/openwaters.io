@@ -62,6 +62,7 @@ function page(
     "data-config-download",
     "data-sub",
     "data-stlink",
+    "data-check-station",
     "data-cmd-aiscatcher",
     "data-cmd-aiscatcher-http",
     "data-cmd-ws",
@@ -488,4 +489,17 @@ test("reception hints distinguish stale or missing data from invalid status", as
     await p.poll({ station: { last_age_s: age } });
     assert.equal(p.elements.get("[data-rx-help]").hidden, hidden);
   }
+});
+
+test("the reception check links to the public station without credentials", async () => {
+  const p = page();
+  await p.generate();
+  assert.equal(
+    p.elements.get("[data-sub]").textContent,
+    `station:${claims.sub}`,
+  );
+  assert.equal(
+    p.elements.get("[data-check-station]").href,
+    `/ais/stations/station:${claims.sub}?setup=1`,
+  );
 });

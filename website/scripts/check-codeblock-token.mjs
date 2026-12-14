@@ -54,6 +54,24 @@ try {
   // 1. No token: the placeholder has to survive, or someone who has not been to
   //    the token page gets a command with nothing where their token goes.
   await page.goto(`${base}/ais/ais-catcher/`, { waitUntil: "networkidle" });
+  const links = page.locator("[data-check-station]");
+  const checkLinks = async (active) => {
+    const targets = await links.evaluateAll((items) =>
+      items.map((a) => [a.getClientRects().length > 0, a.getAttribute("href")]),
+    );
+    check(
+      targets.length === 2 &&
+        targets.every(
+          ([shown, href]) =>
+            shown === active &&
+            href === (active ? "/ais/stations/station:test?setup=1" : null),
+        ),
+      active
+        ? "MQTT and HTTP link to setup"
+        : "No setup links without a valid token",
+    );
+  };
+  await checkLinks(false);
   const bare = await page
     .locator("[data-code][data-token]")
     .first()
@@ -108,8 +126,8 @@ try {
     "button confirms the copy",
   );
 
-  // 5. The call to action names the station once there is a token, and offers
-  //    the station page. Without one it has to stay a create-a-token prompt.
+  // 5. Keep the station checks beside the commands and out of the token prompt.
+  await checkLinks(true);
   await page.evaluate(() => localStorage.setItem("aiscast.name", "Bench rig"));
   await page.reload({ waitUntil: "networkidle" });
   check(
@@ -117,7 +135,9 @@ try {
     "CTA names the station",
   );
   check(
-    (await page.locator("[data-cta-station]").count()) === 0,
+    (await page
+      .locator("[data-cta-station], [data-cta] [data-check-station]")
+      .count()) === 0,
     "CTA does not divert to the station page before setup",
   );
   check(
@@ -125,12 +145,21 @@ try {
     "CTA primary becomes manage, not create",
   );
 
-  // The station card lives further down, past the install steps, and its link
-  // is the one that should point at the station.
   const stats = page.locator("[data-stats]");
   await stats.waitFor({ state: "visible", timeout: 15_000 }).catch(() => {});
   check(await stats.isVisible(), "station card appears once there is a token");
 
+  await page.route("**/v1/stations/station:*", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  check(
+    (await page.locator("[data-stats-note]").innerText()).includes(
+      "watch for a report",
+    ),
+    "unheard station offers setup help",
+  );
+  await page.unroute("**/v1/stations/station:*");
   // Stub the station API so the rows are exercised deterministically. The
   // labels matter: `events` is heard-first, `vessels_exclusive_24h` is
   // vessels nobody else heard, and conflating them was a real review finding.
@@ -192,7 +221,7 @@ try {
   await page.unroute("**/v1/stations/station:*");
   check(
     (await page.locator("[data-stats-link]").getAttribute("href")) ===
-      "/ais/stations/station:test",
+      "/ais/stations/station:test?setup=1",
     `station card links the station: ${await page.locator("[data-stats-link]").getAttribute("href")}`,
   );
   check(
@@ -219,6 +248,7 @@ try {
     );
   });
   await page.reload({ waitUntil: "networkidle" });
+  await checkLinks(false);
   const expired = await page
     .locator("[data-code][data-token]")
     .first()

@@ -116,7 +116,11 @@ const tokenPre = pre.replace("text-sm", "text-xs");
           <div class="mb-5 flex items-start justify-between gap-3">
             <div class="min-w-0">
               <h2 class="text-xl font-semibold">Your station</h2>
-              <p data-sub class="text-fg-faint truncate font-mono text-sm"></p>
+              <p class="text-fg-muted mt-2 text-sm">Public station ID</p>
+              <p
+                data-sub
+                class="text-fg-muted font-mono text-xs break-all select-all"
+              ></p>
             </div>
             <a
               data-stlink
@@ -267,6 +271,19 @@ const tokenPre = pre.replace("text-sm", "text-xs");
                 Check now
               </button>
             </div>
+            <a
+              data-check-station
+              class="btn btn-primary mt-3 text-sm"
+              target="_blank"
+              rel="noopener"
+            >
+              Check my station
+            </a>
+            <p class="text-fg-muted mt-2 text-sm">
+              Save and apply your AIS-catcher output, then watch for a new
+              report in another tab. The station link is public and contains no
+              token.
+            </p>
             <p data-rx-help hidden class="text-fg-muted mt-3 text-sm">
               Your receiver must be hearing vessels locally. For AIS-catcher
               MQTT, check that the Open Waters output is active and{" "}
@@ -440,13 +457,14 @@ const tokenPre = pre.replace("text-sm", "text-xs");
     $("[data-copy-mqtt-label]").textContent = "Copy MQTT URL";
     $("[data-token]").textContent = token;
     const subEl = $("[data-sub]");
-    subEl.textContent = abbreviate(claims.sub);
-    subEl.title = claims.sub;
+    subEl.textContent = `station:${claims.sub}`;
     // Left unencoded: the id's colons and slashes are legal in a path, the route is a
     // splat, and this is the address /ais/vessels?station= redirects to, so the link a
     // volunteer copies is already the canonical one.
     $<HTMLAnchorElement>("[data-stlink]").href =
       `${stations}/station:${claims.sub}`;
+    $<HTMLAnchorElement>("[data-check-station]").href =
+      `${stations}/station:${claims.sub}?setup=1`;
     // No -d:0. It selects SDR device index 0, which is already the default, so
     // it adds nothing for the dongle case and hard-fails every other input with
     // "Device Manager: device does not exist" — a serial VHF feed (-e), a
@@ -466,12 +484,6 @@ const tokenPre = pre.replace("text-sm", "text-xs");
     clearInterval(rxTimer);
     checkReceiving(claims.sub);
     rxTimer = setInterval(() => checkReceiving(claims.sub, true), 60_000);
-  }
-
-  // ed25519:FtsAVnQJaoWPFk3G… → FtsAVn…Dkb4o; the title keeps the full id.
-  function abbreviate(sub: string) {
-    const key = sub.slice(sub.indexOf(":") + 1);
-    return key.length > 14 ? `${key.slice(0, 6)}…${key.slice(-5)}` : key;
   }
 
   let rxTimer: ReturnType<typeof setInterval> | undefined;
