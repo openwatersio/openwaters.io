@@ -12,6 +12,7 @@
     "dev": "vite dev --port 5174",
     "build": "NITRO_PRESET=cloudflare_module vite build",
     "build:cloudflare": "if [ \"$(git rev-parse --is-shallow-repository)\" = true ]; then git fetch --unshallow; fi && npm run build",
+    "deploy:cloudflare": "node --experimental-strip-types tools/indexnow.mjs changed .output/indexnow.txt; wrangler deploy -c .output/server/wrangler.json && { node --experimental-strip-types tools/indexnow.mjs submit .output/indexnow.txt || true; }",
     "preview": "wrangler dev -c .output/server/wrangler.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
