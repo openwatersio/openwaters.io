@@ -51,7 +51,7 @@ const lastmod = (path: string) => {
 // app prefix, and `_headers` for the static files the Worker never sees. All
 // are gitignored: station pages carry the build date, so every build rewrites
 // them. _redirects is generated the same way. IndexNow is not part of this
-// build; `tools/indexnow.mjs all` submits the sitemaps by hand.
+// build; the deploy compares these sitemaps with the live ones (tools/indexnow.mjs).
 const writePublic = (name: string, contents: string) => {
   mkdirSync(dirname(`./public/${name}`), { recursive: true })
   writeFileSync(`./public/${name}`, contents)

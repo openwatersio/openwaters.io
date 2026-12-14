@@ -11,12 +11,41 @@ export const ENDPOINT = 'https://api.indexnow.org/indexnow'
 /** The protocol's limit per request. */
 export const BATCH = 10_000
 
-/** The sitemaps whose URLs `all` submits. */
+/** The live station sitemaps, whose URLs `all` submits. */
 export const SITEMAPS = [`${ORIGIN}/tides/en/sitemap.xml`, `${ORIGIN}/currents/en/sitemap.xml`]
+/** Where the build writes each of SITEMAPS, relative to `stations/`. */
+export const BUILT_SITEMAPS = SITEMAPS.map((url) => `.output/public${new URL(url).pathname}`)
 
-/** The <loc> of every <url> in one sitemap. */
-export function sitemapUrls(xml: string): string[] {
-  return [...xml.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim().replace(/&amp;/g, '&'))
+/** The URLs a sitemap may list: the pages under its own folder. */
+export const sitemapPrefix = (sitemap: string) => sitemap.slice(0, sitemap.lastIndexOf('/') + 1)
+
+/**
+ * The <loc> of every <url> in the sitemap served at `sitemap`. Throws unless the
+ * whole urlset is there, with every <url> naming one page under the sitemap's
+ * own folder. Read leniently, an error page, a cut-off response or the other
+ * kind's sitemap would make thousands of stations look added or removed.
+ */
+export function sitemapUrls(xml: string, sitemap: string): string[] {
+  if (!xml.includes('<urlset') || !xml.trimEnd().endsWith('</urlset>')) throw new Error('not a whole sitemap')
+  const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1])
+  if (entries.length === 0) throw new Error('the sitemap has no URLs')
+  const prefix = sitemapPrefix(sitemap)
+  return entries.map((entry) => {
+    const url = /<loc>([^<]*)<\/loc>/.exec(entry)?.[1].trim().replace(/&amp;/g, '&')
+    if (!url || /\s/.test(url) || !url.startsWith(prefix)) throw new Error(`not a page under ${prefix}: ${entry.trim()}`)
+    return url
+  })
+}
+
+/**
+ * The URLs in one list and not the other, once each and sorted. IndexNow takes
+ * both: an added page to crawl, and a removed one to re-fetch and find gone or
+ * redirected.
+ */
+export function changedUrls(live: string[], built: string[]): string[] {
+  const before = new Set(live)
+  const after = new Set(built)
+  return [...[...before].filter((url) => !after.has(url)), ...[...after].filter((url) => !before.has(url))].sort()
 }
 
 /** The request bodies for `urls`, at most BATCH each. */
