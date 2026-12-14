@@ -213,19 +213,13 @@ test("stationTargets: the real database", async () => {
   // A NOAA reference station, a NOAA subordinate, and a CHS current gate.
   assert.equal(real.pages["noaa/8722588"], "/tides/us/fl/port-of-palm-beach/");
   assert.equal(real.pages["noaa/1611401"], "/tides/us/hi/waimea-bay/");
-  assert.equal(
-    real.pages["chs/08108"],
-    "/currents/ca/bc/seymour-narrows/",
-  );
+  assert.equal(real.pages["chs/08108"], "/currents/ca/bc/seymour-narrows/");
   assert.equal(
     real.pages["chs-seymour-narrows"],
     "/currents/ca/bc/seymour-narrows/",
   );
   // A CHS tide port, published with predictions fetched from CHS in the browser.
-  assert.equal(
-    real.pages["chs/00382"],
-    "/tides/ca/ns/abbotts-harbour/",
-  );
+  assert.equal(real.pages["chs/00382"], "/tides/ca/ns/abbotts-harbour/");
   // Every routed id has a target, and every target is a database path.
   for (const kind of ["tide", "current"] as const) {
     for (const route of database.stationRoutes(kind)) {
@@ -237,12 +231,28 @@ test("stationTargets: the real database", async () => {
   }
 });
 
-test("the website pins the same @slackwater/database as stations/", async () => {
-  const version = async (file: string) =>
-    JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"))
-      .dependencies["@slackwater/database"];
-  assert.equal(
-    await version("../../package.json"),
-    await version("../../../stations/package.json"),
+test("the website, stations/ and the API read the same @slackwater/database", async () => {
+  const json = async (file: string) =>
+    JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"));
+  const pin = async (file: string) =>
+    (await json(file)).dependencies["@slackwater/database"];
+  const stations = await pin("../../../stations/package.json");
+  assert.equal(await pin("../../package.json"), stations);
+  assert.equal(await pin("../../../api/package.json"), stations);
+  assert.equal(await pin("../../../package.json"), stations);
+  // @slackwater/api pins its own database, so check every copy each lockfile installs.
+  const installed = async (file: string) =>
+    Object.entries(
+      (await json(file)).packages as Record<string, { version: string }>,
+    )
+      .filter(([path]) =>
+        /(^|\/)node_modules\/@slackwater\/database$/.test(path),
+      )
+      .map(([path, entry]) => `${path} ${entry.version}`);
+  const expected = [`node_modules/@slackwater/database ${stations}`];
+  assert.deepEqual(await installed("../../../package-lock.json"), expected);
+  assert.deepEqual(
+    await installed("../../../stations/package-lock.json"),
+    expected,
   );
 });
