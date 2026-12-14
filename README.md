@@ -19,6 +19,7 @@ Run the local checks with:
 npm run build
 npm test -w website
 npm run build -w api
+npm test -w api
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the repository layout, conventions, and deployment details.

@@ -116,16 +116,23 @@ const sections = [
           </p>
           <div class="bg-well text-fg-strong overflow-x-auto rounded-lg p-4">
             <pre class="text-sm"><code>{`{
-  "message": "Invalid parameters",
+  "message": "latitude must be <= 90",
   "errors": [
     {
-      "path": "/latitude",
-      "message": "must be between -90 and 90",
-      "errorCode": "INVALID_NUMBER"
+      "path": "latitude",
+      "message": "latitude must be <= 90"
     }
   ]
 }`}</code></pre>
           </div>
+          <p class="text-fg-muted mt-4">
+            A Canadian Hydrographic Service tide station is found by id, with{" "}
+            <code>predictions: false</code> and the reason in{" "}
+            <code>unavailable</code>. Its <code>extremes</code> and{" "}
+            <code>timeline</code> return HTTP 451, because CHS terms forbid
+            redistributing its predictions. Requests by position use the nearest
+            station that can be predicted.
+          </p>
         </div>
       </div>
     </Card>

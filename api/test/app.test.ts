@@ -1,15 +1,18 @@
-// Requests the API as the gateway forwards them, against the @slackwater/api and
-// database releases this package installs.
+// Requests the API through the routes the gateway forwards. With TEST_API_URL set
+// (CI runs the Worker in wrangler dev), it tests the workerd build that production
+// loads; without it, the Express app in Node, which reads the database's Node build.
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { createTidesApp } from "../src/app.ts";
 
-let base: string;
-let close: () => void;
+let base = process.env.TEST_API_URL ?? "";
+let close = () => {};
 
 before(async () => {
-  const server = createTidesApp().listen(0);
+  if (base) return;
+  // compress:false, as the Worker runs it.
+  const server = createTidesApp({ compress: false }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   close = () => server.close();
