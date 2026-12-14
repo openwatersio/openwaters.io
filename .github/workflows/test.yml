@@ -33,7 +33,7 @@ jobs:
           npx --no-install wrangler dev -c website/og-worker/dist/openwaters_og/wrangler.json --port 8797 > "$RUNNER_TEMP/og-worker.log" 2>&1 &
           og_pid=$!
           trap 'kill "$og_pid" 2>/dev/null || true' EXIT
-          curl --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 3 http://127.0.0.1:8797/
+          curl --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 3 http://127.0.0.1:8797/ || { cat "$RUNNER_TEMP/og-worker.log"; exit 1; }
           TEST_OG_URL=http://127.0.0.1:8797 node --test website/og-worker/worker.test.ts || { cat "$RUNNER_TEMP/og-worker.log"; exit 1; }
       - run: npm run build -w api
       - run: npm test -w api
@@ -42,6 +42,6 @@ jobs:
           npx --no-install wrangler dev -c api/wrangler.jsonc --port 8798 > "$RUNNER_TEMP/api-worker.log" 2>&1 &
           api_pid=$!
           trap 'kill "$api_pid" 2>/dev/null || true' EXIT
-          curl --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8798/health
+          curl --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8798/health || { cat "$RUNNER_TEMP/api-worker.log"; exit 1; }
           TEST_API_URL=http://127.0.0.1:8798 npm test -w api || { cat "$RUNNER_TEMP/api-worker.log"; exit 1; }
       - run: npm run check:gateway
