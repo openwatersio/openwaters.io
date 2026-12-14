@@ -82,7 +82,7 @@ Send the token as an `Authorization: Bearer` header. Where to put it depends on 
 
 Never put the token in the URL. A credential in a query string ends up in logs and browser history, and the MCP specification forbids it.
 
-Each tool call counts toward the HTTP limit of 120 requests per minute. Area, radius, and name searches return up to 50 vessels by default. Set `limit` to request up to 200 vessels.
+Each tool call counts toward the HTTP limit of 120 requests per minute. Calls that answer an area, a radius, a list of vessels, or a track also count against the [area and track limits](/api/ais/#limits): 20 area and list calls and 12 track calls a minute without a token, and 60 area and list calls with a personal token. For contributors and partners, these calls count toward the 120 only. Area, radius, and name searches return up to 50 vessels by default. Set `limit` to request up to 200 vessels.
 
 ## Tools
 
