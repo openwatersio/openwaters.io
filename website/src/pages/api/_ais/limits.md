@@ -17,7 +17,7 @@ Anonymous and Personal access are free for non-commercial use. [Get a free perso
 Paid plans use partner tokens. Fleet follows specific vessels by MMSI or IMO. Region and World also support area subscriptions. See the [pricing page](/ais/pricing/#plans) for each plan’s stream, area, and vessel-list limits. The `welcome` frame reports the limits on your token.
 
 - 32 concurrent streams per network address across all tokens.
-- 20 stream connects per minute per token, and 10 per minute per address without a token. A working client connects once and waits between reconnects.
+- 20 stream connects per minute per token, and 10 per minute per address without a token. [`/v0/stream`](#stream-v0) counts 20 per address, because its token arrives after the connection opens. A working client connects once and waits between reconnects.
 - 120 requests per minute per address on the HTTP endpoints and `/mcp`. This is the shared limit.
 - 20 area and list queries per minute per address on `/v1/vessels` without a token, and 60 with a personal token, apart from the shared 120. These are requests that name a `bbox`, an `around`, or a list of vessels. For continuous updates, subscribe to the [stream](#stream-v1) instead of polling. A search with `q` counts toward the shared limit. From the contributor tier up, area and list queries count toward the shared limit too.
 - 12 track requests per minute per address without a token, apart from the shared 120. With a token, tracks count toward the shared limit.
@@ -26,6 +26,6 @@ Paid plans use partner tokens. Fleet follows specific vessels by MMSI or IMO. Re
 - 600 requests per minute per address on `/v1/vessels/tiles/{z}/{x}/{y}`, apart from the shared 120. A map view is about 20 tiles. `/v1/vessels/tiles.json` counts toward the shared 120. The subscribed area limit does not apply to tiles.
 - 500 UDP sentences a second per source address.
 - Per-address limits on requests, connections, and tokens count an IPv6 /64 as one address.
-- A request past a limit gets a `429` with a `Retry-After` header in seconds. The body names the limit and says what to do instead.
+- A request past a per-minute or per-hour limit gets a `429` with a `Retry-After` header in seconds. The body names the limit and says what to do instead. A stream refused for the concurrent stream cap gets a `429` without `Retry-After`: close another stream before connecting again.
 - A client that falls 1,024 events behind is disconnected.
 - Publishing: 6,000 sentences a minute per token on MQTT and the WebSocket (1,000 per WebSocket frame, 1 MB per MQTT packet), 600 posts a minute and 1 MB per post on `/v1/receive`.
