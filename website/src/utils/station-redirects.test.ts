@@ -237,12 +237,18 @@ test("stationTargets: the real database", async () => {
   }
 });
 
-test("the website pins the same @slackwater/database as stations/", async () => {
-  const version = async (file: string) =>
-    JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"))
-      .dependencies["@slackwater/database"];
-  assert.equal(
-    await version("../../package.json"),
-    await version("../../../stations/package.json"),
-  );
+test("the website, stations/ and the API read the same @slackwater/database", async () => {
+  const json = async (file: string) =>
+    JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"));
+  const pin = async (file: string) =>
+    (await json(file)).dependencies["@slackwater/database"];
+  const stations = await pin("../../../stations/package.json");
+  assert.equal(await pin("../../package.json"), stations);
+  assert.equal(await pin("../../../api/package.json"), stations);
+  // @slackwater/api pins its own database, so check every copy the lockfile installs.
+  const lock = await json("../../../package-lock.json");
+  const installed = Object.entries(lock.packages as Record<string, { version: string }>)
+    .filter(([path]) => /(^|\/)node_modules\/@slackwater\/database$/.test(path))
+    .map(([path, entry]) => `${path} ${entry.version}`);
+  assert.deepEqual(installed, [`node_modules/@slackwater/database ${stations}`]);
 });
