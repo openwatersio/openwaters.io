@@ -148,9 +148,12 @@ const link = "text-accent hover:text-accent-hover font-medium";
           <h3 class="mb-3 text-xl font-semibold">Events</h3>
           <p class="text-fg-muted">
             Each event has a <code>kind</code>: <code>slack</code>,{" "}
-            <code>maxFlood</code>, or <code>maxEbb</code>. Maximum flood and ebb
-            also carry a <code>direction</code> in degrees true when the station
-            has one. Slack carries the small residual speed left at the turn.
+            <code>maxFlood</code>, <code>maxEbb</code>, <code>minFlood</code>,
+            or <code>minEbb</code>. The minimum kinds are lulls where the
+            current weakens without turning; only maximum flood and ebb are
+            peaks. Maximum and minimum events also carry a{" "}
+            <code>direction</code> in degrees true when the station has one.
+            Slack carries the small residual speed left at the turn.
           </p>
         </div>
 

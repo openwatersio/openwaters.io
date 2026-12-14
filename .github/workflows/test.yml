@@ -36,4 +36,5 @@ jobs:
           curl --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 3 http://127.0.0.1:8797/
           TEST_OG_URL=http://127.0.0.1:8797 node --test website/og-worker/worker.test.ts || { cat "$RUNNER_TEMP/og-worker.log"; exit 1; }
       - run: npm run build -w api
+      - run: npm test -w api
       - run: npm run check:gateway

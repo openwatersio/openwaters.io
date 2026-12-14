@@ -32,7 +32,7 @@ const projects: Row[] = [
     code: "MIT",
     data: "Per station, from its source: public domain, CC BY 4.0, Japan's Government Standard Terms of Use 2.0, or CC BY-NC 4.0 (non-commercial). The bundled OpenStreetMap coastline and water bodies are ODbL, and the GeoNames places and Marine Regions zones are CC BY 4.0.",
     service:
-      "Tides and Currents API: free, no key, 100 requests a minute and 10,000 a day per IP. Each station record carries its license. Canadian current stations return HTTP 451.",
+      "Tides and Currents API: free, no key, 100 requests a minute and 10,000 a day per IP. Each station record carries its license. Predictions for Canadian Hydrographic Service stations return HTTP 451.",
   },
   {
     project: "Slackwater for iOS and Android",
@@ -258,6 +258,16 @@ const others = [
             <li>
               Tide and current station records carry an <code>attribution</code>{" "}
               for their source.
+            </li>
+            <li>
+              If you show a station record's location fields (its locality,
+              region, country or <code>context</code>), credit GeoNames (CC BY
+              4.0), OpenStreetMap contributors (ODbL) and Marine Regions (CC BY
+              4.0), for example in your app's credits screen.
+            </li>
+            <li>
+              If you show a station's <code>stillwell_gauge</code> link, credit
+              Stillwell, Open Waters, under CC BY 4.0.
             </li>
             <li>
               Open Waters AIS names the source on every event, and its{" "}
