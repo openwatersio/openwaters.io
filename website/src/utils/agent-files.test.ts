@@ -397,7 +397,7 @@ test("AIS pages agree on the advertised starting price", { skip }, () => {
       `${plan.name} monthly CTA`,
     );
     assert.ok(
-      section.includes("Start a trial annually"),
+      section.includes("or start a trial billed yearly"),
       `${plan.name} annual CTA`,
     );
     const marker = `aria-labelledby="plan-${plan.name.toLowerCase()}"`;
@@ -432,9 +432,17 @@ test("AIS pages agree on the advertised starting price", { skip }, () => {
         anchor.includes(
           interval === "monthly"
             ? "Start a trial monthly"
-            : "Start a trial annually",
+            : "or start a trial billed yearly",
         ),
         `${plan.name} ${interval} label`,
+      );
+      assert.ok(
+        tag.includes(
+          interval === "monthly"
+            ? `aria-label="Start a trial monthly for ${plan.name}"`
+            : `aria-label="or start a trial billed yearly for ${plan.name}"`,
+        ),
+        `${plan.name} ${interval} accessible name`,
       );
     }
   }
