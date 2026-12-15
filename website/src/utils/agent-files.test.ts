@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { aisStartingPriceUSD, aisTrialDays } from "../pages/ais/_plans.ts";
+import {
+  aisPlans,
+  aisStartingPriceUSD,
+  aisTrialDays,
+} from "../pages/ais/_plans.ts";
 import { pageToMarkdown } from "./markdown.ts";
+import { formatPrice } from "./pricing-currency.ts";
 
 // Checks the built site, so it only runs after `npm run build`. CI never
 // skips, so a build that stops writing dist/client fails instead of passing.
@@ -365,7 +370,74 @@ test("AIS pages agree on the advertised starting price", { skip }, () => {
     );
   }
   const pricing = pageToMarkdown(read("ais/pricing/index.html"));
-  assert.ok(pricing.includes(`World include a ${aisTrialDays}-day trial`));
+  const pricingHtml = read("ais/pricing/index.html");
+  assert.ok(
+    pricing.includes(
+      `World require a card and include a ${aisTrialDays}-day trial`,
+    ),
+  );
+  for (const plan of aisPlans.filter((plan) => plan.annual)) {
+    const section = pricing.split(`## ${plan.name}\n`)[1]?.split("\n## ")[0];
+    assert.ok(section, plan.name);
+    assert.ok(
+      section.includes(`${formatPrice(plan.price, "USD", "en-US")} / month`),
+      `${plan.name} monthly`,
+    );
+    assert.ok(
+      section.includes(`or ${formatPrice(plan.annual, "USD", "en-US")} / year`),
+      `${plan.name} annual`,
+    );
+    assert.ok(
+      section.includes("Start a trial monthly"),
+      `${plan.name} monthly CTA`,
+    );
+    assert.ok(
+      section.includes("Start a trial annually"),
+      `${plan.name} annual CTA`,
+    );
+    const marker = `aria-labelledby="plan-${plan.name.toLowerCase()}"`;
+    const start = pricingHtml.indexOf(marker);
+    const end = pricingHtml.indexOf("</section>", start);
+    assert.ok(start >= 0 && end > start, `${plan.name} HTML section`);
+    const htmlSection = pricingHtml.slice(start, end);
+    const checkoutTags = [...htmlSection.matchAll(/<a\b[^>]*>/g)]
+      .map(([tag]) => tag)
+      .filter((tag) => tag.includes("data-ais-plan="));
+    assert.equal(checkoutTags.length, 2, `${plan.name} checkout links`);
+    for (const [interval, href] of [
+      ["monthly", plan.href],
+      ["annual", plan.yearlyHref],
+    ] as const) {
+      const tag = checkoutTags.find((tag) => tag.includes(`href="${href}"`));
+      assert.ok(tag, `${plan.name} ${interval} href`);
+      assert.ok(
+        tag.includes(`data-ais-plan="${plan.name.toLowerCase()}"`),
+        `${plan.name} ${interval} plan property`,
+      );
+      assert.ok(
+        tag.includes(`data-ais-interval="${interval}"`),
+        `${plan.name} ${interval} interval property`,
+      );
+      const tagStart = htmlSection.indexOf(tag);
+      const anchor = htmlSection.slice(
+        tagStart,
+        htmlSection.indexOf("</a>", tagStart),
+      );
+      assert.ok(
+        anchor.includes(
+          interval === "monthly"
+            ? "Start a trial monthly"
+            : "Start a trial annually",
+        ),
+        `${plan.name} ${interval} label`,
+      );
+    }
+  }
+  const llms = read("llms.txt");
+  assert.match(llms, /Fleet is \$14\/month or \$140\/year/);
+  assert.match(llms, /Region is \$24\/month or \$240\/year/);
+  assert.match(llms, /World is \$49\/month or \$490\/year/);
+  assert.match(llms, /requires a card and includes a 30-day trial/);
 });
 
 test("/ais/mcp/ is the MCP server's page", { skip }, () => {

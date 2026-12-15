@@ -133,6 +133,36 @@ test("analytics only sends defined events and enumerated properties", () => {
       p: { operation: "initial" },
     },
   );
+  assert.deepEqual(
+    sanitizePayload(
+      {
+        ...base,
+        n: "ais_checkout_started",
+        p: {
+          plan: "fleet",
+          interval: "annual",
+          url: "https://buy.stripe.com/SECRET",
+        },
+      },
+      pages,
+    ),
+    {
+      n: "ais_checkout_started",
+      v: 36,
+      d: "openwaters.io",
+      u: "https://openwaters.io/ais/token/",
+      r: null,
+      p: { plan: "fleet", interval: "annual" },
+    },
+  );
+  for (const p of [
+    { plan: "SECRET", interval: "annual" },
+    { plan: "fleet", interval: "SECRET" },
+  ])
+    assert.equal(
+      sanitizePayload({ ...base, n: "ais_checkout_started", p }, pages),
+      null,
+    );
   assert.equal(
     sanitizePayload(
       { ...base, n: "pageview", u: "https://evil.example/ais/" },
@@ -221,8 +251,10 @@ test("deferred tracking queues early events and installs one privacy-safe set of
   const scripts: any[] = [];
   class Link {
     href: string;
-    constructor(href: string) {
+    dataset: Record<string, string>;
+    constructor(href: string, dataset: Record<string, string> = {}) {
       this.href = href;
+      this.dataset = dataset;
     }
     closest() {
       return this;
@@ -260,10 +292,14 @@ test("deferred tracking queues early events and installs one privacy-safe set of
     assert.equal(win.plausible.o.outboundLinks, false);
     assert.equal(win.plausible.o.fileDownloads, false);
     assert.equal(win.plausible.o.formSubmissions, false);
-    const event = (href: string, extra = {}) => ({
+    const event = (
+      href: string,
+      extra = {},
+      dataset: Record<string, string> = {},
+    ) => ({
       type: "click",
       button: 0,
-      target: new Link(href),
+      target: new Link(href, dataset),
       defaultPrevented: false,
       ...extra,
     });
@@ -286,12 +322,23 @@ test("deferred tracking queues early events and installs one privacy-safe set of
       }),
     );
     listeners.get("click")!(event("/api/ais/"));
+    listeners.get("click")!(
+      event(
+        "https://buy.stripe.com/SECRET",
+        {},
+        { aisPlan: "region", aisInterval: "monthly" },
+      ),
+    );
     assert.deepEqual(win.plausible.q, [
       ["ais_token_issued", { props: { operation: "initial" } }],
       ["contact_started", { props: { context: "ais-token" } }],
       [
         "resource_handoff",
         { props: { resource: "signalk-package", action: "package" } },
+      ],
+      [
+        "ais_checkout_started",
+        { props: { plan: "region", interval: "monthly" } },
       ],
     ]);
     const payload = win.plausible.o.transformRequest({

@@ -34,7 +34,7 @@ Open Waters is the wrong tool for navigation of any kind, for ocean currents oth
 
 ## Pricing
 
-- [AIS commercial access](https://openwaters.io/ais/pricing/#commercial-use): examples of personal projects, cost-covering donations, and projects that should check their eligibility.
+- [AIS commercial access](https://openwaters.io/ais/pricing/#commercial-use): Fleet is $14/month or $140/year, Region is $24/month or $240/year, and World is $49/month or $490/year. Each requires a card and includes a 30-day trial. The page also gives examples of personal projects, cost-covering donations, and projects that should check their eligibility.
 
 Tides, charts, sky, and bathymetry are free to use, with no accounts, keys, or metering. Open Waters AIS is free for personal use; commercial use needs a paid plan or qualifying receiver contributions.
 
