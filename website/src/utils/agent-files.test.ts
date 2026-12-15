@@ -371,6 +371,11 @@ test("AIS pages agree on the advertised starting price", { skip }, () => {
   }
   const pricing = pageToMarkdown(read("ais/pricing/index.html"));
   const pricingHtml = read("ais/pricing/index.html");
+  assert.equal(
+    [...pricingHtml.matchAll(/data-ais-plan=/g)].length,
+    6,
+    "exactly six checkout links",
+  );
   assert.ok(
     pricing.includes(
       `World require a card and include a ${aisTrialDays}-day trial`,

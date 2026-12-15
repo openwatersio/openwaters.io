@@ -158,6 +158,10 @@ test("analytics only sends defined events and enumerated properties", () => {
   for (const p of [
     { plan: "SECRET", interval: "annual" },
     { plan: "fleet", interval: "SECRET" },
+    { plan: ["fleet"], interval: "annual" },
+    { plan: "fleet", interval: ["annual"] },
+    { plan: 1, interval: "annual" },
+    { plan: "fleet", interval: null },
   ])
     assert.equal(
       sanitizePayload({ ...base, n: "ais_checkout_started", p }, pages),

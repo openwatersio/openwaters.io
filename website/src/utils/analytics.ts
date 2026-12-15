@@ -218,10 +218,12 @@ function properties(
     return {};
   if (
     name === "ais_checkout_started" &&
-    ["fleet", "region", "world"].includes(String(props.plan)) &&
-    ["monthly", "annual"].includes(String(props.interval))
+    typeof props.plan === "string" &&
+    typeof props.interval === "string" &&
+    ["fleet", "region", "world"].includes(props.plan) &&
+    ["monthly", "annual"].includes(props.interval)
   )
-    return { plan: String(props.plan), interval: String(props.interval) };
+    return { plan: props.plan, interval: props.interval };
   if (
     name === "ais_token_issued" &&
     ["initial", "reissue"].includes(String(props.operation))

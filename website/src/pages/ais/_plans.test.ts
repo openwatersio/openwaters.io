@@ -4,6 +4,10 @@ import { test } from "node:test";
 import { aisPlans, aisStartingPrice, aisTrialDays } from "./_plans.ts";
 
 test("self-serve AIS plans use the approved monthly and annual ladder", () => {
+  assert.deepEqual(
+    aisPlans.map((plan) => plan.name),
+    ["Personal", "Fleet", "Region", "World", "Custom"],
+  );
   const prices = Object.fromEntries(
     aisPlans
       .filter((plan) => plan.annual)
