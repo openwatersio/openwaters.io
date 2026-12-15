@@ -1,7 +1,24 @@
 import { formatPrice } from "../../utils/pricing-currency.ts";
 
 // Checkout goes through Stripe Payment Links, one per plan and billing period.
-// Stripe charges each buyer in their local currency.
+const checkoutLinks = {
+  Fleet: {
+    monthly: "https://buy.stripe.com/cNidRb50T0Au0ar1RDbo40b",
+    annual: "https://buy.stripe.com/bJe6oJfFxdngf5lcwhbo40c",
+  },
+  Region: {
+    monthly: "https://buy.stripe.com/cNi5kF1OHerk7CT7bXbo40d",
+    annual: "https://buy.stripe.com/cNicN70KD0Au1evbsdbo40e",
+  },
+  World: {
+    monthly: "https://buy.stripe.com/00wdRbeBtfvo2iz67Tbo40f",
+    annual: "https://buy.stripe.com/9B6aEZ2SL3MG2iz3ZLbo40g",
+  },
+} satisfies Record<
+  "Fleet" | "Region" | "World",
+  { monthly: string | undefined; annual: string | undefined }
+>;
+
 export const aisPlans = [
   {
     name: "Personal",
@@ -21,11 +38,11 @@ export const aisPlans = [
     area: "MMSI/IMO only",
     streams: "5 streams",
     messages: "unlimited messages",
-    price: 49,
-    annual: 490,
+    price: 14,
+    annual: 140,
     cta: "Start a trial",
-    href: "https://buy.stripe.com/aFa9AV50Tab47CT3ZLbo406",
-    yearlyHref: "https://buy.stripe.com/4gM3cxbph3MG2izfItbo407",
+    href: checkoutLinks.Fleet.monthly,
+    yearlyHref: checkoutLinks.Fleet.annual,
   },
   {
     name: "Region",
@@ -34,11 +51,11 @@ export const aisPlans = [
     area: "2,500 square degrees",
     streams: "10 streams",
     messages: "unlimited messages",
-    price: 99,
-    annual: 990,
+    price: 24,
+    annual: 240,
     cta: "Start a trial",
-    href: "https://buy.stripe.com/28E4gB2SLgzs7CT67Tbo405",
-    yearlyHref: "https://buy.stripe.com/00wfZjald0AucXd1RDbo408",
+    href: checkoutLinks.Region.monthly,
+    yearlyHref: checkoutLinks.Region.annual,
   },
   {
     name: "World",
@@ -47,11 +64,11 @@ export const aisPlans = [
     area: "any area",
     streams: "10 streams",
     messages: "unlimited messages",
-    price: 199,
-    annual: 1990,
+    price: 49,
+    annual: 490,
     cta: "Start a trial",
-    href: "https://buy.stripe.com/6oU7sNdxpgzs6yPgMxbo403",
-    yearlyHref: "https://buy.stripe.com/3cI00lctl3MG9L1fItbo409",
+    href: checkoutLinks.World.monthly,
+    yearlyHref: checkoutLinks.World.annual,
   },
   {
     name: "Custom",
@@ -68,9 +85,7 @@ export const aisPlans = [
 
 export const aisTrialDays = 30;
 export const aisStartingPrice = Math.min(
-  ...aisPlans
-    .filter((plan) => plan.href.startsWith("https://buy.stripe.com/"))
-    .map((plan) => plan.price),
+  ...aisPlans.filter((plan) => plan.annual).map((plan) => plan.price),
 );
 export const aisStartingPriceUSD = formatPrice(
   aisStartingPrice,

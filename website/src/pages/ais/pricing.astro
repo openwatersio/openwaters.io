@@ -18,7 +18,7 @@ const REPO = "https://github.com/openwatersio/aiscast";
 const questions = [
   {
     q: "Can I try it first?",
-    a: `The anonymous stream is free without an account. Fleet, Region, and World include a ${aisTrialDays}-day trial with the plan’s full limits. Your card is charged when the trial ends unless you cancel.`,
+    a: `The anonymous stream is free without an account. Fleet, Region, and World include a ${aisTrialDays}-day trial with the plan’s full limits. A card is required to start the trial and is charged when the trial ends unless you cancel.`,
   },
   {
     q: "Is there a per-message charge?",
@@ -30,7 +30,7 @@ const questions = [
   },
   {
     q: "Can I pay annually?",
-    a: "Yes. Select the annual price for Fleet, Region, or World to start an annual subscription.",
+    a: "Yes. Choose the annual trial button for Fleet, Region, or World to start an annual subscription.",
   },
   {
     q: "How do I arrange invoicing or a contract?",
@@ -53,9 +53,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
         <h1 class="mb-5">Pricing</h1>
         <p class="text-lead mb-8">
           Free for personal use and qualifying contributors. Commercial plans
-          start at{" "}
-          <span data-price={aisStartingPrice}>{aisStartingPriceUSD}</span> per
-          month.
+          start at <span>{aisStartingPriceUSD}</span> per month.
         </p>
       </div>
     </Container>
@@ -110,9 +108,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
                         Starting at{" "}
                       </span>
                     )}
-                    <span data-price={plan.price}>
-                      {formatPrice(plan.price, "USD", "en-US")}
-                    </span>
+                    <span>{formatPrice(plan.price, "USD", "en-US")}</span>
                     <span class="text-sm font-normal"> / month</span>
                   </>
                 ) : (
@@ -120,16 +116,10 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
                 )}
               </p>
               {plan.annual && (
-                <a
-                  href={plan.yearlyHref}
-                  class="block text-sm tabular-nums text-fg-muted"
-                >
-                  or{" "}
-                  <span data-price={plan.annual}>
-                    {formatPrice(plan.annual, "USD", "en-US")}
-                  </span>{" "}
-                  / year
-                </a>
+                <p class="text-sm tabular-nums text-fg-muted">
+                  {"or "}
+                  <span>{formatPrice(plan.annual, "USD", "en-US")}</span> / year
+                </p>
               )}
             </div>
             <ul class="text-fg-muted col-span-2 grid grid-cols-1 gap-3 text-sm xl:col-span-1 xl:row-span-4 xl:grid-cols-1 xl:grid-rows-subgrid">
@@ -149,20 +139,41 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
                 </li>
               ))}
             </ul>
-            <a
-              href={plan.href}
-              class:list={[
-                "btn col-start-2 row-start-2 self-start justify-self-end xl:col-start-auto xl:row-start-auto xl:justify-self-start",
-                plan.annual ? "btn-primary" : "btn-secondary",
-              ]}
-            >
-              {plan.cta}
-            </a>
+            {plan.annual ? (
+              <div class="col-span-2 flex flex-col items-start gap-2 xl:col-span-1">
+                {(
+                  [
+                    ["monthly", plan.href, `${plan.cta} monthly`],
+                    ["annual", plan.yearlyHref, `${plan.cta} annually`],
+                  ] as const
+                ).map(([interval, href, label]) =>
+                  href ? (
+                    <a
+                      href={href}
+                      data-ais-plan={plan.name.toLowerCase()}
+                      data-ais-interval={interval}
+                      class="btn btn-primary"
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    <p class="text-fg-muted text-sm">Checkout unavailable</p>
+                  ),
+                )}
+              </div>
+            ) : (
+              <a
+                href={plan.href}
+                class="btn btn-secondary col-start-2 row-start-2 self-start justify-self-end xl:col-start-auto xl:row-start-auto xl:justify-self-start"
+              >
+                {plan.cta}
+              </a>
+            )}
           </section>
         ))}
       </div>
       <p class="text-fg-faint mt-4 text-sm text-center">
-        {`Paid plans include commercial use. Fleet, Region, and World include a ${aisTrialDays}-day trial.`}{" "}
+        {`Paid plans include commercial use. Fleet, Region, and World require a card and include a ${aisTrialDays}-day trial.`}{" "}
         <a href="/api/ais/#limits">Full access limits</a>.
       </p>
     </Container>
@@ -175,7 +186,7 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
           After checkout
         </h2>
         <div class="prose text-fg-muted mb-12 max-w-none">
-          <p>{`Fleet, Region, and World include a ${aisTrialDays}-day trial with the plan’s full limits.`}</p>
+          <p>{`Fleet, Region, and World require a card and include a ${aisTrialDays}-day trial with the plan’s full limits.`}</p>
           <AfterCheckout />
         </div>
         <h2 id="commercial-use" class="mb-4 scroll-mt-24">
@@ -213,16 +224,3 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
     </Container>
   </section>
 </MainLayout>
-
-<script>
-  import { pricingCurrency, formatPrice } from "../../utils/pricing-currency";
-
-  const currency = pricingCurrency(navigator.language);
-  document.querySelectorAll<HTMLElement>("[data-price]").forEach((element) => {
-    element.textContent = formatPrice(
-      Number(element.dataset.price),
-      currency,
-      navigator.language,
-    );
-  });
-</script>

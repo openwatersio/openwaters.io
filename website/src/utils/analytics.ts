@@ -144,6 +144,7 @@ const resources: Record<string, { resource: string; action: string }> = {
 type EventName =
   | "resource_handoff"
   | "contact_started"
+  | "ais_checkout_started"
   | "ais_token_issued"
   | "ais_station_receiving_observed";
 type Action = { name: EventName; props: Record<string, string> };
@@ -215,6 +216,14 @@ function properties(
 ): Record<string, string> | null {
   if (name === "pageview" || name === "ais_station_receiving_observed")
     return {};
+  if (
+    name === "ais_checkout_started" &&
+    typeof props.plan === "string" &&
+    typeof props.interval === "string" &&
+    ["fleet", "region", "world"].includes(props.plan) &&
+    ["monthly", "annual"].includes(props.interval)
+  )
+    return { plan: props.plan, interval: props.interval };
   if (
     name === "ais_token_issued" &&
     ["initial", "reissue"].includes(String(props.operation))
@@ -348,6 +357,9 @@ export function startAnalytics(pages: readonly string[]): void {
           ? event.target.closest("a[href]")
           : null;
       if (!(link instanceof HTMLAnchorElement)) return;
+      const plan = link.dataset.aisPlan;
+      const interval = link.dataset.aisInterval;
+      if (plan && interval) track("ais_checkout_started", { plan, interval });
       const action = handoff(link.href, window.location.pathname);
       if (action) track(action.name, action.props);
     };
