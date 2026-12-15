@@ -9,7 +9,7 @@ The subscription comes from the query string and is fixed for the life of the co
 Every frame is one `data:` line holding the same JSON the WebSocket sends, a `welcome` first and then `event` frames. Tell them apart by their `type` field; there is no SSE event name, so `EventSource.onmessage` sees all of them:
 
 ```
-data: {"type":"welcome","sub":"anon:203.0.113.4","role":"anonymous","terms":"https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md","limits":{"conns":2,"rate":20,"area":100,"mmsis":10,"publish":false,"connects_per_min":20}}
+data: {"type":"welcome","sub":"anon:203.0.113.4","role":"anonymous","terms":"https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md","limits":{"conns":2,"rate":20,"area":100,"mmsis":10,"publish":false,"connects_per_min":10}}
 
 data: {"type":"event","id":"15f3d254...","time":"2026-08-20T15:25:54.342871Z","mmsi":257090090,"...":"..."}
 
@@ -21,4 +21,4 @@ There is no resume on reconnect. Use `snapshot=1` to rebuild current state inste
 
 Send `Accept-Encoding: gzip` and the stream is compressed, flushed per event.
 
-A bad request is an HTTP status, not a frame: `400` for a malformed or over-limit subscription (an unparseable MMSI is refused rather than dropped), `401` for a bad token, `429` for the connect or concurrent-connection caps. A client that falls behind receives `{"type":"error","error":"client too slow"}` and the stream ends.
+A bad request is an HTTP status, not a frame: `400` for a malformed or over-limit subscription (an unparseable MMSI is refused rather than dropped), `401` for a bad token, `429` for the connect or concurrent-connection caps, with a `Retry-After` header when the connect limit refused it. A client that falls behind receives `{"type":"error","error":"client too slow"}` and the stream ends.

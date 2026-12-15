@@ -8,7 +8,20 @@ The tide and current station pages for openwaters.io, built with TanStack Start 
 
 Every other path on `openwaters.io` stays with the website Worker. The pages are open to search engines, and `robots.txt` on the website Worker lists both sitemaps. `INDEXABLE` in `src/lib/site.ts` is `true`; setting it to `false` sends `X-Robots-Tag: noindex` on every response and adds the `noindex` meta tag.
 
-IndexNow tells Bing and the other participating engines about the pages. After a deploy, `node tools/indexnow.mjs all` submits every URL in the two sitemaps once (`--dry-run` prints the count without posting). Its key file is `website/public/<key>.txt`, served by the website Worker. Do not repeat it daily; IndexNow answers that with a 429.
+IndexNow tells Bing and the other participating engines about the pages. Its key file is `website/public/<key>.txt`, served by the website Worker. Production deploys run `npm run deploy:cloudflare`, which submits the station URLs a deploy adds or removes:
+
+1. `node tools/indexnow.mjs changed .output/indexnow.txt` compares the `<loc>` sets of the live sitemaps with the ones the build wrote, and writes the URLs in only one of them.
+2. `wrangler deploy` deploys the build.
+3. `node tools/indexnow.mjs submit .output/indexnow.txt` posts those URLs, and nothing when there are none.
+
+Only `wrangler deploy` decides whether the deploy fails, so check the build log of a deploy that adds or removes stations, such as a database bump. The next deploy compares against sitemaps that already have that deploy's changes, so URLs a failed step missed are never listed again:
+
+- **Failed comparison:** the log shows why, and nothing is submitted. To recover the list, check out and build the commit that was live before the deploy, then run `changed` there. It compares that older build with the live sitemaps, which gives the same URLs. Or run `all` to resend every URL; `all` can't resend removed URLs.
+- **Failed submission:** the log lists the URLs IndexNow didn't take. Save them to a file and run `submit` on it.
+
+`changed` and `submit` import `src/lib/*.ts`, so `deploy:cloudflare` runs them with `--experimental-strip-types` for Node versions before 22.18, which may be what Workers Builds runs. Run `submit` with `--dry-run` to print the URLs without posting. Station pages change every night but are only added or removed when the database changes, so most deploys submit nothing. While `INDEXABLE` is `false`, `changed` lists nothing, so after setting it back to `true`, run `all` once.
+
+`node tools/indexnow.mjs all` submits every URL in the live sitemaps, as a one-time backfill (`--dry-run` prints the count without posting). Don't repeat it daily; IndexNow answers that with a 429.
 
 ## Where paths come from
 
