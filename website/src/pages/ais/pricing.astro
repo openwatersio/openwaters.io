@@ -30,7 +30,7 @@ const questions = [
   },
   {
     q: "Can I pay annually?",
-    a: "Yes. Choose the annual trial button for Fleet, Region, or World to start an annual subscription.",
+    a: `Yes. Use the annual-billing link beneath Fleet, Region, or World to start a ${aisTrialDays}-day trial followed by an annual subscription.`,
   },
   {
     q: "How do I arrange invoicing or a contract?",
@@ -139,28 +139,35 @@ const q = "text-fg-strong mb-1 text-lg font-semibold tracking-normal";
                 </li>
               ))}
             </ul>
-            {plan.annual ? (
-              <div class="col-span-2 flex flex-col items-start gap-2 xl:col-span-1">
-                {(
-                  [
-                    ["monthly", plan.href, `${plan.cta} monthly`],
-                    ["annual", plan.yearlyHref, `${plan.cta} annually`],
-                  ] as const
-                ).map(([interval, href, label]) =>
-                  href ? (
-                    <a
-                      href={href}
-                      data-ais-plan={plan.name.toLowerCase()}
-                      data-ais-interval={interval}
-                      class="btn btn-primary"
-                    >
-                      {label}
-                    </a>
-                  ) : (
-                    <p class="text-fg-muted text-sm">Checkout unavailable</p>
-                  ),
+            {plan.annual && (plan.href || plan.yearlyHref) ? (
+              <div class="col-span-2 flex flex-col items-start gap-3 xl:col-span-1">
+                {plan.href && (
+                  <a
+                    href={plan.href}
+                    data-ais-plan={plan.name.toLowerCase()}
+                    data-ais-interval="monthly"
+                    class="btn btn-primary"
+                    aria-label={`${plan.cta} monthly for ${plan.name}`}
+                  >
+                    {plan.cta} monthly
+                  </a>
+                )}
+                {plan.yearlyHref && (
+                  <a
+                    href={plan.yearlyHref}
+                    data-ais-plan={plan.name.toLowerCase()}
+                    data-ais-interval="annual"
+                    class="text-fg-muted hover:text-fg-strong text-sm underline underline-offset-4"
+                    aria-label={`or start a trial billed yearly for ${plan.name}`}
+                  >
+                    or start a trial billed yearly
+                  </a>
                 )}
               </div>
+            ) : plan.annual ? (
+              <p class="text-fg-muted col-span-2 text-sm xl:col-span-1">
+                Checkout unavailable
+              </p>
             ) : (
               <a
                 href={plan.href}
