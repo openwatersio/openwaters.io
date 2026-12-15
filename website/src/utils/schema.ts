@@ -105,7 +105,7 @@ export const organization = (email: string) => ({
       "@type": "Offer",
       name: "Open Waters AIS Commercial",
       url: `${SITE}/ais/pricing/`,
-      description: `Paid AIS plans for products and fleets: Fleet, Region, and World from ${aisStartingPriceUSD} a month with a ${aisTrialDays}-day trial, and Custom plans with an SLA by arrangement.`,
+      description: `Paid AIS plans for products and fleets: Fleet, Region, and World start at ${aisStartingPriceUSD} a month, require a card, and include a ${aisTrialDays}-day trial; Custom plans with an SLA are available by arrangement.`,
       itemOffered: {
         "@type": "Service",
         name: "Open Waters AIS Commercial tier",

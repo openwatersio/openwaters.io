@@ -50,6 +50,7 @@ test("organization: public service offers distinguish free access from paid comm
   assert.ok(!("price" in commercial));
   assert.ok(commercial.description.includes(`${aisStartingPriceUSD} a month`));
   assert.ok(commercial.description.includes("$14 a month"));
+  assert.ok(commercial.description.includes("require a card"));
   assert.ok(commercial.description.includes(`${aisTrialDays}-day trial`));
   assert.equal(commercial.url, "https://openwaters.io/ais/pricing/");
 });
