@@ -510,7 +510,7 @@ test(
   () => {
     const llms = read("llms.txt");
     assert.match(llms, /^## Pricing$/m);
-    assert.match(llms, /free to use/);
+    assert.match(llms, /free for non-commercial use/);
     assert.match(llms, /100 requests per minute/);
     assert.match(llms, /^## How Open Waters compares$/m);
     // Agents need the fit and the call, not just the link list.

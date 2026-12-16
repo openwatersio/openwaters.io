@@ -15,23 +15,25 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
 
       <div class="prose prose-lg max-w-none">
         <p class="text-fg-muted text-xl leading-relaxed">
-          Open Waters is run by Open Water Software, LLC. There are no accounts
-          here, so there is no profile to build. This page describes what the
-          site and the APIs actually see, and what they deliberately do not.
+          Open Waters is run by Open Water Software, LLC. An account is
+          optional, and most of the site and the APIs work without one. This
+          page describes what the site and the APIs actually see, and what they
+          deliberately do not.
         </p>
 
         <h2 class="mt-12 mb-6">The website</h2>
 
         <p>
           On our information and token pages, and on the tide and current
-          station pages, page views and selected actions are counted with <a href="https://plausible.io/">Plausible</a>, which
-          is hosted in the EU and does not use cookies. Your browser sends these
-          requests to openwaters.io, which forwards the events to Plausible. We
-          send the page category, an approved referring site, and a small set of
-          approved campaign tags. Plausible also reports aggregate country,
-          browser, and device information. Plausible uses your IP address to
-          count visitors and estimate location without storing the raw address.
-          No advertising or social network scripts load here.
+          station pages, page views and selected actions are counted with{" "}
+          <a href="https://plausible.io/">Plausible</a>, which is hosted in the
+          EU and does not use cookies. Your browser sends these requests to
+          openwaters.io, which forwards the events to Plausible. We send the
+          page category, an approved referring site, and a small set of approved
+          campaign tags. Plausible also reports aggregate country, browser, and
+          device information. Plausible uses your IP address to count visitors
+          and estimate location without storing the raw address. No advertising
+          or social network scripts load here.
         </p>
 
         <p>
@@ -69,8 +71,8 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
           own policies, and nothing else about you. A tide or current station
           page loads a small map of nearby stations from{" "}
           <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
-          only when that map scrolls into view, and OpenStreetMap's servers
-          see the same things.
+          only when that map scrolls into view, and OpenStreetMap's servers see
+          the same things.
         </p>
 
         <h2 class="mt-12 mb-6">Tide and current station pages</h2>
@@ -92,32 +94,32 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
 
         <p>
           <strong>Canadian stations.</strong> For Canadian tide ports and
-          current gates, your browser asks Fisheries and Oceans Canada
-          directly, at <code>api-iwls.dfo-mpo.gc.ca</code>, for predictions and
-          for a port's recent measured water levels. The requests carry a
-          station identifier and, for predictions and readings, a time range.
-          A station with no public code is found by asking for the list of
-          Canadian stations that publish a given kind of data, which your
-          browser then searches itself. No request carries a location. The requests do not pass
-          through us, and we do not receive or store the answers. Fisheries and
-          Oceans Canada sees ordinary connection information, such as your IP
-          address, and handles it under its own policies. Blocking that host
+          current gates, your browser asks Fisheries and Oceans Canada directly,
+          at <code>api-iwls.dfo-mpo.gc.ca</code>, for predictions and for a
+          port's recent measured water levels. The requests carry a station
+          identifier and, for predictions and readings, a time range. A station
+          with no public code is found by asking for the list of Canadian
+          stations that publish a given kind of data, which your browser then
+          searches itself. No request carries a location. The requests do not
+          pass through us, and we do not receive or store the answers. Fisheries
+          and Oceans Canada sees ordinary connection information, such as your
+          IP address, and handles it under its own policies. Blocking that host
           in your browser stops these requests; a Canadian station whose
-          predictions come only from Fisheries and Oceans Canada then shows
-          that its predictions could not be loaded.
+          predictions come only from Fisheries and Oceans Canada then shows that
+          its predictions could not be loaded.
         </p>
 
         <p>
           <strong>Live gauge readings.</strong> A station with a gauge in our
           own water levels service loads recent readings from{" "}
           <code>api.openwaters.io/water-levels</code>. The request carries a
-          station identifier and a time range, and no location. Blocking <code>api.openwaters.io</code> in your browser
-          stops these requests, and the page still shows its predictions
-          without the live readings.
+          station identifier and a time range, and no location. Blocking{" "}
+          <code>api.openwaters.io</code> in your browser stops these requests,
+          and the page still shows its predictions without the live readings.
         </p>
 
         <p>
-          Pages outside the AIS map set no cookies. The map at{" "}
+          Pages outside the AIS map and your account set no cookies. The map at{" "}
           <a href="/ais/vessels">/ais/vessels</a> stores your light-or-dark
           choice in a cookie scoped to <code>/ais</code> once you pick a theme;
           the <a href="/ais/privacy/">AIS privacy policy</a> covers it. If you
@@ -139,12 +141,66 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
           Ed25519 key pair and keeps the private key on your device. What the
           AIS service keeps about tokens, stations, and API requests, and for
           how long, is in the{" "}
-          <a href="/ais/privacy/">Open Waters AIS privacy policy</a>. No email
-          address, name or payment detail is required or requested for the free
-          tiers. Paid plans are bought through Stripe Checkout, on Stripe's own
-          pages. We see the buyer's name, email address, and subscription in our
-          Stripe account, but not the card number, and we use the email address
-          to send a single-use plan-token claim link and for billing.
+          <a href="/ais/privacy/">Open Waters AIS privacy policy</a>. The free
+          tiers work without an account, and without one no email address, name
+          or payment detail is required or requested. Paid plans are bought
+          through Stripe Checkout, on Stripe's own pages. We see the buyer's
+          name, email address, and subscription in our Stripe account, but not
+          the card number, and we use the email address to send a single-use
+          plan-token claim link and for billing.
+        </p>
+
+        <h2 id="accounts" class="mt-12 mb-6 scroll-mt-24">
+          Accounts
+        </h2>
+
+        <p>
+          An Open Waters account keeps your API tokens and your stations in one
+          place. You sign in with a link we email to you, or with GitHub or
+          Google where the page offers them. We keep your email address. If you
+          sign in with GitHub or Google, we also keep the name and profile
+          picture that provider gives us, and nothing that lets us act on your
+          account there.
+        </p>
+
+        <p>The account also holds:</p>
+
+        <ul>
+          <li>
+            which API tokens and stations are yours, with the label you gave
+            each. A station's page is public, but its link to your account is
+            not.
+          </li>
+          <li>
+            a token or key that you ask the account to store, encrypted, so the
+            page can show it to you again. A key that stays on your device is
+            not stored.
+          </li>
+          <li>
+            the version of the <a href="/terms/">terms of use</a> you accepted,
+            and when.
+          </li>
+          <li>your paid plan, if you have one, as described under the APIs.</li>
+        </ul>
+
+        <p>
+          Signing in sets a session cookie scoped to <code>/account</code>, so
+          the rest of the site never receives it. The session record holds
+          neither your IP address nor your browser. Expired sessions and sign-in
+          links are deleted. We count sign-in attempts per IP address for a day
+          and sign-in emails per recipient for two hours, to stop abuse. The
+          account's logs record error codes and never an email address.
+        </p>
+
+        <p>
+          We use your email address to sign you in, for notices about your
+          account, your plan, the terms of use, and the contributor agreement,
+          and for nothing else. To close your account and delete what it holds,
+          email us. Data a station already contributed stays published under the{" "}
+          <a href="https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md">
+            contributor agreement
+          </a>
+          .
         </p>
 
         <section id="ais-privacy" class="scroll-mt-24">
@@ -160,6 +216,7 @@ import { Content as AisPrivacy } from "./_ais-privacy.md";
           named in the <a href="/api/ais/">AIS documentation</a>, which is the
           point of contributing it. The website and the tides API run on
           Cloudflare, which sees request traffic as the infrastructure provider.
+          Accounts run on Cloudflare too, and it delivers the sign-in emails.
           Stripe processes payments for paid AIS plans under its own{" "}
           <a href="https://stripe.com/privacy">privacy policy</a>. The AIS
           service runs on its own server; its{" "}
