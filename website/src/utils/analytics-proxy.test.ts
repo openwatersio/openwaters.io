@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { proxyAnalytics as proxy } from "./analytics-proxy.ts";
 
-const proxyAnalytics = (request: Request) => proxy(request, ["/ais/token/"]);
+const proxyAnalytics = (request: Request) => proxy(request, ["/ais/pricing/"]);
 
 test("the first-party script route serves the Open Waters tracker", async (t) => {
   const fetch = t.mock.method(
@@ -40,14 +40,14 @@ test("the event route forwards the payload and visitor headers without credentia
     });
   });
   const body =
-    '{"n":"pageview","d":"openwaters.io","u":"https://openwaters.io/ais/token/?key=secret","domain":"other.example","props":{"data":"secret"}}';
+    '{"n":"pageview","d":"openwaters.io","u":"https://openwaters.io/ais/pricing/?key=secret","domain":"other.example","props":{"data":"secret"}}';
   const response = await proxyAnalytics(
     new Request("https://www.openwaters.io/api/event?key=secret", {
       method: "POST",
       headers: {
         authorization: "Bearer secret",
         cookie: "session=secret",
-        referer: "https://www.openwaters.io/ais/token/?key=secret",
+        referer: "https://www.openwaters.io/ais/pricing/?key=secret",
         forwarded: "for=203.0.113.88",
         "x-real-ip": "203.0.113.88",
         "x-plausible-ip": "203.0.113.88",
@@ -67,7 +67,7 @@ test("the event route forwards the payload and visitor headers without credentia
     n: "pageview",
     v: 36,
     d: "openwaters.io",
-    u: "https://openwaters.io/ais/token/",
+    u: "https://openwaters.io/ais/pricing/",
     r: null,
   });
   assert.equal(forwarded.headers.get("cf-connecting-ip"), "192.0.2.1");
@@ -96,7 +96,7 @@ test("the proxy rejects other methods and leaves normal site routes alone", asyn
     405,
   );
   assert.equal(
-    proxyAnalytics(new Request("https://openwaters.io/ais/token/")),
+    proxyAnalytics(new Request("https://openwaters.io/ais/pricing/")),
     undefined,
   );
   assert.equal(fetch.mock.callCount(), 0);
@@ -151,7 +151,7 @@ test("network errors and upstream failures return a non-cacheable bad gateway", 
     new Request("https://openwaters.io/api/event", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: '{"n":"pageview","d":"openwaters.io","u":"https://openwaters.io/ais/token/"}',
+      body: '{"n":"pageview","d":"openwaters.io","u":"https://openwaters.io/ais/pricing/"}',
     }),
   ];
   for (const request of requests) {
@@ -167,7 +167,7 @@ test("engagement sanitizes the URL and caps scroll depth at 100%", async (t) => 
       n: "engagement",
       v: 37,
       d: "openwaters.io",
-      u: "https://openwaters.io/ais/token/",
+      u: "https://openwaters.io/ais/pricing/",
       e: 4500,
       sd: 100,
     });
@@ -177,7 +177,7 @@ test("engagement sanitizes the URL and caps scroll depth at 100%", async (t) => 
     n: "engagement",
     v: 37,
     d: "openwaters.io",
-    u: "https://openwaters.io/ais/token/?key=secret",
+    u: "https://openwaters.io/ais/pricing/?key=secret",
     p: { secret: "private" },
     e: 4500,
     sd: 104,
@@ -198,7 +198,7 @@ test("preview hosts cannot submit events to the live Plausible property", async 
   const request = new Request("https://preview.workers.dev/api/event", {
     method: "POST",
     headers: { "content-type": "text/plain" },
-    body: '{"n":"pageview","d":"openwaters.io","u":"https://openwaters.io/ais/token/"}',
+    body: '{"n":"pageview","d":"openwaters.io","u":"https://openwaters.io/ais/pricing/"}',
   });
   assert.equal((await proxyAnalytics(request))?.status, 404);
   assert.equal(fetch.mock.callCount(), 0);

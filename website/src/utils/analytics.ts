@@ -142,11 +142,7 @@ const resources: Record<string, { resource: string; action: string }> = {
 };
 
 type EventName =
-  | "resource_handoff"
-  | "contact_started"
-  | "ais_checkout_started"
-  | "ais_token_issued"
-  | "ais_station_receiving_observed";
+  "resource_handoff" | "contact_started" | "ais_checkout_started";
 type Action = { name: EventName; props: Record<string, string> };
 type Payload = Record<string, unknown>;
 
@@ -214,8 +210,7 @@ function properties(
   name: unknown,
   props: Record<string, unknown>,
 ): Record<string, string> | null {
-  if (name === "pageview" || name === "ais_station_receiving_observed")
-    return {};
+  if (name === "pageview") return {};
   if (
     name === "ais_checkout_started" &&
     typeof props.plan === "string" &&
@@ -225,13 +220,8 @@ function properties(
   )
     return { plan: props.plan, interval: props.interval };
   if (
-    name === "ais_token_issued" &&
-    ["initial", "reissue"].includes(String(props.operation))
-  )
-    return { operation: String(props.operation) };
-  if (
     name === "contact_started" &&
-    ["ais", "ais-token", "contact", "site"].includes(String(props.context))
+    ["ais", "contact", "site"].includes(String(props.context))
   )
     return { context: String(props.context) };
   if (name === "resource_handoff") {
@@ -273,13 +263,7 @@ export function handoff(href: string, path: string): Action | null {
     const url = new URL(href, ORIGIN);
     if (url.protocol === "mailto:" && url.pathname === "hello@openwaters.io") {
       const context =
-        path === "/ais/token/"
-          ? "ais-token"
-          : path === "/ais/"
-            ? "ais"
-            : path === "/contact/"
-              ? "contact"
-              : "site";
+        path === "/ais/" ? "ais" : path === "/contact/" ? "contact" : "site";
       return { name: "contact_started", props: { context } };
     }
     if (url.protocol !== "https:" || url.username || url.password) return null;

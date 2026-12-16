@@ -5,6 +5,7 @@ import { proxyAnalytics } from "./utils/analytics-proxy.ts";
 import { serve } from "./utils/negotiate.ts";
 import { serveShareCard } from "./utils/serve-share-card.ts";
 import { routeToStations } from "./utils/station-paths.ts";
+import { tokenRedirect } from "./utils/token-redirect.ts";
 
 declare const Response: typeof import("@cloudflare/workers-types").Response;
 declare const HTMLRewriter: typeof import("@cloudflare/workers-types").HTMLRewriter;
@@ -23,6 +24,9 @@ export default {
     // Station pages belong to the stations Worker; nothing else here sees them.
     const station = routeToStations(request, env.STATIONS);
     if (station) return station;
+
+    const token = tokenRedirect(request);
+    if (token) return token;
 
     const analytics = proxyAnalytics(request, analyticsPages);
     if (analytics) return analytics;

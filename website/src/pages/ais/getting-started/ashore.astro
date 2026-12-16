@@ -41,7 +41,7 @@ const troubleshooting = [
   {
     symptom: "Local ships appear, but your Open Waters station is quiet",
     action:
-      "Check your internet connection. Under Output → MQTT, confirm the Open Waters output is active. If you regenerated your token, update the output URL with the current token, save, and restart the receiver.",
+      "Check your internet connection. Under Output → MQTT, confirm the Open Waters output is active. Check that its URL matches the one on your station’s page in your account, save, and restart the receiver.",
   },
   {
     symptom: "Reception stops when your computer sleeps",
@@ -235,41 +235,48 @@ const troubleshooting = [
         </section>
 
         <section id="token" class="mb-12 scroll-mt-24">
-          <h3 class="mb-4">2. Get your token and download the config</h3>
+          <h3 class="mb-4">2. Add your station and download the config</h3>
           <ol class="text-fg-muted list-decimal space-y-3 pl-6">
             <li>
               Open{" "}
-              <a href="/ais/token/" target="_blank" rel="noopener noreferrer">
-                the token page in a new tab
+              <a
+                href="/account/ais/stations/new"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                the station setup page in a new tab
               </a>
-              . Optionally give your station a public name, accept the
-              contributor agreement, and generate your token. Leave the “Credit
-              UDP data from this public IP address” option under “UDP setup —
-              advanced” unchecked.
+              . Sign in or create a free Open Waters account.
             </li>
             <li>
-              In the token page’s AIS-catcher section, open{" "}
-              <strong>New installation</strong> and choose{" "}
-              <strong>Download AIS-catcher config</strong>. Save{" "}
+              Choose <strong>I have a receiver</strong>, then{" "}
+              <strong>AIS-catcher</strong>. Open the <strong>New setup</strong>{" "}
+              tab and select <strong>Create token</strong>.
+            </li>
+            <li>
+              Choose <strong>Download AIS-catcher config</strong>. Save{" "}
               <code>aiscatcher.json</code> in your Downloads folder. If your
               browser adds a number to the filename, rename it to{" "}
               <code>aiscatcher.json</code>.
             </li>
             <li>
-              Keep the token tab open: it contains your station link for the
-              final check.
+              Keep the setup tab open. It tells you when we hear your station,
+              then lets you give it a public name.
             </li>
           </ol>
           <p class="text-fg-muted mt-4">
-            The file already contains your private token, the RTL-SDR input, and
-            the Open Waters output. Keep it private, just like a password. Your
-            station name and shared receptions are public.
+            The file already contains your station’s private token, the RTL-SDR
+            input, and the Open Waters output. Keep it private, just like a
+            password. Your station name and shared receptions are public.
           </p>
           <p class="text-fg-muted mt-3 text-sm">
             This config is for a new receiver setup. Don't replace an existing
             receiver's config with it. Receiving starts when you press Start;
-            then your receptions are shared with Open Waters under the agreement
-            you accepted. AIS-catcher's separate community sharing is disabled.
+            then your receptions are shared with Open Waters under the{" "}
+            <a href="https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md">
+              contributor agreement
+            </a>
+            . AIS-catcher's separate community sharing is disabled.
           </p>
         </section>
 
@@ -431,12 +438,13 @@ const troubleshooting = [
         </section>
 
         <section id="confirm" class="mb-12 scroll-mt-24">
-          <h3 class="mb-4">5. Open your station page</h3>
+          <h3 class="mb-4">5. Check your station</h3>
           <p class="text-fg-muted mb-4">
-            Return to the token tab and follow your station's link. Check that
-            it shows recent receptions while your local receiver is hearing
-            ships. That confirms your data is reaching Open Waters; finding the
-            same ship on the worldwide map alone doesn't.
+            Return to the setup tab. When it shows that the network is receiving
+            data from your station, your receptions are reaching Open Waters.
+            Finding the same ship on the worldwide map alone doesn't confirm
+            that. You can check again later on{" "}
+            <a href="/account/ais/stations">your stations page</a>.
           </p>
           <Card>
             <p class="mb-2 font-semibold">You're contributing.</p>
@@ -457,7 +465,7 @@ const troubleshooting = [
             .
           </p>
           <p class="text-fg-muted mt-4">
-            Once your token earns contributor access, you can also{" "}
+            Once your station earns contributor access, you can also{" "}
             <a href="/ais/ais-catcher/#readback">
               read the network in a separate AIS-catcher viewer
             </a>

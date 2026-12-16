@@ -133,8 +133,9 @@ const methods = [
     <Container>
       <h2 class="mb-5">1. What are you running?</h2>
       <p class="text-fg-muted mb-6 max-w-2xl">
-        Follow one of these paths. You only need a browser-generated token for
-        AIS-catcher, or to name and claim credit for a UDP station.
+        Follow one of these paths. Sending from AIS-catcher over MQTT or HTTP
+        needs a station token from a free Open Waters account. The other paths
+        work without an account.
       </p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {methods.map((method) => (
@@ -172,9 +173,8 @@ const methods = [
             </div>
             <div class="min-w-0 space-y-5">
               <p class="text-fg-muted">
-                Generate a token and choose the setup path for your existing
-                receiver. Leave “Credit UDP data from this public IP address”
-                under “UDP setup — advanced” unchecked for MQTT.
+                Add a station to your account to get its token, then choose the
+                setup path for your existing receiver.
               </p>
               <details open class="border-line rounded-lg border p-4">
                 <summary class="cursor-pointer font-semibold">Web GUI</summary>
@@ -182,14 +182,14 @@ const methods = [
                   <AisCatcherGuiSetup>
                     <p class="mt-3">
                       <a
-                        href="/ais/token/#ais-catcher"
+                        href="/account/ais/stations/new"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Generate a token and copy your MQTT URL
+                        Add a station
                       </a>{" "}
-                      from the Web GUI section, then return to AIS-catcher to
-                      paste it.
+                      and choose AIS-catcher to get its MQTT URL, then return to
+                      AIS-catcher to paste it.
                     </p>
                   </AisCatcherGuiSetup>
                 </div>
@@ -202,29 +202,25 @@ const methods = [
                   <ol class="text-fg-muted list-decimal space-y-3 pl-5">
                     <li>
                       <a
-                        href="/ais/token/"
+                        href="/account/ais/stations/new"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Generate a token
-                      </a>
-                      , optionally name your station, and copy the token. Leave
-                      the “Credit UDP data from this public IP address” option
-                      under “UDP setup — advanced” unchecked for this method.
+                        Add a station
+                      </a>{" "}
+                      and choose AIS-catcher. The Command line tab has the MQTT
+                      and HTTP commands with the station’s token filled in.
                     </li>
                     <li>
                       The example below shows AIS-catcher with an Open Waters
-                      output. Replace <code>&lt;token&gt;</code> with your
+                      output, where <code>&lt;token&gt;</code> is your station’s
                       token. If you already run AIS-catcher, append the options
                       starting at <code>-Q</code>
                       to your existing command, keeping your receiver settings
                       and other outputs.
                     </li>
                   </ol>
-                  <CodeBlock
-                    code="AIS-catcher -Q wssmqtt://x:<token>@ais.openwaters.io:443/v1/stream MSGFORMAT NMEA"
-                    token
-                  />
+                  <CodeBlock code="AIS-catcher -Q wssmqtt://x:<token>@ais.openwaters.io:443/v1/stream MSGFORMAT NMEA" />
                   <p class="text-fg-muted">
                     Keep <code>:443</code> in the MQTT address: AIS-catcher does
                     not choose that port automatically.{" "}
@@ -238,15 +234,6 @@ const methods = [
                     need a second copy competing for the same device.
                   </p>
                   <p class="text-sm">
-                    <a
-                      href="/ais/token/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      The token page
-                    </a>{" "}
-                    also gives you a complete command with your token filled in.
-                    For an HTTP alternative, use its HTTP output example.{" "}
                     <a href="#check">Next: check reception.</a>
                   </p>
                 </div>
@@ -358,22 +345,23 @@ docker compose up -d`}
                 saves its station key and token in{" "}
                 <code>/data/openwater-creds</code> and prints the token in the
                 log on first use. Save it privately if you want to reuse this
-                identity in another deployment. No browser-generated token or
-                UDP address binding is needed for the normal MQTT path.
+                identity in another deployment. You do not need to get a token
+                for the normal MQTT path.
               </p>
               <p class="text-fg-muted">
-                Already have a station token? Set{" "}
-                <code>OPENWATERS_FEEDER_KEY</code> to that token to reuse it; an
-                explicit token takes precedence. If you previously added Open
-                Waters to <code>UDP_FEEDS</code>, remove that destination when
-                enabling the built-in feed so you send only once.
+                Already have a station token, or want this station in your
+                account? Set <code>OPENWATERS_FEEDER_KEY</code> to the station’s
+                token; an explicit token takes precedence. If you previously
+                added Open Waters to <code>UDP_FEEDS</code>, remove that
+                destination when enabling the built-in feed so you send only
+                once.
               </p>
               <p class="text-fg-muted">
                 Check the container logs for Open Waters messages. If it cannot
                 obtain a token at startup, it warns and falls back to anonymous
                 UDP. A qualifying fallback feed earns contributor limits on the
-                same network. Use <a href="#udp-credit">UDP address binding</a>{" "}
-                to credit a token.
+                same network. See{" "}
+                <a href="#udp-credit">how UDP earns contributor access</a>.
               </p>
               <p class="text-sm">
                 <a href="https://github.com/sdr-enthusiasts/docker-shipfeeder#feeding-ais-aggregator-services">
@@ -442,30 +430,24 @@ docker compose up -d`}
           id="udp-credit"
           class="bg-well scroll-mt-24 rounded-xl p-6 lg:p-8"
         >
-          <h3 class="mb-4 text-xl">Claim your UDP station</h3>
+          <h3 class="mb-4 text-xl">Contributor access over UDP</h3>
           <div class="text-fg-muted max-w-3xl space-y-4">
             <p>
-              From the same internet connection your receiver sends through,
-              open the{" "}
-              <a href="/ais/token/" target="_blank" rel="noopener noreferrer">
-                token page
-              </a>
-              . Enter an optional public station name, accept the agreement, and
-              open <strong>UDP setup — advanced</strong> and check{" "}
-              <strong>Credit UDP data from this public IP address</strong>{" "}
-              before generating the token.
+              UDP carries no token, so the station is anonymous and does not
+              show in an account. When its feed qualifies, anyone reading from
+              the same internet connection gets contributor limits, with or
+              without a token.
             </p>
             <p>
-              The binding lets UDP traffic from that address count toward the
-              token’s contributor access, including when you read from another
-              network. A phone on mobile data or a different VPN connection will
-              bind the wrong address.
-            </p>
-            <p>
-              If your public address changes, return from the receiver’s network
-              and regenerate with binding enabled. Token-authenticated
-              AIS-catcher is a better fit when you need a stable station
-              identity across address changes.
+              To name your station, or to use its contributor access from
+              another network, send with a token instead.{" "}
+              <a href="/account/ais/stations/new">Add a station</a> and use
+              AIS-catcher over MQTT or HTTP. If your software can only send UDP,
+              the API can{" "}
+              <a href="/api/ais/#post-v1-keys">
+                credit your public address to a token
+              </a>{" "}
+              with its <code>bind_ip</code> option.
             </p>
             <p>
               If your receiver sends its own vessel position via UDP (
@@ -489,13 +471,12 @@ docker compose up -d`}
             traffic has nothing to send.
           </li>
           <li>
-            <strong>Find your station.</strong> For token-authenticated
-            AIS-catcher, return to the token page and follow the station link
-            beneath your token. For Signal K, use the key prefix in Plugin
-            Config to help identify your station in the{" "}
-            <a href="/ais/stations">station list</a>. For UDP, look for your
-            bound station name; unclaimed stations use an anonymous identifier,
-            or your MMSI if you send your own position.
+            <strong>Find your station.</strong> For AIS-catcher, open the
+            station in <a href="/account/ais/stations">your account</a>. For
+            Signal K, use the key prefix in Plugin Config to help identify your
+            station in the <a href="/ais/stations">station list</a>. UDP
+            stations use an anonymous identifier, or your MMSI if you send your
+            own position. A UDP station linked to a token shows its name.
           </li>
           <li>
             <strong>Look for fresh activity.</strong> As your receiver hears
@@ -533,8 +514,8 @@ docker compose up -d`}
             <strong>UDP:</strong> first check that the{" "}
             <a href="#udp">destination uses the bare hostname</a>, with no URL
             prefix or trailing slash. Then check the port and outbound UDP
-            rules. If your station sends but your token gets no credit, check
-            that you bound the receiver’s public address.
+            rules. If your station sends but you do not get contributor limits,
+            check that you are reading from the receiver’s public address.
           </li>
         </ul>
         <p class="text-fg-muted mt-6">

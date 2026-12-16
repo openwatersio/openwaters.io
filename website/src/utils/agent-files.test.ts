@@ -553,11 +553,13 @@ test(
   },
 );
 
-test("the AIS token page uses an origin-only referrer policy", { skip }, () => {
-  assert.match(
-    read("ais/token/index.html"),
-    /<meta name="referrer" content="strict-origin"\s*\/?\s*>/,
-  );
+test("no page depends on the token page the account replaces", { skip }, () => {
+  // src/utils/token-redirect.ts keeps the address working for links elsewhere,
+  // including the published release notes under /updates/.
+  for (const page of globSync("**/*.{html,md,txt}", { cwd: dist })) {
+    if (page.startsWith("updates/")) continue;
+    assert.doesNotMatch(read(page), /\/ais\/token(?![a-z])/, page);
+  }
 });
 
 test(
@@ -616,9 +618,9 @@ test("the terms publish and the old AIS policy redirects", { skip }, () => {
 });
 
 test("every internal link on a prerendered page resolves", { skip }, () => {
-  // Routes served by the AIS and stations Workers on openwaters.io, not built here.
+  // Routes other Workers serve on openwaters.io, not built here.
   const external =
-    /^\/(ais\/(vessels|stations|network|map|sitemap)|tides\/(en|_app)|currents\/en)([/.?#]|$)/;
+    /^\/(account|ais\/(vessels|stations|network|map|sitemap)|tides\/(en|_app)|currents\/en)([/.?#]|$)/;
   const exists = (path: string) => {
     if (path === "/") return true;
     const clean = path.replace(/^\//, "").replace(/\/$/, "");

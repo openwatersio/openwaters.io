@@ -7,7 +7,7 @@ import {
   track,
 } from "./analytics.ts";
 
-const pages = ["/", "/ais/", "/ais/token/", "/api/ais/", "/contact/"];
+const pages = ["/", "/ais/", "/ais/pricing/", "/api/ais/", "/contact/"];
 
 test("analytics removes unreviewed URL, referrer, property and payload fields", () => {
   const clean = sanitizePayload(
@@ -15,7 +15,7 @@ test("analytics removes unreviewed URL, referrer, property and payload fields", 
       n: "pageview",
       v: 36,
       d: "evil.example",
-      u: "https://openwaters.io/ais/token/?key=SECRET&bbox=48,-123&source=SECRET&utm_source=github&utm_medium=referral&utm_campaign=SECRET#SECRET",
+      u: "https://openwaters.io/ais/pricing/?key=SECRET&bbox=48,-123&source=SECRET&utm_source=github&utm_medium=referral&utm_campaign=SECRET#SECRET",
       r: "https://github.com/private/SECRET?token=SECRET#SECRET",
       p: { token: "SECRET" },
       $: { amount: "SECRET" },
@@ -28,7 +28,7 @@ test("analytics removes unreviewed URL, referrer, property and payload fields", 
     n: "pageview",
     v: 36,
     d: "openwaters.io",
-    u: "https://openwaters.io/ais/token/?utm_source=github&utm_medium=referral",
+    u: "https://openwaters.io/ais/pricing/?utm_source=github&utm_medium=referral",
     r: "https://github.com/",
   });
   assert.doesNotMatch(JSON.stringify(clean), /SECRET|48|-123/);
@@ -71,11 +71,11 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
       {
         n: "pageview",
         u: "https://openwaters.io/ais/",
-        r: "https://openwaters.io/ais/token/?key=SECRET",
+        r: "https://openwaters.io/ais/pricing/?key=SECRET",
       },
       pages,
     )?.r,
-    "https://openwaters.io/ais/token/",
+    "https://openwaters.io/ais/pricing/",
   );
   assert.equal(
     sanitizePayload(
@@ -92,7 +92,7 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
 
 test("analytics only sends defined events and enumerated properties", () => {
   const base = {
-    u: "https://openwaters.io/ais/token/?token=SECRET",
+    u: "https://openwaters.io/ais/pricing/?token=SECRET",
     r: "",
     v: 36,
   };
@@ -107,31 +107,6 @@ test("analytics only sends defined events and enumerated properties", () => {
       pages,
     ),
     null,
-  );
-  assert.equal(
-    sanitizePayload(
-      { ...base, n: "ais_token_issued", p: { operation: "SECRET" } },
-      pages,
-    ),
-    null,
-  );
-  assert.deepEqual(
-    sanitizePayload(
-      {
-        ...base,
-        n: "ais_token_issued",
-        p: { operation: "initial", token: "SECRET" },
-      },
-      pages,
-    ),
-    {
-      n: "ais_token_issued",
-      v: 36,
-      d: "openwaters.io",
-      u: "https://openwaters.io/ais/token/",
-      r: null,
-      p: { operation: "initial" },
-    },
   );
   assert.deepEqual(
     sanitizePayload(
@@ -150,7 +125,7 @@ test("analytics only sends defined events and enumerated properties", () => {
       n: "ais_checkout_started",
       v: 36,
       d: "openwaters.io",
-      u: "https://openwaters.io/ais/token/",
+      u: "https://openwaters.io/ais/pricing/",
       r: null,
       p: { plan: "fleet", interval: "annual" },
     },
@@ -235,8 +210,8 @@ test("resource and contact handoffs use fixed labels instead of destination stri
     },
   );
   assert.deepEqual(
-    handoff("mailto:hello@openwaters.io?body=SECRET", "/ais/token/"),
-    { name: "contact_started", props: { context: "ais-token" } },
+    handoff("mailto:hello@openwaters.io?body=SECRET", "/ais/pricing/"),
+    { name: "contact_started", props: { context: "site" } },
   );
   for (const href of [
     "/api/ais/",
@@ -265,7 +240,7 @@ test("deferred tracking queues early events and installs one privacy-safe set of
     }
   }
   const win = {
-    location: { hostname: "openwaters.io", pathname: "/ais/token/" },
+    location: { hostname: "openwaters.io", pathname: "/ais/pricing/" },
     plausible: undefined as any,
   };
   const originals = Object.getOwnPropertyDescriptors(globalThis);
@@ -286,7 +261,7 @@ test("deferred tracking queues early events and installs one privacy-safe set of
     HTMLAnchorElement: { configurable: true, value: Link },
   });
   try {
-    track("ais_token_issued", { operation: "initial" });
+    track("contact_started", { context: "contact" });
     startAnalytics(pages);
     startAnalytics(pages);
     assert.equal(scripts.length, 1);
@@ -334,8 +309,8 @@ test("deferred tracking queues early events and installs one privacy-safe set of
       ),
     );
     assert.deepEqual(win.plausible.q, [
-      ["ais_token_issued", { props: { operation: "initial" } }],
-      ["contact_started", { props: { context: "ais-token" } }],
+      ["contact_started", { props: { context: "contact" } }],
+      ["contact_started", { props: { context: "site" } }],
       [
         "resource_handoff",
         { props: { resource: "signalk-package", action: "package" } },
@@ -347,17 +322,15 @@ test("deferred tracking queues early events and installs one privacy-safe set of
     ]);
     const payload = win.plausible.o.transformRequest({
       n: "pageview",
-      u: "https://openwaters.io/ais/token/?key=SECRET",
+      u: "https://openwaters.io/ais/pricing/?key=SECRET",
       r: "https://SECRET.example/",
     });
-    assert.equal(payload.u, "https://openwaters.io/ais/token/");
+    assert.equal(payload.u, "https://openwaters.io/ais/pricing/");
     assert.equal(payload.r, null);
     win.plausible = () => {
       throw Error("tracker blocked");
     };
-    assert.doesNotThrow(() =>
-      track("ais_token_issued", { operation: "initial" }),
-    );
+    assert.doesNotThrow(() => track("contact_started", { context: "contact" }));
   } finally {
     for (const name of ["window", "document", "Element", "HTMLAnchorElement"]) {
       if (originals[name])
