@@ -46,14 +46,14 @@ Our APIs are free for non-commercial use within their published limits. Commerci
 
 - a product or service you sell, license, or fund with advertising
 - a service for paying customers or clients, even if the feature that uses our data is free
-- a tool that a business builds, or has built, for its own operations
+- use inside a business for its own operations, whichever tool it uses
 - work you are paid to do for someone else
 
 Use by a nonprofit or a government agency is commercial use unless we agree otherwise in writing. Coursework and research that you publish are non-commercial, including at a university.
 
 **Non-commercial use** is everything else.
 
-The rule applies to whoever builds the product, not to the people who use it. Anyone can read our website.
+The rule applies to whoever connects to our APIs, whatever software they use to do it. If you use someone else's product and it connects under its own plan or permission, you are covered. Anyone can read our website.
 
 The [commercial use page](https://openwaters.io/terms/commercial-use/) gives examples of each and says how to get commercial use. It is part of these terms.
 

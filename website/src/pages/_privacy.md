@@ -91,7 +91,7 @@ These companies process data for us:
 
 We also share data in these cases:
 
-- **Partners.** We pass contributed data to other networks and public archives, such as AISHub for AIS and NOAA for depth soundings. Each has its own rules.
+- **Partners.** We pass contributed data to other networks and public archives, such as NOAA for depth soundings. Each has its own rules.
 - **Maps and media.** Some pages load maps, photos, or data straight from another provider. That provider sees your IP address and what your browser asked for.
 - **The law.** We may disclose data when the law requires it.
 - **A sale.** If we sell or transfer the services, this data can go with them, under this policy.

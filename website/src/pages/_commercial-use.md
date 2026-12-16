@@ -24,7 +24,7 @@ These uses are commercial:
 - an app or website that gives paying supporters extra features
 - a free app published by a company
 - a startup's product, even before it has revenue
-- a dashboard, report, or analysis that a business builds, or has built, for its own work, such as tracking its fleet or planning its routes
+- a dashboard, report, or analysis that a business uses in its own work, such as tracking its fleet or planning its routes
 - a website or tool that you are paid to build for a client
 - a news organization's maps and stories
 - a nonprofit's or a government agency's website, app, or internal tool
@@ -33,11 +33,11 @@ The size of the organization does not change the answer, and neither does whethe
 
 ## Using something that someone else built
 
-Whoever builds the product needs the plan. The people who use it do not.
+What matters is who connects to our APIs and what for. The tool does not change the answer.
 
 - If you use an app that has a plan with us, you are covered, at work or at home.
-- If you run a free, open source tool as it comes, you do not need a plan. A charter skipper can use a free plugin on a working boat.
-- If your business builds its own product on top of that tool, the business needs a plan.
+- If you run a tool yourself on your own boat for your own use, that is personal use.
+- If a business runs a tool that connects to our APIs, that is commercial use. That includes free, open source tools, ours among them. Their licenses cover the software, not our APIs.
 
 ## How to get commercial use
 
