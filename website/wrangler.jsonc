@@ -19,6 +19,8 @@
       "!/@*",
       "!/tides/neaps",
       "!/tides/neaps/",
+      "!/ais/privacy",
+      "!/ais/privacy/",
     ],
   },
   "services": [

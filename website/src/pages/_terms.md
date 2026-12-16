@@ -158,7 +158,7 @@ We may change these terms. Each version carries its effective date at the top. T
 
 ## Privacy
 
-The [privacy page](https://openwaters.io/privacy/) says what the services collect about you, why, and for how long. It links any policy that covers one service in more detail. Those policies describe our practice. They are not extra duties on you. If you send data to us, read them first, because data you contribute is published.
+The [privacy page](https://openwaters.io/privacy/) says what the services collect about you, why, and for how long. It describes our practice and puts no extra duties on you. If you send data to us, read it first, because data you contribute is published.
 
 ## General
 

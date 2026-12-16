@@ -235,7 +235,6 @@ for (const page of [
   "ais/wikidata",
   "ais/contribute",
   "ais/build",
-  "ais/privacy",
   "ais/mcp",
   "ais/getting-started/ashore",
   "ais/getting-started/raspberry-pi",
@@ -574,9 +573,12 @@ test(
     const privacy = read("privacy/index.md");
     assert.match(privacy, /Plausible/);
     assert.match(privacy, /localStorage/);
-    assert.match(privacy, /vessel opt-outs/i);
-    assert.match(privacy, /delete the API request log after 90 days/);
-    assert.match(privacy, /\]\(\/ais\/privacy\/\)/);
+    assert.match(privacy, /kept for 90 days/);
+    // Pages and policies elsewhere link to both anchors.
+    const privacyHtml = read("privacy/index.html");
+    for (const id of ["vessel-opt-out", "ais-privacy"]) {
+      assert.ok(privacyHtml.includes(`id="${id}"`), `privacy missing #${id}`);
+    }
     const footer = read("index.html");
     for (const href of ["/about/", "/contact/", "/privacy/", "/license/"]) {
       assert.ok(footer.includes(`href="${href}"`), `footer missing ${href}`);

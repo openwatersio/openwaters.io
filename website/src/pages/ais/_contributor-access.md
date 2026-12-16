@@ -16,4 +16,4 @@ For authenticated feeds, keep the same station token when the receiver changes n
 
 ### What station details become public?
 
-The station list can show your station ID, public name, an approximate town or region inferred from traffic, and the coverage footprint of vessels you heard. For a moving receiver, the footprint can reveal its route. If you send your own vessel's position, Open Waters publishes that position and can identify the station by its vessel. Review the own-position switches in your receiver software and see the “Station operators” section of the [AIS privacy policy](/ais/privacy/).
+The station list can show your station ID, public name, an approximate town or region inferred from traffic, and the coverage footprint of vessels you heard. For a moving receiver, the footprint can reveal its route. If you send your own vessel's position, Open Waters publishes that position and can identify the station by its vessel. Review the own-position switches in your receiver software and see the [privacy policy](/privacy/).

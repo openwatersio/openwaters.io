@@ -79,7 +79,7 @@ Factual contrasts with the usual alternatives, checked September 2026. Their ter
 - [About Open Waters](https://openwaters.io/about/): who runs it and why. Operated by Open Water Software, LLC.
 - [Updates](https://openwaters.io/updates/): releases and announcements from every project, with RSS feeds by project and type
 - [Contact](https://openwaters.io/contact/): email for licensing and higher rate limits, GitHub issues for bugs, Discord for questions
-- [AIS privacy and vessel opt-outs](https://openwaters.io/privacy/#ais-privacy): how to request removal of a small craft and what happens to vessel data and API logs. Full policy: https://openwaters.io/ais/privacy/.
+- [Vessel opt-out](https://openwaters.io/privacy/#vessel-opt-out): how to ask us to stop publishing a small craft, and what stays
 - [License](https://openwaters.io/license/): terms for the code and data
 - [AIS data terms](https://openwaters.io/ais/faq/license/): copy-ready credits and source rules for display, storage, and redistribution.
-- [Privacy](https://openwaters.io/privacy/): what the site, the APIs, and an optional account do and do not see
+- [Privacy policy](https://openwaters.io/privacy/): what every Open Waters service collects, why, for how long, and who else handles it
