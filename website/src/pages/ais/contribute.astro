@@ -361,7 +361,7 @@ docker compose up -d`}
                 obtain a token at startup, it warns and falls back to anonymous
                 UDP. A qualifying fallback feed earns contributor limits on the
                 same network. See{" "}
-                <a href="#udp-credit">how UDP earns contributor access</a>.
+                <a href="#udp-credit">how to link a UDP station</a>.
               </p>
               <p class="text-sm">
                 <a href="https://github.com/sdr-enthusiasts/docker-shipfeeder#feeding-ais-aggregator-services">
@@ -433,26 +433,28 @@ docker compose up -d`}
           <h3 class="mb-4 text-xl">Contributor access over UDP</h3>
           <div class="text-fg-muted max-w-3xl space-y-4">
             <p>
-              UDP carries no token, so the station is anonymous and does not
-              show in an account. When its feed qualifies, anyone reading from
-              the same internet connection gets contributor limits, with or
-              without a token.
+              UDP needs no account and carries no token. When your feed
+              qualifies, anyone reading from the same internet connection gets
+              contributor limits, with or without a token.
             </p>
             <p>
-              To name your station, or to use its contributor access from
-              another network, send with a token instead.{" "}
-              <a href="/account/ais/stations/new">Add a station</a> and use
-              AIS-catcher over MQTT or HTTP. If your software can only send UDP,
-              the API can{" "}
-              <a href="/api/ais/#post-v1-keys">
-                credit your public address to a token
-              </a>{" "}
-              with its <code>bind_ip</code> option.
+              To name the station, or to use contributor access from another
+              network, link it to your account by the address it sends from.
+              Open <a href="/account/ais/stations/new">station setup</a> on the
+              same internet connection as your receiver. Once it is linked, its
+              messages count toward your account, and every token in the account
+              gets contributor limits when you qualify.
+            </p>
+            <p>
+              A phone on mobile data or a VPN links the wrong address. If your
+              receiver’s public address changes, link the station again.
+              AIS-catcher over MQTT keeps the same station when the address
+              changes.
             </p>
             <p>
               If your receiver sends its own vessel position via UDP (
-              <code>!AIVDO</code>), use authenticated MQTT or HTTP to earn
-              contributor access.
+              <code>!AIVDO</code>), it cannot be linked by address. Use
+              authenticated MQTT or HTTP to earn contributor access.
             </p>
           </div>
         </aside>
@@ -476,7 +478,7 @@ docker compose up -d`}
             Signal K, use the key prefix in Plugin Config to help identify your
             station in the <a href="/ais/stations">station list</a>. UDP
             stations use an anonymous identifier, or your MMSI if you send your
-            own position. A UDP station linked to a token shows its name.
+            own position. If you linked a UDP station, open it in your account.
           </li>
           <li>
             <strong>Look for fresh activity.</strong> As your receiver hears
@@ -515,7 +517,8 @@ docker compose up -d`}
             <a href="#udp">destination uses the bare hostname</a>, with no URL
             prefix or trailing slash. Then check the port and outbound UDP
             rules. If your station sends but you do not get contributor limits,
-            check that you are reading from the receiver’s public address.
+            check that you linked the receiver’s public address, or that you are
+            reading from it.
           </li>
         </ul>
         <p class="text-fg-muted mt-6">

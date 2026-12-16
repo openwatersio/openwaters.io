@@ -1,6 +1,6 @@
 ### How do I qualify?
 
-Deliver at least 1,000 messages in a rolling 24 hours that the network had not already heard. Once you qualify, the token credited with those messages gets contributor limits automatically. Each station in your account has its own token, so read with the token of the station that qualified, not with your account’s API token. A qualifying UDP feed also unlocks contributor limits when you read from the same public IPv4 address or IPv6 /64. If you send your own position over UDP with `!AIVDO`, use an authenticated feed to earn the tier. Access lapses when the qualifying count drops below the threshold and returns when you qualify again. See the [API limits](/api/ais/#limits).
+Deliver at least 1,000 messages in a rolling 24 hours that the network had not already heard. The stations in your account count together. Once you qualify, every token in the account gets contributor limits automatically, including your API token. The tokens share one set of contributor limits. Without an account, the limits go to the token that sent the messages. A qualifying UDP feed also unlocks contributor limits when you read from the same public IPv4 address or IPv6 /64. If you send your own position over UDP with `!AIVDO`, use an authenticated feed to earn the tier. Access lapses when the qualifying count drops below the threshold and returns when you qualify again. See the [API limits](/api/ais/#limits).
 
 ### Can I use it commercially in another region?
 
@@ -12,7 +12,7 @@ Yes. Send your own receiver's receptions to Open Waters and keep your other outp
 
 ### What happens when I move the receiver?
 
-For authenticated feeds, keep the same station token when the receiver changes networks. For an unauthenticated UDP feed, credit follows the public network where the receiver is sending. If you attached that network to a token with the [`bind_ip` option](/api/ais/#post-v1-keys), request the token again from the new network. After moving, [check reception](#check) and confirm that enough new traffic is arriving to qualify.
+For authenticated feeds, keep the same station token when the receiver changes networks. For an unauthenticated UDP feed, credit follows the public network where the receiver is sending. If you linked the UDP station to your account, [link it again](#udp-credit) from the new network. After moving, [check reception](#check) and confirm that enough new traffic is arriving to qualify.
 
 ### What station details become public?
 

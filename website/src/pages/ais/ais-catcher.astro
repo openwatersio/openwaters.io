@@ -88,11 +88,11 @@ const faq = [
   },
   {
     q: "Which output should I use?",
-    a: "MQTT, unless you have a reason not to. It is realtime where the HTTP output batches on an interval, it carries your station identity, and it connects outward over port 443 so a home network needs no port forwarding. UDP needs no token. A qualifying UDP feed earns the tier on the sending network. To read from elsewhere, send over MQTT or HTTP and read with your station’s token.",
+    a: "MQTT, unless you have a reason not to. It is realtime where the HTTP output batches on an interval, it carries your station identity, and it connects outward over port 443 so a home network needs no port forwarding. UDP needs no token. A qualifying UDP feed earns the tier on the sending network. To read from elsewhere, link the station to your account by the address it sends from.",
   },
   {
     q: "Why does my UDP station not get the contributor tier?",
-    a: "Check that you read from the same public IPv4 address or IPv6 /64 as the receiver and that the feed has reached the threshold. To read from another network, send over MQTT or HTTP and read with your station’s token. A station sending its own position via UDP (!AIVDO) should use authenticated MQTT or HTTP to earn the tier.",
+    a: "Check that you read from the same public IPv4 address or IPv6 /64 as the receiver and that the feed has reached the threshold. To read from another network, link the station to your account by the address it sends from, and link it again if the address changes. A station sending its own position via UDP (!AIVDO) should use authenticated MQTT or HTTP to earn the tier.",
   },
   {
     q: "Can I keep feeding AISHub, MarineTraffic, or aiscatcher.org?",
@@ -149,10 +149,10 @@ const faqSchema = {
 
       <p class="text-lead mb-8">
         One line feeds what your antenna hears to{" "}
-        <a href="/ais/">Open Waters AIS</a>. Once your token earns contributor
-        access, read network traffic back into a separate AIS-catcher viewer.
-        Your receptions are public open data under CC0; Open Waters gets no
-        exclusive rights.
+        <a href="/ais/">Open Waters AIS</a>. Once you earn contributor access,
+        read network traffic back into a separate AIS-catcher viewer. Your
+        receptions are public open data under CC0; Open Waters gets no exclusive
+        rights.
       </p>
 
       <p class="text-fg-muted mb-8">
@@ -187,7 +187,7 @@ const faqSchema = {
           MQTT and HTTP need your station’s token. Add the station to a free
           Open Waters account and choose AIS-catcher. The setup page gives you
           commands with the token filled in, or a URL to paste into the web GUI.
-          Keep both private. In the commands on this page, replace{" "}
+          Keep both private. In the output commands on this page, replace{" "}
           <code>&lt;token&gt;</code> with your station’s token.
         </p>
         <p class="text-sm">
@@ -352,17 +352,19 @@ const faqSchema = {
       </p>
       <CodeBlock
         code="websocat -t 'wss://ais.openwaters.io/v1/nmea?key=<token>&bbox=48,-126,51,-122' udp:127.0.0.1:10110"
+        token
         class="mb-6"
       />
       <div class="text-fg-muted mb-12 space-y-4">
         <p>
           <code class="bg-surface rounded px-1">/v1/nmea</code> needs
-          contributor access, which your station earns by feeding. Replace{" "}
-          <code>&lt;token&gt;</code> with that station’s token, from its page in{" "}
-          <a href="/account/ais/stations">your account</a>. The account’s API
-          token does not carry a station’s contributor access. Each frame is one
-          message, sentences joined by CRLF, with a TAG block naming the station
-          that heard it, the time, and the licence its source publishes under.
+          contributor access, which your stations earn by feeding. It covers
+          every token in your account. If you have created your{" "}
+          <a href="/account/ais/tokens">API token</a> in this browser, the
+          command above already contains it. Otherwise, replace{" "}
+          <code>&lt;token&gt;</code> with it. Each frame is one message,
+          sentences joined by CRLF, with a TAG block naming the station that
+          heard it, the time, and the licence its source publishes under.
         </p>
         <p>
           The <code class="bg-surface rounded px-1">bbox</code> is optional and

@@ -5,8 +5,14 @@ interface Props {
   code: string;
   class?: string;
   copyLabel?: string;
+  /**
+   * Replace the literal `<token>` with the visitor's API token, which their
+   * account page keeps in this browser. Only for commands that read the API:
+   * a command that sends data needs the token of one station instead.
+   */
+  token?: boolean;
 }
-const { code, class: className, copyLabel } = Astro.props;
+const { code, class: className, copyLabel, token = false } = Astro.props;
 ---
 
 <div class:list={["group relative", className]}>
@@ -16,7 +22,14 @@ const { code, class: className, copyLabel } = Astro.props;
       !copyLabel && "pr-14",
     ]}
   >
-    <pre class="text-sm"><code data-code>{code}</code></pre>
+    {/* Token blocks wrap: a substituted token is 300-odd unbroken characters,
+        and scrolling sideways through one to check the end of a command is
+        worse than a mid-token break. Blocks without a token keep scrolling, so
+        the multi-line TypeScript and Swift samples on /sky/ are not broken
+        mid-identifier. */}
+    <pre
+      class:list={["text-sm", token && "break-all whitespace-pre-wrap"]}
+    ><code data-code data-token={token ? "" : undefined}>{code}</code></pre>
   </div>
   <button
     type="button"
@@ -45,6 +58,24 @@ const { code, class: className, copyLabel } = Astro.props;
 </div>
 
 <script>
+  import { TOKEN_PLACEHOLDER, onTokenChange } from "../../utils/aiscast-token";
+
+  // Absent or expired means the commands keep showing `<token>`, which is what
+  // someone who has not created a token needs to see.
+  onTokenChange((t) => {
+    for (const el of document.querySelectorAll<HTMLElement>(
+      "[data-code][data-token]",
+    )) {
+      // Keep the placeholder form, so an expired or removed token puts it back
+      // and copying never depends on having run this first.
+      el.dataset.template ??= el.textContent ?? "";
+      const text = t
+        ? el.dataset.template.replaceAll(TOKEN_PLACEHOLDER, t)
+        : el.dataset.template;
+      if (el.textContent !== text) el.textContent = text;
+    }
+  });
+
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-copy]",
   )) {
