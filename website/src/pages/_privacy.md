@@ -12,7 +12,7 @@ Last updated December 17, 2026.
 
 ## What we collect
 
-**When you use a service.** Our servers log each request or a sample of them. A log entry can hold your IP address, what you asked for, the time, the result, the site that sent you, and the name of your browser or app, with any contact details it sends. What you asked for can include a place, such as the position you want a prediction for or the area on your map. The logs we write ourselves leave out the body of a request. If you use an API credential, they record its ID and not the credential, so we can connect those requests to your account or station. We also count requests, and we keep a record of clients that repeatedly break our limits.
+**When you use a service.** Our servers log each request or a sample of them. A log entry can hold your IP address, a location estimated from it, what you asked for, the time, the result, the site that sent you, and the name of your browser or app, with any contact details it sends. What you asked for can include a place, such as the position you want a prediction for or the area on your map. The logs we write ourselves leave out the body of a request. If you use an API credential, they record its ID and not the credential, so we can connect those requests to your account or station. We also count requests, and we keep a record of clients that repeatedly break our limits.
 
 **When you have an account.** We keep your email address, what you store in or link to the account, and a record that you accepted the [terms of use](/terms/). If you sign in through another service, we also keep the name and picture it gives us. We encrypt any private key or token saved in your account.
 
