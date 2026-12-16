@@ -4,7 +4,7 @@ Effective December 17, 2026.
 
 ## Summary
 
-Our services are free for non-commercial use within published limits. Commercial use needs a paid plan, contributor access that includes it, or our permission. Show the data's credit wherever you show the data. Nothing here is for navigation. We give no warranty. If you send data to us, a contributor agreement applies and is part of these terms. These terms govern the hosted services. They do not change the open licenses on the code or the data.
+Our services are free for non-commercial use within published limits. Commercial use needs a paid plan, contributor access that includes it, or our permission. Show the data's credit wherever you show the data. Nothing here is for navigation. We give no warranty. If you send data to us, the contributor agreement or license for that data applies. These terms govern the hosted services. They do not change the open licenses on the code or the data.
 
 ## What these terms cover
 
@@ -20,7 +20,7 @@ These terms do not cover:
 
 ## Accepting these terms
 
-You accept these terms when you create an Open Waters account. You accept them once. You do not accept them again for each service or each API credential.
+You accept these terms when you set up an account, create an API credential, or buy a plan. They cover all of our services. We may ask you to accept them again when they change.
 
 You can use some services without an account. These terms apply to that use too. If you do not agree to them, do not use the services.
 
@@ -32,11 +32,11 @@ If you use the services for an organization, you accept these terms for that org
 
 An API credential is a token, a key, or anything else we give you, or that you create, to use our APIs. Keep your sign-in details and your API credentials private. Anyone who holds a credential can use the services as you, and that use counts against your limits. You are responsible for what happens under your account and your credentials.
 
-If a credential leaks, replace it and tell us if you see misuse. Do not share one credential among separate people or separate products to get around a limit.
+If a credential leaks, replace it and tell us, so that we can revoke the old one. Do not share one credential among separate people or separate products to get around a limit.
 
 Give us an email address that reaches you. We use it for notices about your account and these terms. The [privacy page](https://openwaters.io/privacy/) says what else we do and do not do with it.
 
-You can close your account at any time. Closing it ends your API credentials. It does not remove data you already contributed. The contributor agreement for that data says what happens to it.
+You can close your account at any time. When you do, we revoke the API credentials in it. Closing your account does not remove data you already contributed. The contributor agreement or license for that data says what happens to it.
 
 ## Commercial use
 
@@ -46,10 +46,10 @@ Our APIs are free for non-commercial use within their published limits. Commerci
 
 - a product or service you sell, license, or fund with advertising
 - a service for paying customers or clients, even if the feature that uses our data is free
-- use inside a business for its own operations
+- a tool that a business builds, or has built, for its own operations
 - work you are paid to do for someone else
 
-Use by a nonprofit or a government agency is commercial use unless we agree otherwise in writing.
+Use by a nonprofit or a government agency is commercial use unless we agree otherwise in writing. Coursework and research that you publish are non-commercial, including at a university.
 
 **Non-commercial use** is everything else.
 
@@ -78,9 +78,9 @@ You agree that you will not:
 
 ## Attribution
 
-Show the data's credit wherever you show the data. That applies to maps, apps, tables, screenshots, and published work.
+Show the data's credit wherever you show data from our services. That applies to maps, apps, tables, screenshots, and published work.
 
-The credit comes with the data or is on the service's page. Use the text given there. If you pass the data on, pass its credit and its license on with it.
+The credit comes with the data or is on the service's page. Use the text given there. If you pass the data on, follow its license, including any credit it requires.
 
 Some sources license their data to you directly, and their terms apply to you as they are written. The [license page](https://openwaters.io/license/) and each service's page name the sources and their terms.
 
@@ -94,11 +94,11 @@ Use official charts and publications, the equipment on your vessel, and a proper
 
 ## Contributing data
 
-If you send data to us, the contributor agreement for that kind of data applies to what you send. It is part of these terms. We link it where you set up contributing. The agreement for receiving stations is the [AIS Contributor Agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md).
+If you send data to us, the contributor agreement or license for that kind of data applies to what you send. It is part of these terms. You find it where you set up contributing. The agreement for receiving stations is the [AIS Contributor Agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md).
 
-You accept the agreement as it is written. These terms do not change it. If the two differ about data you send, the contributor agreement governs. It changes only in the way it describes, on its own schedule.
+You accept it as it is written. These terms do not change it. If the two differ about data you send, the contributor agreement or license governs. It changes only in the way it describes, on its own schedule.
 
-You do not have to contribute. If you only use the services, a contributor agreement asks nothing of you.
+You do not have to contribute. If you only use the services, it asks nothing of you.
 
 ## Paid plans
 
@@ -107,7 +107,7 @@ A paid plan is a subscription to the services it names. The pricing page and the
 - A payment processor takes your payment on its own pages. We do not see or store your card number.
 - A plan with a trial charges your card when the trial ends unless you cancel first.
 - A plan renews at the end of each billing period, monthly or annual, until you cancel.
-- You can cancel at any time. Canceling stops the next renewal. You keep access until the end of the period you already paid for.
+- You can cancel at any time. Email [hello@openwaters.io](mailto:hello@openwaters.io) from the address you used at checkout. Canceling stops the next renewal. You keep access until the end of the period you already paid for.
 - Fees are non-refundable, except where the law requires a refund or these terms say we give one. We may also choose to give a refund if a service fails.
 - We may change prices. A new price applies from your next billing period, and we tell you by email at least 30 days before it does.
 - If a payment fails, we may suspend the plan until it is paid.
@@ -142,17 +142,17 @@ We may limit, suspend, or end an API credential, an account, or access from a ne
 - it is used commercially without a plan, contributor access that includes it, or our permission
 - the law requires it
 
-Where we have a way to reach you and the matter is not urgent, we tell you first and give you a chance to fix it. If you use the services without an account, we may have no way to reach you, so we can limit or end that use without notice. If you think we got it wrong, [write to us](https://openwaters.io/contact/).
+A service applies its published limits and penalties automatically, without notice. For anything else, where we have a way to reach you and the matter is not urgent, we tell you first and give you a chance to fix it. If you use the services without an account, we may have no way to reach you, so we can limit or end that use without notice. If you think we got it wrong, [write to us](https://openwaters.io/contact/).
 
 We may change or close a service. If we close a service that you pay for, we refund the part of the period that you paid for and did not get.
 
-Ending your access does not end the sections on attribution, navigation, warranty, liability, and data you contributed.
+Ending your access does not end the sections on attribution, navigation, warranty, liability, governing law, and data you contributed.
 
 ## Changes to these terms
 
 We may change these terms. Each version carries its effective date at the top. The history of this page is public in the [website's repository](https://github.com/openwatersio/openwaters.io).
 
-- For a change that matters to your rights or duties, we post the new terms at least 30 days before they take effect. We email everyone who has an account.
+- For a change that matters to your rights or duties, we post the new terms at least 30 days before they take effect. We email everyone who has an account or a paid plan.
 - A change that only fixes wording or is required by law can take effect when we post it.
 - If you keep using the services after a change takes effect, you accept it. If you do not accept it, stop using the services and close your account. If you pay for a plan, you can cancel it as described under paid plans.
 
@@ -163,7 +163,7 @@ The [privacy page](https://openwaters.io/privacy/) says what the services collec
 ## General
 
 - **Governing law.** The laws of the State of Florida, USA govern these terms, without regard to its conflict of laws rules. Disputes go to the state and federal courts in Florida. If you are a consumer, the law where you live may give you rights that these terms cannot remove.
-- **Whole agreement.** These terms, the pages they name, and any contributor agreement that applies to you are the whole agreement between us about the services. A signed written agreement with us governs where it differs.
+- **Whole agreement.** These terms, the pages they say are part of them, and any contributor agreement or license that applies to data you send are the whole agreement between us about the services. A signed written agreement with us governs where it differs.
 - **If part fails.** If a court finds part of these terms unenforceable, the rest stays in force.
 - **No waiver.** If we do not enforce a term once, we can still enforce it later.
 - **Transfer.** You may not transfer your account or these terms without our consent. We may transfer them with the services, for example in a sale. The commitments in the contributor agreement bind whoever takes over.

@@ -580,7 +580,13 @@ test(
       assert.ok(privacyHtml.includes(`id="${id}"`), `privacy missing #${id}`);
     }
     const footer = read("index.html");
-    for (const href of ["/about/", "/contact/", "/privacy/", "/license/"]) {
+    for (const href of [
+      "/about/",
+      "/contact/",
+      "/privacy/",
+      "/license/",
+      "/terms/",
+    ]) {
       assert.ok(footer.includes(`href="${href}"`), `footer missing ${href}`);
     }
   },
@@ -599,6 +605,15 @@ test(
     assert.match(md, /^Data: Tiles are ODbL/m);
   },
 );
+
+test("the terms publish and the old AIS policy redirects", { skip }, () => {
+  assert.match(read("terms/index.md"), /Open Water Software, LLC/);
+  assert.match(read("terms/commercial-use/index.md"), /commercial/);
+  const redirects = read("_redirects");
+  for (const from of ["/ais/privacy", "/ais/privacy/"]) {
+    assert.match(redirects, new RegExp(`^${from}\\s+/privacy/\\s+301`, "m"));
+  }
+});
 
 test("every internal link on a prerendered page resolves", { skip }, () => {
   // Routes served by the AIS and stations Workers on openwaters.io, not built here.

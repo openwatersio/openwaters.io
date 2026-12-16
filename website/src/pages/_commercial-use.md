@@ -9,22 +9,22 @@ You do not need a plan for:
 - a chart plotter, instrument display, or planning tool on your own boat
 - a home dashboard or a weather station
 - a hobby project or a personal website without advertising
-- a free, open source app or library without advertising, including one that takes donations to cover its hosting costs
+- a free, open source app or library that you publish yourself, without advertising, including one that takes donations to cover its hosting costs
 - homework, a class project, or a thesis
-- academic research that you publish
+- research that you publish, including at a university
 
 Free use has limits. Each service publishes its own.
 
 ## Commercial use
 
-You need a plan for:
+These uses are commercial:
 
 - an app, website, or device that you sell or charge a subscription for
 - a free app or website that carries advertising
 - an app or website that gives paying supporters extra features
 - a free app published by a company
 - a startup's product, even before it has revenue
-- a dashboard, report, or analysis that a business uses in its own work, such as tracking its fleet or planning its routes
+- a dashboard, report, or analysis that a business builds, or has built, for its own work, such as tracking its fleet or planning its routes
 - a website or tool that you are paid to build for a client
 - a news organization's maps and stories
 - a nonprofit's or a government agency's website, app, or internal tool

@@ -53,4 +53,4 @@ For archived sources and vessel registry details, see the [AIS data policy](http
 
 ## Which licenses cover the software?
 
-The aiscast server and viewer use [AGPL-3.0](https://github.com/openwatersio/aiscast/blob/main/LICENSE). The Signal K plugin uses the [MIT license](https://github.com/openwatersio/aiscast/blob/main/signalk-plugin/LICENSE). The [data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md) covers licensing, privacy, and funding.
+The aiscast server and viewer use [AGPL-3.0](https://github.com/openwatersio/aiscast/blob/main/LICENSE). The Signal K plugin uses the [MIT license](https://github.com/openwatersio/aiscast/blob/main/signalk-plugin/LICENSE). The [data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md) covers licensing and funding. The [privacy policy](/privacy/) covers personal data.
