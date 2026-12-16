@@ -4,7 +4,7 @@ Effective December 17, 2026.
 
 ## Summary
 
-Our services are free for non-commercial use within published limits. Commercial use needs a paid plan or our permission. Show the data's credit wherever you show the data. Nothing here is for navigation. We give no warranty. If you send data to us, a contributor agreement applies and is part of these terms. These terms govern the hosted services. They do not change the open licenses on the code or the data.
+Our services are free for non-commercial use within published limits. Commercial use needs a paid plan, contributor access that includes it, or our permission. Show the data's credit wherever you show the data. Nothing here is for navigation. We give no warranty. If you send data to us, a contributor agreement applies and is part of these terms. These terms govern the hosted services. They do not change the open licenses on the code or the data.
 
 ## What these terms cover
 
@@ -40,7 +40,7 @@ You can close your account at any time. Closing it ends your API credentials. It
 
 ## Commercial use
 
-Our APIs are free for non-commercial use within their published limits. Commercial use needs a paid plan or our permission. The same rule applies to every API.
+Our APIs are free for non-commercial use within their published limits. Commercial use needs a paid plan, contributor access that includes it, or our permission. The same rule applies to every API.
 
 **Commercial use** is use by or for a business, or use in a product or service that earns money. It includes:
 
@@ -57,7 +57,7 @@ The rule applies to whoever builds the product, not to the people who use it. An
 
 The [commercial use page](https://openwaters.io/terms/commercial-use/) gives examples of each and says how to get commercial use. It is part of these terms.
 
-A plan or our permission covers your use of the service. It does not change the license on the data. Some data is licensed for non-commercial use only, and you must follow that license. Datasets that we publish for download are free for any use that their licenses allow.
+A plan, contributor access, or our permission covers your use of the service. It does not change the license on the data. Some data is licensed for non-commercial use only, and you must follow that license. Datasets that we publish for download are free for any use that their licenses allow.
 
 We may ask what you are building if your use looks commercial.
 
@@ -139,7 +139,7 @@ We may limit, suspend, or end an API credential, an account, or access from a ne
 
 - it breaks these terms or a service's limits
 - it puts the services or other users at risk
-- it is used commercially without a plan or our permission
+- it is used commercially without a plan, contributor access that includes it, or our permission
 - the law requires it
 
 Where we have a way to reach you and the matter is not urgent, we tell you first and give you a chance to fix it. If you use the services without an account, we may have no way to reach you, so we can limit or end that use without notice. If you think we got it wrong, [write to us](https://openwaters.io/contact/).
