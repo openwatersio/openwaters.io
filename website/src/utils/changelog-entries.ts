@@ -9,6 +9,7 @@ import {
   type Filter,
   type Project,
 } from "./changelog";
+import { tagSlackwaterAppStoreHrefs } from "./app-store";
 import { md } from "./render-markdown";
 
 export type Entry =
@@ -98,14 +99,18 @@ export const formatDate = (date: Date, options: Intl.DateTimeFormatOptions) =>
  * allowed are `image.domains` in astro.config.mjs; getImage rejects any other URL,
  * and localizeImages turns it into a link.
  */
-export const releaseHtml = (body: string) =>
-  localizeImages(md(body), async (src) => {
-    try {
-      return (await getImage({ src, inferSize: true })).src;
-    } catch (error) {
-      // The image still shows as a link, but a host missing from image.domains
-      // would otherwise turn every release image into one without a word.
-      console.warn(`updates: linking release image ${src}: ${error}`);
-      throw error;
-    }
-  });
+export const releaseHtml = async (body: string) =>
+  // Tag after localizing: an image on a host outside image.domains becomes a link here.
+  tagSlackwaterAppStoreHrefs(
+    await localizeImages(md(body), async (src) => {
+      try {
+        return (await getImage({ src, inferSize: true })).src;
+      } catch (error) {
+        // The image still shows as a link, but a host missing from image.domains
+        // would otherwise turn every release image into one without a word.
+        console.warn(`updates: linking release image ${src}: ${error}`);
+        throw error;
+      }
+    }),
+    "openwaters-updates",
+  );

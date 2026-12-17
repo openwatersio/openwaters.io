@@ -22,6 +22,8 @@ interface Props {
   schema?: unknown;
   /** An RSS feed for this page, advertised to feed readers. */
   feed?: string;
+  /** Show Safari's App Store banner for Slackwater, or Open when the app is installed. */
+  slackwaterBanner?: boolean;
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   fullscreen = false,
   schema,
   feed,
+  slackwaterBanner = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -60,6 +63,9 @@ const fullTitle = `${title} | Open Waters`;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     {feed && <link rel="alternate" type="application/rss+xml" href={feed} />}
+    {slackwaterBanner && (
+      <meta name="apple-itunes-app" content="app-id=6813654837" />
+    )}
 
     <!-- Open Graph -->
     <meta property="og:title" content={title} />

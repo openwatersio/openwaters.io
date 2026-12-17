@@ -1,5 +1,6 @@
-// Ported from website/src/utils/analytics.ts (see website/ANALYTICS.md). Stations have no custom
-// events, so the handoff map, contact events and click handlers are not carried over.
+// Ported from website/src/utils/analytics.ts (see website/ANALYTICS.md). Stations send pageviews and
+// one custom event, the App Store `resource_handoff`; the AIS, checkout and contact events are not
+// carried over.
 import { APP_BASE } from "./site";
 
 export const ANALYTICS_DOMAIN = "openwaters.io";
@@ -57,6 +58,50 @@ const referrers = [
 
 type Payload = Record<string, unknown>;
 
+// The one handoff stations send. Same labels as the website's map, so a Slackwater App Store click
+// is one goal on every page; the page the event carries (/tides/en/_redacted/, /currents/en/_redacted/)
+// tells the sources apart.
+const resources: Record<string, { resource: string; action: string }> = {
+  "https://apps.apple.com/app/slackwater-tides-current/id6813654837": {
+    resource: "slackwater-app-store",
+    action: "download",
+  },
+};
+
+export type Action = {
+  name: "resource_handoff";
+  props: { resource: string; action: string };
+};
+
+/** The fixed labels for an exact allowlisted destination; the query and fragment are ignored. */
+export function handoff(href: string): Action | null {
+  try {
+    const url = new URL(href, ORIGIN);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    // The review sheet shares the listing's address; it is not a download.
+    if (url.searchParams.get("action") === "write-review") return null;
+    const resource = resources[url.origin + url.pathname.replace(/\/$/, "")];
+    return resource
+      ? { name: "resource_handoff", props: { ...resource } }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function handoffProps(
+  value: unknown,
+): { resource: string; action: string } | null {
+  const props = (value && typeof value === "object" ? value : {}) as Record<
+    string,
+    unknown
+  >;
+  const match = Object.values(resources).find(
+    (item) => item.resource === props.resource && item.action === props.action,
+  );
+  return match ? { ...match } : null;
+}
+
 const KIND_ROOT = /^\/(tides|currents)\/en\//;
 
 /**
@@ -108,7 +153,9 @@ function referrer(value: unknown, pages: readonly string[]): string | null {
     )
       return null;
     if (isAnalyticsHost(url.host)) {
-      const path = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
+      const path = url.pathname.endsWith("/")
+        ? url.pathname
+        : `${url.pathname}/`;
       return KIND_ROOT.test(path) && url.protocol === "https:"
         ? pageUrl(value, pages)
         : `${ORIGIN}/`;
@@ -122,23 +169,45 @@ function referrer(value: unknown, pages: readonly string[]): string | null {
   }
 }
 
-/** Only pageviews are sent; engagement is rebuilt from the sanitized pageview by the proxy. */
+/** Pageviews and the App Store handoff are sent; engagement is rebuilt from the sanitized pageview by the proxy. */
 export function sanitizePayload(
   payload: Payload,
   pages: readonly string[],
 ): Payload | null {
   const url = typeof payload.u === "string" && pageUrl(payload.u, pages, true);
-  if (payload.n !== "pageview" || !url) return null;
-  return {
-    n: "pageview",
-    v: typeof payload.v === "number" ? payload.v : 36,
-    d: ANALYTICS_DOMAIN,
-    u: url,
-    r: referrer(payload.r, pages),
-  };
+  if (!url) return null;
+  const v = typeof payload.v === "number" ? payload.v : 36;
+  if (payload.n === "pageview")
+    return {
+      n: "pageview",
+      v,
+      d: ANALYTICS_DOMAIN,
+      u: url,
+      r: referrer(payload.r, pages),
+    };
+  if (payload.n === "resource_handoff") {
+    // No page is listed, so every station, place and directory page is grouped by kind: the
+    // click carries no region, only the pageview that preceded it does.
+    const props = handoffProps(payload.p);
+    const grouped = pageUrl(payload.u as string, [], true);
+    return props && grouped
+      ? {
+          n: "resource_handoff",
+          v,
+          d: ANALYTICS_DOMAIN,
+          u: grouped,
+          r: referrer(payload.r, []),
+          p: props,
+        }
+      : null;
+  }
+  return null;
 }
 
-type Tracker = ((name: string) => void) & {
+type Tracker = ((
+  name: string,
+  options?: { props: Record<string, string> },
+) => void) & {
   q?: unknown[][];
   o?: Record<string, unknown>;
 };
@@ -174,6 +243,27 @@ export function startAnalytics(pages: readonly string[]): void {
     script.async = true;
     script.referrerPolicy = "no-referrer";
     document.head.append(script);
+    const activated = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        (event.type === "click" ? event.button !== 0 : event.button !== 1)
+      )
+        return;
+      const link =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
+      if (!(link instanceof HTMLAnchorElement)) return;
+      const action = handoff(link.href);
+      if (!action) return;
+      try {
+        window.plausible?.(action.name, { props: action.props });
+      } catch {
+        /* Analytics must not interrupt navigation. */
+      }
+    };
+    document.addEventListener("click", activated);
+    document.addEventListener("auxclick", activated);
   } catch {
     /* A blocked tracker must not affect navigation. */
   }

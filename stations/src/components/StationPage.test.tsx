@@ -79,7 +79,7 @@ describe('StationPage for a CHS station', () => {
   })
 
   it('still offers the app, which is why these pages exist', () => {
-    expect(html).toContain('https://apps.apple.com/app/slackwater-tides-current/id6813654837')
+    expect(html).toContain('https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&amp;ct=openwaters-tides')
     expect(html).not.toContain('Requires iOS')
   })
 
@@ -252,7 +252,7 @@ describe('StationPage for a derived gate', () => {
 
   it('still names the water and offers the app', () => {
     expect(html).toContain('Malibu Rapids')
-    expect(html).toContain('https://apps.apple.com/app/slackwater-tides-current/id6813654837')
+    expect(html).toContain('https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&amp;ct=openwaters-tides')
   })
 })
 
@@ -282,7 +282,7 @@ describe('StationPage for a CHS tide port', () => {
   it('names the water and its region, and offers the app', () => {
     expect(html).toContain('Victoria')
     expect(html).toContain('Inner Harbour')
-    expect(html).toContain('https://apps.apple.com/app/slackwater-tides-current/id6813654837')
+    expect(html).toContain('https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&amp;ct=openwaters-tides')
   })
 
   it('claims no computation and no offline capability', () => {

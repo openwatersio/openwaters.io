@@ -44,6 +44,33 @@ describe('the first-party analytics routes', () => {
     expect(response?.headers.has('set-cookie')).toBe(false)
   })
 
+  it('forwards the App Store handoff with its fixed labels and the grouped page', async () => {
+    let forwarded: Request | undefined
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (r) => {
+      forwarded = r as Request
+      return new Response('{}', { status: 202 })
+    })
+    const body = JSON.stringify({
+      n: 'resource_handoff',
+      d: 'openwaters.io',
+      u: 'https://openwaters.io/tides/en/ca/bc/victoria-1234/',
+      p: { resource: 'slackwater-app-store', action: 'download', place: 'Victoria' },
+    })
+    const send = (b: string) =>
+      proxyAnalytics(new Request('https://openwaters.io/tides/_app/api/event', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: b }), pages)
+    const response = await send(body)
+    expect(response?.status).toBe(202)
+    expect(await forwarded?.json()).toEqual({
+      n: 'resource_handoff',
+      v: 36,
+      d: 'openwaters.io',
+      u: 'https://openwaters.io/tides/en/_redacted/',
+      r: null,
+      p: { resource: 'slackwater-app-store', action: 'download' },
+    })
+    expect((await send(body.replace('slackwater-app-store', 'other')))?.status).toBe(400)
+  })
+
   it('accepts events only from openwaters.io hosts, only POST, and only the property', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'))
     const post = (url: string, body: string) => proxyAnalytics(new Request(url, { method: 'POST', headers: { 'content-type': 'text/plain' }, body }), pages)

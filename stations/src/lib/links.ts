@@ -18,8 +18,9 @@ export function slackwaterUrl(path: string, placement: string): string {
 /** Joining this Google Group is how Android testers get Play test builds. */
 export const ANDROID_TESTERS = 'https://groups.google.com/g/slackwater-android-testers'
 
-// The six comparison pages repeat this URL in Markdown; keep them aligned.
-export const APP_STORE = `https://apps.apple.com/app/slackwater-tides-current/id${APP_STORE_ID}`
+// Apple's provider token and a fixed campaign token, so App Store Connect reports the downloads that
+// start here. Both are the same for every visitor. Keep `ct` within 30 characters, the length App Store Connect documents for a campaign name.
+export const APP_STORE = `https://apps.apple.com/app/slackwater-tides-current/id${APP_STORE_ID}?pt=128699520&ct=openwaters-tides`
 
 export const TESTFLIGHT_BETA = 'https://testflight.apple.com/join/5gwh791N'
 

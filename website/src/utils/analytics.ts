@@ -283,6 +283,8 @@ export function handoff(href: string, path: string): Action | null {
       return { name: "contact_started", props: { context } };
     }
     if (url.protocol !== "https:" || url.username || url.password) return null;
+    // The review sheet shares the listing's address; it is not a download.
+    if (url.searchParams.get("action") === "write-review") return null;
     const resource = resources[url.origin + url.pathname.replace(/\/$/, "")];
     return resource
       ? { name: "resource_handoff", props: { ...resource } }
