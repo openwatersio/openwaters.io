@@ -4,7 +4,7 @@ Connect to `wss://ais.openwaters.io/v1/stream`, send a `subscribe` frame, and ev
 
 #### `subscribe`
 
-Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it is inside any box or from any listed vessel, and MMSI matches include positionless messages such as static data. Contributor and partner tokens can also subscribe by IMO number using `imo`. Each IMO counts toward the same list limit as an MMSI. No events arrive until the first subscribe, and sending another replaces the subscription.
+Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it is inside any box or from any listed vessel, and MMSI matches include positionless messages such as static data. Contributor and partner tokens can also subscribe by IMO number using `imo`. Each IMO counts toward the same list limit as an MMSI. The stream does not follow vessels by ENI and answers a subscription that names `eni` with an `error`; [look the ENI up](#inland-vessels-by-eni) on `/v1/vessels` and subscribe by MMSI. No events arrive until the first subscribe, and sending another replaces the subscription.
 
 ```json
 {"type": "subscribe", "bbox": [[41.2, -71.2, 42.0, -70.0], [58.5, 9.5, 60.5, 11.5]]}

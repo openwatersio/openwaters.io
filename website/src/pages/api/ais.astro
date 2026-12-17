@@ -16,6 +16,7 @@ import {
 } from "../../utils/openapi";
 
 import { Content as Tokens } from "./_ais/tokens.md";
+import { Content as Eni } from "./_ais/eni.md";
 import { Content as TrackAvailability } from "./_ais/track-availability.md";
 import { Content as V0Stream } from "./_ais/v0-stream.md";
 import { Content as V1Stream } from "./_ais/v1-stream.md";
@@ -64,10 +65,11 @@ const groups: {
   tag?: string;
   /** Markdown shown under the spec's tag description. */
   note?: string;
-  Intro?: typeof Tokens;
+  /** Prose shown before the spec's tag description, in order. */
+  intros?: (typeof Tokens)[];
   streams?: Stream[];
 }[] = [
-  { slug: "authentication", text: "Authentication", Intro: Tokens },
+  { slug: "authentication", text: "Authentication", intros: [Tokens] },
   {
     slug: "live-traffic",
     text: "Live vessel traffic",
@@ -107,7 +109,7 @@ const groups: {
       },
     ],
   },
-  { slug: "vessels", text: "Vessels", Intro: TrackAvailability },
+  { slug: "vessels", text: "Vessels", intros: [Eni, TrackAvailability] },
   { slug: "stations", text: "Stations" },
   {
     slug: "ai-assistants",
@@ -149,7 +151,7 @@ const groups: {
     ],
   },
   { slug: "status", text: "Status" },
-  { slug: "limits", text: "Limits", Intro: Limits },
+  { slug: "limits", text: "Limits", intros: [Limits] },
 ];
 
 const unclaimed = [...byTag.keys()].filter(
@@ -256,14 +258,14 @@ const article = {
       </p>
     </section>
 
-    {groups.map(({ slug, text, tag = text, note, Intro, streams }) => (
+    {groups.map(({ slug, text, tag = text, note, intros, streams }) => (
       <section id={slug} class="mb-16 scroll-mt-24">
         <h2 class="mb-6 text-3xl font-semibold">{text}</h2>
-        {Intro && (
+        {(intros ?? []).map((Intro) => (
           <article class="prose max-w-none">
             <Intro />
           </article>
-        )}
+        ))}
         {tagDescriptions.get(tag) && (
           <div
             class="prose text-fg-muted mb-6 max-w-none"
