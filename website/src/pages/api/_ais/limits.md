@@ -10,9 +10,13 @@ Anonymous and Personal access are free for non-commercial use. [Get a free perso
 | Messages/s per stream (excess thinned) | 20            | 50       | 200         | as issued       |
 | Subscribed area (sq °)                 | 100           | 400      | unlimited   | as issued       |
 | Vessels followed by MMSI per stream    | 10            | 50       | 200         | as issued       |
+| Vessel lookup by IMO number            | no            | no       | yes         | yes             |
+| Vessel lookup by ENI                   | yes           | yes      | yes         | yes             |
 | Area and list queries per minute       | 20            | 60       | shared 120  | as issued       |
 | Raw NMEA feed                          | no            | no       | yes         | yes             |
 | Publish                                | no            | yes      | yes         | admin only      |
+
+The vessel cap also bounds a list on [`/v1/vessels`](#get-v1-vessels) and the MCP `get_vessels` tool, where each MMSI, IMO number, or [ENI](#inland-vessels-by-eni) counts once. Every tier sees the IMO number and ENI in the vessels it gets back.
 
 Paid plans use partner tokens. Fleet follows specific vessels by MMSI or IMO. Region and World also support area subscriptions. See the [pricing page](/ais/pricing/#plans) for each plan’s stream, area, and vessel-list limits. The `welcome` frame reports the limits on your token.
 

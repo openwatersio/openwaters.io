@@ -19,7 +19,7 @@ const uses = [
   {
     title: "Track your fleet",
     image: "/ais/uses/fleet.webp",
-    text: "Find vessels by MMSI or IMO number. View their reported positions, destinations, arrival estimates, and available history.",
+    text: "Find vessels by MMSI, IMO number, or ENI. View their reported positions, destinations, arrival estimates, and available history.",
     link: { label: "Subscribe by MMSI", href: "/api/ais/#stream-v1" },
   },
   {
@@ -389,9 +389,13 @@ const schema = {
       <section id="license" class="mt-16 max-w-2xl scroll-mt-24">
         <h2 class="mb-4">License</h2>
         <p id="display-and-redistribution" class="text-fg-muted scroll-mt-24">
-          Each AIS source sets its own terms for display, storage, and redistribution.
-          Keep the <code>source</code> field with each record so you can credit the provider.{" "}
-          <a href="/ais/faq/license/">Find source licenses and attribution examples</a>.
+          Each AIS source sets its own terms for display, storage, and
+          redistribution. Keep the <code>source</code> field with each record so
+          you can credit the provider.{" "}
+          <a href="/ais/faq/license/">
+            Find source licenses and attribution examples
+          </a>
+          .
         </p>
       </section>
     </Container>
