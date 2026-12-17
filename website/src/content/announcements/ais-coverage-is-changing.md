@@ -6,7 +6,7 @@ projects: [ais]
 promoteUntil: 2027-02-01
 ---
 
-On **January 1, 2027**, we will be losing two sources that currently provide AIS coverage to [Open Waters AIS](/ais/), our open network of live ship positions from volunteer receivers and government feeds:
+On **January 1, 2027**, we will be losing two sources that currently provide coverage to [Open Waters AIS](/ais/), our open network of live ship positions from volunteer receivers and government feeds:
 
 1. AISHub has changed its terms and will no longer allow redistribution of its AIS positions.
 2. aisstream.io is shutting down.
