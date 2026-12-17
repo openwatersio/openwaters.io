@@ -33,7 +33,7 @@ Most of these were ordinary business decisions. Each time, the people who hosted
 
 We want Open Waters to be different.
 
-Every station that feeds Open Waters accepts a [contributor agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md) that keeps its data open. Each reception is public domain under CC0. We plan to release the combined volunteer database under the Open Database License, so anyone will be able to use it, mirror it, or run a successor network. We will never relicense it, forbid its redistribution, or grant anyone an exclusive license to it, even if Open Water Software is sold.
+Our [contributor agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md) keeps volunteer data open. Each reception is public domain under CC0. We plan to release the combined volunteer database under the Open Database License, so anyone will be able to use it, mirror it, or run a successor network. We will never relicense it, forbid its redistribution, or grant anyone an exclusive license to it, even if Open Water Software is sold.
 
 The [server behind Open Waters AIS](https://github.com/openwatersio/aiscast) is open source, and other servers can already [join the network as nodes](https://github.com/openwatersio/aiscast/blob/main/docs/federation.md). We want that to grow into a federation, so the network doesn't depend on any one operator, including us.
 

@@ -34,7 +34,7 @@ test("pageProject maps each section to its project", () => {
   assert.equal(pageProject("/ais/pricing/"), "ais");
   assert.equal(pageProject("/api/ais/"), "ais");
   assert.equal(pageProject("/updates/ais/"), "ais");
-  assert.equal(pageProject("/tides/en/"), "tides");
+  assert.equal(pageProject("/tides/database/"), "tides");
   assert.equal(pageProject("/api/currents/"), "tides");
   assert.equal(pageProject("/charts/seamap/"), "charts");
   assert.equal(pageProject("/bathymetry/crowd-depth/"), "charts");
@@ -114,4 +114,11 @@ test("a project's announcement beats a sitewide one from the same day", () => {
 test("an announcement does not link to itself", () => {
   const items = [announcement("ais-news", { projects: ["ais"] })];
   assert.equal(pick(items, "/updates/ais-news/"), undefined);
+  assert.equal(pick([announcement("all")], "/updates/all"), undefined);
+});
+
+test("same-day announcements of the same scope are ordered by id", () => {
+  const items = [announcement("b"), announcement("a")];
+  assert.equal(pick(items, "/"), "a");
+  assert.equal(pick(items.reverse(), "/"), "a");
 });

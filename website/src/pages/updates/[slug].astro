@@ -110,7 +110,9 @@ const image =
       </ul>
     )}
 
-    <div class="prose prose-lg mt-10 max-w-none leading-7">
+    {/* 28px lines for paragraphs and lists alike, and headings kept close to the
+        text they introduce: about three times the space above as below. */}
+    <div class="prose prose-lg prose-p:leading-[inherit] prose-h2:mb-4 mt-10 max-w-none leading-7">
       {Content ? <Content /> : <Fragment set:html={notes} />}
     </div>
 

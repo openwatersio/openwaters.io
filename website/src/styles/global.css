@@ -128,12 +128,6 @@
     @apply leading-relaxed;
   }
 
-  /* Prose sets line-height on its container for its size (prose-lg and so on);
-     the rule above would otherwise give paragraphs a different rhythm from lists. */
-  .prose p {
-    line-height: inherit;
-  }
-
   dl {
     @apply grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm;
   }
@@ -165,7 +159,8 @@
     padding-top: calc(var(--spacing-header) + var(--announcement-space, 0px));
   }
 
-  /* Room under the header for the floating announcement chip. */
+  /* Extra room under the header while the floating announcement chip shows;
+     pages' own top padding makes up the rest. */
   .has-announcement {
     --announcement-space: --spacing(6);
   }
@@ -249,12 +244,6 @@
 .prose code::before,
 .prose code::after {
   content: none;
-}
-
-/* Keep headings with the text they introduce: Tailwind's prose sizes give h2 about
-   twice the space below that h3 gets, which leaves it floating between sections. */
-.prose h2 {
-  margin-bottom: --spacing(4);
 }
 
 /* Shiki sets the theme's gray as an inline style; use the site's well, like the API snippets. */
