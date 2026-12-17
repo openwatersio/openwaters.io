@@ -41,6 +41,8 @@ Paid plans fund the hosted service. They don't buy us the right to close what co
 
 ## Help fill the gaps
 
+Since AISHub announced its new terms in October, the number of volunteer receivers feeding Open Waters has more than tripled, from 32 to more than 110. AISHub still covers waters we don't yet, so every new receiver counts.
+
 The answer to a closed feed is more receivers. If you live near water, [connect a receiver you already run](/ais/contribute/), or [set up a shore station](/ais/getting-started/ashore/) with a Raspberry Pi and an inexpensive radio. Contributors get commercial access at no charge within contributor limits, and every vessel your antenna hears stays open for everyone.
 
 [Become a contributor](/ais/contribute/) · [See current coverage](/ais/network)
