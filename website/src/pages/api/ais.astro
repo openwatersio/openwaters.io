@@ -261,11 +261,15 @@ const article = {
     {groups.map(({ slug, text, tag = text, note, intros, streams }) => (
       <section id={slug} class="mb-16 scroll-mt-24">
         <h2 class="mb-6 text-3xl font-semibold">{text}</h2>
-        {(intros ?? []).map((Intro) => (
-          <article class="prose max-w-none">
-            <Intro />
-          </article>
-        ))}
+        {intros && (
+          <div class="flex flex-col gap-12">
+            {intros.map((Intro) => (
+              <article class="prose max-w-none">
+                <Intro />
+              </article>
+            ))}
+          </div>
+        )}
         {tagDescriptions.get(tag) && (
           <div
             class="prose text-fg-muted mb-6 max-w-none"
