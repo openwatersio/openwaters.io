@@ -49,7 +49,7 @@ const image =
   description={entry.summary}
   feed={`${changelogPath({ project })}rss.xml`}
 >
-  <article class="container-custom max-w-3xl py-16 md:py-24">
+  <article class="container-custom max-w-2xl py-16 md:py-24">
     <nav aria-label="Breadcrumb">
       <ol class="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
         {crumbs.map((crumb, i) => (
@@ -83,7 +83,7 @@ const image =
     </p>
 
     {entry.type === "announcement" && (
-      <p class="text-lead mt-6">{entry.summary}</p>
+      <p class="text-lead mt-6 text-pretty md:leading-8">{entry.summary}</p>
     )}
 
     {
@@ -110,7 +110,7 @@ const image =
       </ul>
     )}
 
-    <div class="prose prose-lg mt-10 max-w-none">
+    <div class="prose prose-lg mt-10 max-w-none leading-7">
       {Content ? <Content /> : <Fragment set:html={notes} />}
     </div>
 
