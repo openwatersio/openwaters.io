@@ -8,7 +8,7 @@ Yes. Qualifying operators can use the hosted API commercially within contributor
 
 ### Can I feed other networks at the same time?
 
-Yes. Send your own receiver's receptions to Open Waters and keep your other outputs. The [contributor agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md) grants Open Waters no exclusive rights. Overlapping reception helps when another station goes offline, but messages the network already heard do not count toward the threshold.
+Yes. Send your own receiver's receptions to Open Waters and keep your other outputs. The [contributor agreement](/ais/contributor-agreement/) grants Open Waters no exclusive rights. Overlapping reception helps when another station goes offline, but messages the network already heard do not count toward the threshold.
 
 ### What happens when I move the receiver?
 

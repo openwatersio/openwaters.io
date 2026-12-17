@@ -94,7 +94,7 @@ Use official charts and publications, the equipment on your vessel, and a proper
 
 ## Contributing data
 
-If you send data to us, the contributor agreement or license for that kind of data applies to what you send. It is part of these terms. You find it where you set up contributing. The agreement for receiving stations is the [AIS Contributor Agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md).
+If you send data to us, the contributor agreement or license for that kind of data applies to what you send. It is part of these terms. You find it where you set up contributing. The agreement for receiving stations is the [AIS Contributor Agreement](https://openwaters.io/ais/contributor-agreement/).
 
 You accept it as it is written. These terms do not change it. If the two differ about data you send, the contributor agreement or license governs. It changes only in the way it describes, on its own schedule.
 

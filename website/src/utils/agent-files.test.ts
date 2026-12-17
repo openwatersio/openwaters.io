@@ -595,6 +595,22 @@ test(
 );
 
 test(
+  "the contributor agreement is a page that the AIS pages link to",
+  { skip },
+  () => {
+    const page = read("ais/contributor-agreement/index.html");
+    for (const words of ["Your dedication", "Our commitments", "Leaving"])
+      assert.ok(page.includes(words), `agreement missing "${words}"`);
+    for (const route of ["ais", "ais/contribute", "ais/pricing", "terms"])
+      assert.match(
+        read(`${route}/index.html`),
+        /href="(https:\/\/openwaters\.io)?\/ais\/contributor-agreement\/"/,
+        route,
+      );
+  },
+);
+
+test(
   "the license table keeps its columns in the Markdown copy",
   { skip },
   () => {

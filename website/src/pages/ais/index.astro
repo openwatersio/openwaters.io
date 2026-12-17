@@ -12,7 +12,7 @@ import { SITE, faqPage, publisher } from "../../utils/schema";
 
 const SERVER = "ais.openwaters.io";
 const REPO = "https://github.com/openwatersio/aiscast";
-const AGREEMENT = `${REPO}/blob/main/docs/contributor-agreement.md`;
+const AGREEMENT = "/ais/contributor-agreement/";
 const STATUS = "https://status.openwaters.io";
 
 const uses = [
@@ -360,10 +360,7 @@ const schema = {
       <p class="text-fg-muted mt-8 max-w-3xl text-sm">
         You can stop contributing whenever you want. Receptions already released
         remain open; Open Waters gets no exclusive license, even if the project
-        changes hands. Read the{" "}
-        <a href={`${REPO}/blob/main/docs/contributor-agreement.md`}>
-          contributor agreement
-        </a>{" "}
+        changes hands. Read the <a href={AGREEMENT}>contributor agreement</a>{" "}
         for the terms.
       </p>
     </Container>

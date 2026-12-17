@@ -35,7 +35,7 @@ CC BY 4.0 permits display, internal storage, and redistribution, including comme
 
 > Contains information from the [Open Waters AIS volunteer database](/ais/faq/license/), available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
-Individual volunteer receptions are dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) and the [contributor agreement](https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md). Use the notice above when publicly displaying a map, screenshot, or report made from the volunteer aggregate database.
+Individual volunteer receptions are dedicated to the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) and the [contributor agreement](/ais/contributor-agreement/). Use the notice above when publicly displaying a map, screenshot, or report made from the volunteer aggregate database.
 
 Internal storage alone does not trigger ODbL share-alike. If you redistribute the aggregate or a substantial part of it, keep its ODbL license and notices with the data. If you publicly use a derivative database, including publishing a map or report made from it, offer the derivative database under ODbL or a compatible license and make the database or its changes available in machine-readable form. Other feeds in a collection retain their own terms.
 
