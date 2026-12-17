@@ -6,7 +6,7 @@ projects: [ais]
 promoteUntil: 2027-02-01
 ---
 
-On **January 1, 2027**, we will be losing two sources that currently provide AIS coverage to Open Waters:
+On **January 1, 2027**, we will be losing two sources that currently provide AIS coverage to [Open Waters AIS](/ais/), our open network of live ship positions from volunteer receivers and government feeds:
 
 1. AISHub has changed its terms and will no longer allow redistribution of its AIS positions.
 2. aisstream.io is shutting down.
@@ -45,4 +45,4 @@ Since AISHub announced its new terms in October, the number of volunteer receive
 
 The answer to a closed feed is more receivers. If you live near water, [connect a receiver you already run](/ais/contribute/), or [set up a shore station](/ais/getting-started/ashore/) with a Raspberry Pi and an inexpensive radio. Contributors get commercial access at no charge within contributor limits, and every vessel your antenna hears stays open for everyone.
 
-[Become a contributor](/ais/contribute/) · [See current coverage](/ais/network)
+[Become a contributor](/ais/contribute/) · [See current coverage](/ais/network) · [About Open Waters AIS](/ais/)
