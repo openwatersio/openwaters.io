@@ -40,8 +40,12 @@ const highlighted = await Promise.all(
 const spec = await getAisOpenAPISpec();
 // Covered by the prose stream entry.
 const HIDDEN = new Set(["/v1/nmea"]);
+// Operator-only endpoints; the spec files them under public tags.
+const ADMIN_PREFIX = "/v1/admin/";
 const byTag = groupEndpointsByTag(
-  extractEndpoints(spec).filter((e) => !HIDDEN.has(e.path)),
+  extractEndpoints(spec).filter(
+    (e) => !HIDDEN.has(e.path) && !e.path.startsWith(ADMIN_PREFIX),
+  ),
 );
 const tagDescriptions = new Map(
   (spec.tags ?? []).map((t) => [t.name, t.description]),

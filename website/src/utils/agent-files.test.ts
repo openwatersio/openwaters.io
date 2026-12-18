@@ -699,6 +699,12 @@ test(
   },
 );
 
+test("AIS API page leaves out the operator-only endpoints", { skip }, () => {
+  for (const page of ["api/ais/index.html", "api/ais/index.md"]) {
+    assert.doesNotMatch(read(page), /\/v1\/admin\b/, `${page} lists one`);
+  }
+});
+
 test(
   "every site image in the updates pages and feeds was built",
   { skip },
