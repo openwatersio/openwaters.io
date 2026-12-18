@@ -1,6 +1,6 @@
 ---
-import MainLayout from "../../layouts/MainLayout.astro";
-import Container from "../../components/ui/Container.astro";
+import MainLayout from "../../../layouts/MainLayout.astro";
+import Container from "../../../components/ui/Container.astro";
 
 export const prerender = true;
 
@@ -56,7 +56,7 @@ const x = (time: string) =>
               i === 0 ? "text-4xl" : "text-2xl",
             ]}
           >
-            <a href={`/incidents/${slug(item)}/`}>{item.name}</a>
+            <a href={`/ais/incidents/${slug(item)}/`}>{item.name}</a>
           </h2>
           <p class="mt-1 text-fg-muted">{item.place}</p>
           {i === 0 && (
@@ -71,7 +71,7 @@ const x = (time: string) =>
             </p>
           )}
           <div class="flex flex-wrap gap-x-5 gap-y-2 mt-5 text-accent text-sm font-medium">
-            <a href={`/incidents/${slug(item)}/`}>Replay track →</a>
+            <a href={`/ais/incidents/${slug(item)}/`}>Replay track →</a>
             <a href={`/ais/vessels/${item.id}`}>Vessel profile ↗</a>
             <a href={track(item)}>Track GeoJSON ↗</a>
             <a href={item.url}>{item.source} ↗</a>

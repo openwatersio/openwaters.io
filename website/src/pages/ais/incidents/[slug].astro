@@ -1,6 +1,6 @@
 ---
-import MainLayout from "../../layouts/MainLayout.astro";
-import Container from "../../components/ui/Container.astro";
+import MainLayout from "../../../layouts/MainLayout.astro";
+import Container from "../../../components/ui/Container.astro";
 import { cases, slug, track } from "./_records";
 export const prerender = true;
 export function getStaticPaths() {
@@ -32,7 +32,7 @@ const barents = ship.id === 255845000;
 >
   <Container class="max-w-6xl py-8 md:py-12">
     <div class="flex items-center justify-between text-sm">
-      <a href="/incidents/">← Marine incidents</a>
+      <a href="/ais/incidents/">← Marine incidents</a>
       <button
         id="share"
         class="rounded-lg border border-line-strong px-4 py-2 hover:bg-surface-raised"
@@ -171,7 +171,7 @@ const barents = ship.id === 255845000;
     Map as VesselMap,
     NavigationControl,
     LngLatBounds,
-  } from "../../utils/maplibre";
+  } from "../../../utils/maplibre";
   import "maplibre-gl/dist/maplibre-gl.css";
   import type { Position } from "./_records";
   const slider = document.querySelector<HTMLInputElement>("#step")!;
