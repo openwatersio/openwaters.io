@@ -11,9 +11,9 @@ Free for personal use and paid for commercial use is how [AIS](/ais/) has worked
 
 ## Why
 
-Most of the software we build is free & open source. We'd like it to stay that way.
+Most of the software we build is free & open source. We like it that way.
 
-Open source code is free to copy. Running it for everyone is not. We host global tiles for [Seascape](/charts/seascape/) and [Seamap](/charts/seamap/), the [Tides](/api/tides/) & [Currents](/api/currents/) APIs, [Stillwell](https://stillwell.openwaters.io), and the [AIS](/ais/) network, and most of the people using them have never paid us anything. Last month the hosting bill for those services was $750, double the month before. That's a good problem, because it means people are using what we build. But it's still a bill that grows every month. We'd like to keep paying it, and we'd like to build more tools and services too.
+Open source code is free to copy. Running it for everyone is not. We host global map tiles for [Seascape](/charts/seascape/) and [Seamap](/charts/seamap/), the [Tides](/api/tides/) & [Currents](/api/currents/) APIs, [Stillwell](https://stillwell.openwaters.io), and the [AIS](/ais/) network, and most of the people using them have never paid us anything. Last month the hosting bill for those services was $750, double the month before. That's a good problem, because it means people are using what we build. But it's still a bill that grows every month. We'd like to keep paying it, and we'd like to build more tools and services too.
 
 When we launched [AIS](/ais/) in August, we tried a model: free for personal use, paid for commercial use. It's working. AIS answered 50 million requests in the last week, and about 950 live streams are open as I write this. Nearly all of that is free use, on people's own boats and in their hobby projects. A handful of companies pay for it. People building a new product use it for free while they build, and buy a plan once the product earns revenue. The companies get a service they can build a product on, and their fees cover the people using it for free.
 
@@ -29,7 +29,7 @@ We want that deal for everything we run. An individual mariner checking the tide
 
 If you're wondering which side of the line you're on, the [commercial use page](/terms/commercial-use/) has examples. A chart plotter on your own boat, a hobby project, a thesis: free. An app you sell, a site with ads, a tool your company runs for its own work: commercial.
 
-A product you're still building is free until it earns revenue, whether you're one person or a company. Revenue includes sales, subscriptions, advertising, and payments from clients or supporters. Once the product earns any of that, it needs a plan. This doesn't cover a tool a business runs for its own work, or something you're paid to build for a client. If you're still not sure, [ask us](/contact/).
+A product you're still building is free until it earns revenue, whether you're one person or a company. Revenue includes sales, subscriptions, advertising, and payments from clients. Once the product earns any of that, it needs a plan. Donations to a community project don't count as revenue. This doesn't cover a tool a business runs for its own work, or something you're paid to build for a client. If you're still not sure, [ask us](/contact/).
 
 ## What this means for each service
 
