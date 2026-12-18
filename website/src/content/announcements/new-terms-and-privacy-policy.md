@@ -7,7 +7,7 @@ promoteUntil: 2027-02-01
 
 Nobody enjoys reading terms of use, so this post covers what the new [terms](/terms/) and [privacy policy](/privacy/) say, what changes for you, and why we wrote them. Both take effect today.
 
-Free for personal use and paid for commercial use is how [AIS](/ais/) has worked since it launched. It now applies to all of our services. Nothing gets cut off or locked down today.
+Free for personal use and paid for commercial use is how [AIS](/ais/) has worked since it launched. It now applies to all of our services. Nothing changes today.
 
 ## Why
 
@@ -44,10 +44,10 @@ Two things are coming:
 
 The terms ask commercial users for a plan or our permission, and these services have no plans yet. If you use any of them commercially today, or you plan to, [get in touch](/contact/).
 
-## What we're trying to do
+## Yes, this is how it usually starts
 
-We could have funded this with ads, or by selling data about the people who use it, or by closing the source. But we don't want to run that kind of project.
+A post about new terms from a project you rely on is usually bad news. A free service gets popular, the bill grows, and the terms change to close what was open. There's a word for that, enshittification, and we're tired of it too. [It is happening to AIS data right now](/updates/ais-coverage-is-changing/).
 
-Charging the businesses that build on our services is the most honest model we know of. It keeps the code open and the data open, and it keeps the services free for the people we started building them for. If we got something wrong in the terms, or they don't fit what you're doing, [tell us](/contact/). A person reads it.
+Charging the businesses that build on our services is the most honest model we know of. It keeps the [code open and the data open](https://openwaters.io/license/), and it keeps the services free for the people we started building them for. If we got something wrong in the terms, or they don't fit what you're doing, [tell us](/contact/). A person reads it.
 
 — Brandon
