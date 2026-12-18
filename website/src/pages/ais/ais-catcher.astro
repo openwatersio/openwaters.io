@@ -11,13 +11,12 @@ const REPO = "https://github.com/openwatersio/aiscast";
 const AISCATCHER = "https://github.com/jvde-github/AIS-catcher";
 const AISCATCHER_DOCS = "https://jvde-github.github.io/AIS-catcher-docs";
 const SHIPFEEDER = "https://github.com/sdr-enthusiasts/docker-shipfeeder";
-const TOKEN = "/ais/token/";
-const STATIONS = "/ais/stations";
+const ADD_STATION = "/account/ais/stations/new";
 const MAP = "/ais/vessels";
 const API = "/api/ais/";
 
 const DESCRIPTION =
-  "Send what your AIS-catcher station hears to Open Waters AIS, and read the whole deduplicated network back into your own AIS-catcher map. Receiver output commands, station checks, and a separate network viewer.";
+  "Send what your AIS-catcher station hears to Open Waters AIS, and read the whole deduplicated network back into your own AIS-catcher map. Receiver output commands and a separate network viewer.";
 
 const sections = [
   { id: "send", label: "Send your receptions" },
@@ -34,28 +33,24 @@ const paths: {
   cmd: string;
   when: string;
   credit: string;
-  token: boolean;
 }[] = [
   {
     name: "MQTT over WebSocket",
     cmd: "AIS-catcher -Q wssmqtt://x:<token>@ais.openwaters.io:443/v1/stream MSGFORMAT NMEA",
     when: "The one to start with. AIS-catcher publishes each message the moment it is decoded, and it dials out over 443, so it works behind any home router with nothing forwarded.",
-    credit: "Credited to your token",
-    token: true,
+    credit: "Credited to your station",
   },
   {
     name: "HTTP POST",
     cmd: "AIS-catcher -H https://ais.openwaters.io/v1/receive USERPWD x:<token> GZIP on INTERVAL 5",
     when: "The same station identity, batched on an interval instead of sent per message. Use it if you already feed something else over HTTP and want one more of the same shape.",
-    credit: "Credited to your token",
-    token: true,
+    credit: "Credited to your station",
   },
   {
     name: "Plain UDP",
     cmd: "AIS-catcher -u udp.ais.openwaters.io 10110",
     when: "Nothing to create and nothing to paste. Fine for trying it in a minute, and the path to use if your build predates the other two.",
     credit: "Qualifying feeds earn the tier on the same network",
-    token: false,
   },
 ];
 
@@ -85,7 +80,7 @@ const gets: { icon: string; title: string; text: string }[] = [
 const faq = [
   {
     q: "Do I need an account or an API key?",
-    a: "No account. The UDP path needs nothing at all. The authenticated paths need a token, which you create yourself on the token page in a browser — there is no sign-up, no email, and it never expires.",
+    a: "Not for UDP, which needs nothing at all. MQTT and HTTP need your station’s token. Add a station to a free Open Waters account to get one. It never expires.",
   },
   {
     q: "What do I get for feeding?",
@@ -93,11 +88,11 @@ const faq = [
   },
   {
     q: "Which output should I use?",
-    a: "MQTT, unless you have a reason not to. It is realtime where the HTTP output batches on an interval, it carries your station identity, and it connects outward over port 443 so a home network needs no port forwarding. UDP needs no token. A qualifying UDP feed earns the tier on the sending network. Bind the source address to credit a token when reading from elsewhere.",
+    a: "MQTT, unless you have a reason not to. It is realtime where the HTTP output batches on an interval, it carries your station identity, and it connects outward over port 443 so a home network needs no port forwarding. UDP needs no token. A qualifying UDP feed earns the tier on the sending network. To read from elsewhere, link the station to your account by the address it sends from.",
   },
   {
     q: "Why does my UDP station not get the contributor tier?",
-    a: "Check that you read from the same public IPv4 address or IPv6 /64 as the receiver and that the feed has reached the threshold. To use the credit from another network, generate a token from the receiver’s network with “Credit UDP data from this public IP address” checked under “UDP setup — advanced”. A station sending its own position via UDP (!AIVDO) should use authenticated MQTT or HTTP to earn the tier.",
+    a: "Check that you read from the same public IPv4 address or IPv6 /64 as the receiver and that the feed has reached the threshold. To read from another network, link the station to your account by the address it sends from, and link it again if the address changes. A station sending its own position via UDP (!AIVDO) should use authenticated MQTT or HTTP to earn the tier.",
   },
   {
     q: "Can I keep feeding AISHub, MarineTraffic, or aiscatcher.org?",
@@ -154,10 +149,10 @@ const faqSchema = {
 
       <p class="text-lead mb-8">
         One line feeds what your antenna hears to{" "}
-        <a href="/ais/">Open Waters AIS</a>. Once your token earns contributor
-        access, read network traffic back into a separate AIS-catcher viewer.
-        Your receptions are public open data under CC0; Open Waters gets no
-        exclusive rights.
+        <a href="/ais/">Open Waters AIS</a>. Once you earn contributor access,
+        read network traffic back into a separate AIS-catcher viewer. Your
+        receptions are public open data under CC0; Open Waters gets no exclusive
+        rights.
       </p>
 
       <p class="text-fg-muted mb-8">
@@ -186,29 +181,23 @@ const faqSchema = {
         ))}
       </nav>
 
-      {/* Two states, swapped client-side from the token in localStorage. The
-          no-token copy is what ships in the HTML, so a visitor without one — and
-          a crawler — sees the call to action rather than an empty card. */}
-      <Card class="mb-12 p-5" data-cta>
-        <h2 class="mb-2 text-lg font-semibold" data-cta-title>
-          Get your token first
-        </h2>
-        <p class="text-fg-muted mb-4 text-sm" data-cta-body>
-          Open the token page, accept the contributor agreement, and generate
-          your token. Return to this tab and the authenticated commands below
-          will contain it. For MQTT or HTTP, leave “Credit UDP data from this
-          public IP address” under “UDP setup — advanced” unchecked. Keep
-          commands containing your token private.
+      <Card class="mb-12 p-5">
+        <h2 class="mb-2 text-lg font-semibold">Add your station first</h2>
+        <p class="text-fg-muted mb-4 text-sm">
+          MQTT and HTTP need your station’s token. Add the station to a free
+          Open Waters account and choose AIS-catcher. The setup page gives you
+          commands with the token filled in, or a URL to paste into the web GUI.
+          Keep both private. In the output commands on this page, replace{" "}
+          <code>&lt;token&gt;</code> with your station’s token.
         </p>
-        <p class="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
+        <p class="text-sm">
           <a
-            data-cta-primary
-            href={TOKEN}
+            href={ADD_STATION}
             class="btn btn-primary"
             rel="noopener"
             target="_blank"
           >
-            Create a token
+            Add a station
           </a>
         </p>
       </Card>
@@ -232,10 +221,8 @@ const faqSchema = {
             Using AIS-catcher's web GUI?
           </h3>
           <p class="text-fg-muted">
-            <a href="/ais/token/#ais-catcher">
-              Generate a token and copy your MQTT URL
-            </a>
-            , then follow the Web GUI steps on that page to add an output. Set{" "}
+            <a href={ADD_STATION}>Add a station</a>, choose AIS-catcher, and
+            follow its Web GUI steps to add an output. Set{" "}
             <strong>Advanced settings → Message Format</strong> to{" "}
             <strong>NMEA</strong> and check reception after saving. Your
             existing receiver settings and other feeds stay in place.
@@ -245,8 +232,9 @@ const faqSchema = {
           Use MQTT unless your setup needs another transport. Add the options
           starting at <code>-Q</code>, <code>-H</code>, or <code>-u</code> to
           the command you already run, keeping its input settings and other
-          outputs. Save and restart your existing receiver process; do not start
-          a second process on the same USB device.
+          outputs. Replace <code>&lt;token&gt;</code> with your station’s token.
+          Save and restart your existing receiver process; do not start a second
+          process on the same USB device.
         </p>
       </div>
 
@@ -257,18 +245,8 @@ const faqSchema = {
               <h3 class="text-base font-semibold">{p.name}</h3>
               <span class="text-fg-faint text-xs">{p.credit}</span>
             </div>
-            <CodeBlock code={p.cmd} token={p.token} class="mb-2" />
+            <CodeBlock code={p.cmd} class="mb-2" />
             <p class="text-fg-muted text-sm">{p.when}</p>
-            {p.token && (
-              <a
-                data-nosnippet
-                data-check-station
-                hidden
-                class="text-accent text-sm font-medium"
-              >
-                Check my station
-              </a>
-            )}
           </div>
         ))}
       </div>
@@ -289,12 +267,6 @@ const faqSchema = {
           lowest-trust path: those messages appear on the map and in the streams
           immediately, but they reach the raw feed and other aggregators only
           while a trusted source has heard the same vessel recently.
-        </p>
-        <p>
-          <a href={TOKEN} class="text-accent hover:text-accent-hover">
-            Create a token
-          </a>{" "}
-          in your browser — no sign-up, no email, and it does not expire.
         </p>
       </div>
 
@@ -385,11 +357,14 @@ const faqSchema = {
       />
       <div class="text-fg-muted mb-12 space-y-4">
         <p>
-          <code class="bg-surface rounded px-1">/v1/nmea</code> needs a token at
-          the contributor tier, which your station earns by feeding — so this is
-          the thing feeding gets you, not a separate product. Each frame is one
-          message, sentences joined by CRLF, with a TAG block naming the station
-          that heard it, the time, and the licence its source publishes under.
+          <code class="bg-surface rounded px-1">/v1/nmea</code> needs
+          contributor access, which your stations earn by feeding. It covers
+          every token in your account. If you have created your{" "}
+          <a href="/account/ais/tokens">API token</a> in this browser, the
+          command above already contains it. Otherwise, replace{" "}
+          <code>&lt;token&gt;</code> with it. Each frame is one message,
+          sentences joined by CRLF, with a TAG block naming the station that
+          heard it, the time, and the licence its source publishes under.
         </p>
         <p>
           The <code class="bg-surface rounded px-1">bbox</code> is optional and
@@ -467,11 +442,11 @@ const faqSchema = {
       </h2>
       <div class="text-fg-muted mb-12 space-y-4">
         <p>
-          With a valid token, the web guide shows Check my station beside the
-          MQTT and HTTP commands. Once we hear your station, its activity page
-          shows the vessels it has heard, how far it reaches, and how many
-          messages it was the first to deliver. That last number is the one
-          worth watching. A rooftop in a busy harbour can log millions of
+          <a href="/account/ais/stations">Your account</a> lists each station
+          with when the network last heard it. Once we hear your station, its
+          public page shows the vessels it has heard, how far it reaches, and
+          how many messages it was the first to deliver. That last number is the
+          one worth watching. A rooftop in a busy harbour can log millions of
           messages that three other stations also logged; a station on an empty
           headland can log a fraction of that and be the only reason those
           vessels appear at all.
@@ -487,36 +462,6 @@ const faqSchema = {
           </a>
         </p>
       </div>
-
-      {/* Filled in from /v1/stations/<id> when the visitor has a token. Hidden
-          in the shipped HTML, so nobody without one sees an empty frame. */}
-      <Card class="mb-12 p-5" data-stats data-nosnippet hidden>
-        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-base font-semibold" data-stats-name></h3>
-          <a
-            data-stats-link
-            href={STATIONS}
-            class="text-accent hover:text-accent-hover text-sm font-medium"
-          >
-            Check my station
-          </a>
-        </div>
-        <p class="text-fg-muted mb-4 text-sm" data-stats-note></p>
-        <dl data-stats-list></dl>
-        {/* "Near" is a GeoNames place name, which is CC BY 4.0 and so cannot
-            be shown uncredited. Revealed with the row, not before. */}
-        <p class="text-fg-faint mt-4 hidden text-xs" data-stats-credit>
-          Place name from{" "}
-          <a
-            href="https://www.geonames.org/"
-            rel="noopener"
-            class="hover:text-fg-muted underline"
-          >
-            GeoNames
-          </a>
-          , CC BY 4.0.
-        </p>
-      </Card>
 
       <h2 id="elsewhere" class="mb-4 scroll-mt-24 text-3xl font-semibold">
         Keep feeding everyone
@@ -554,8 +499,8 @@ const faqSchema = {
           antenna advice, and setup problems go to the discussions.
         </p>
         <p class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <a href={TOKEN} class="text-accent hover:text-accent-hover">
-            Create a token
+          <a href={ADD_STATION} class="text-accent hover:text-accent-hover">
+            Add a station
           </a>
           <a href={API} class="text-accent hover:text-accent-hover">
             API docs
@@ -577,152 +522,3 @@ const faqSchema = {
     </div>
   </Container>
 </MainLayout>
-
-<script>
-  import {
-    onTokenChange,
-    stationLabel,
-    stationHref,
-  } from "../../utils/aiscast-token";
-
-  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
-
-  const title = $<HTMLElement>("[data-cta-title]");
-  const body = $<HTMLElement>("[data-cta-body]");
-  const primary = $<HTMLAnchorElement>("[data-cta-primary]");
-
-  const noToken = {
-    title: title.textContent ?? "",
-    body: body.textContent ?? "",
-  };
-
-  onTokenChange((t) => {
-    document
-      .querySelectorAll<HTMLAnchorElement>("[data-check-station]")
-      .forEach((check) => {
-        check.hidden = !t;
-        if (t) check.href = stationHref(t.claims) + "?setup=1";
-        else check.removeAttribute("href");
-      });
-    if (!t) {
-      title.textContent = noToken.title;
-      body.textContent = noToken.body;
-      primary.textContent = "Create a token";
-      primary.target = "_blank";
-      primary.href = "/ais/token/";
-      return;
-    }
-    // Named or not, the station has an id, so there is always something to
-    // call it and always a page to send them to.
-    title.textContent = `Your station: ${stationLabel(t)}`;
-    body.textContent = t.name
-      ? "Every command on this page already has your token in it \u2014 copy one and run it. Your station page fills in once your receiver is heard."
-      : "Every command on this page already has your token in it \u2014 copy one and run it. Your station has no name yet; add one on the token page and it shows up on the map.";
-    primary.textContent = regenLabel(t.name);
-    primary.removeAttribute("target");
-    primary.href = "/ais/token/";
-  });
-
-  function regenLabel(name: string | null) {
-    return name ? "Manage token" : "Name your station";
-  }
-</script>
-
-<script>
-  import { onTokenChange, stationHref } from "../../utils/aiscast-token";
-
-  const card = document.querySelector<HTMLElement>("[data-stats]")!;
-  const nameEl = card.querySelector<HTMLElement>("[data-stats-name]")!;
-  const noteEl = card.querySelector<HTMLElement>("[data-stats-note]")!;
-  const listEl = card.querySelector<HTMLElement>("[data-stats-list]")!;
-  const linkEl = card.querySelector<HTMLAnchorElement>("[data-stats-link]")!;
-  const creditEl = card.querySelector<HTMLElement>("[data-stats-credit]")!;
-
-  const n = (v: number) => v.toLocaleString();
-  const ago = (s: number) =>
-    s < 90
-      ? `${Math.round(s)} s ago`
-      : s < 5400
-        ? `${Math.round(s / 60)} min ago`
-        : s < 172800
-          ? `${Math.round(s / 3600)} h ago`
-          : `${Math.round(s / 86400)} days ago`;
-
-  interface Station {
-    name?: string;
-    near?: string;
-    // `events` is the heard-first count: messages this station delivered
-    // before any other station or open feed. `vessels_exclusive_24h` is a
-    // different thing — vessels nobody else heard at all, first delivery or
-    // not — so the two are labelled apart. Per the station schema in
-    // aiscast's openapi.json.
-    events?: { last_24h?: number };
-    duplicates?: number;
-    vessels_24h?: number;
-    vessels_exclusive_24h?: number;
-    // Null until the hourly series has the station, and whenever those totals
-    // go stale, so it is omitted rather than shown as 0%.
-    uptime_7d?: number | null;
-    last_age_s?: number;
-  }
-
-  function rows(st: Station) {
-    // dt/dd as direct children: global.css lays a dl out as a two-column grid
-    // and a wrapper element would become one cell.
-    const pairs: [string, string][] = [
-      ["Heard first, 24 h", n(st.events?.last_24h ?? 0) + " messages"],
-      ["Vessels heard, 24 h", n(st.vessels_24h ?? 0)],
-      ["Of those, only you heard", n(st.vessels_exclusive_24h ?? 0)],
-    ];
-    if (st.uptime_7d != null)
-      pairs.push(["Uptime, 7 days", Math.round(st.uptime_7d * 100) + "%"]);
-    if (st.last_age_s != null) pairs.push(["Last heard", ago(st.last_age_s)]);
-    if (st.near) pairs.push(["Near", st.near]);
-    creditEl.classList.toggle("hidden", !st.near);
-    listEl.replaceChildren(
-      ...pairs.flatMap(([k, v]) => {
-        const dt = document.createElement("dt");
-        dt.textContent = k;
-        const dd = document.createElement("dd");
-        dd.textContent = v;
-        return [dt, dd];
-      }),
-    );
-  }
-
-  onTokenChange(async (t) => {
-    if (!t) {
-      card.hidden = true;
-      return;
-    }
-    const href = stationHref(t.claims);
-    linkEl.href = href + "?setup=1";
-    try {
-      const res = await fetch(
-        `https://ais.openwaters.io/v1/stations/station:${t.claims.sub}`,
-      );
-      // 404 is the normal state for a token whose receiver has not been set up
-      // yet, which is most people reading this page. Say so rather than hide.
-      if (res.status === 404) {
-        nameEl.textContent = t.name || "Your station";
-        noteEl.textContent =
-          "No recent reports for this station. After saving your output, choose Check my station to watch for a report.";
-        listEl.replaceChildren();
-        creditEl.classList.add("hidden");
-        card.hidden = false;
-        return;
-      }
-      if (!res.ok) return;
-      const st: Station = (await res.json()).station;
-      nameEl.textContent = st.name || t.name || "Your station";
-      noteEl.textContent =
-        (st.events?.last_24h ?? 0) > 0
-          ? "Heard first is the number worth watching: receptions no other station and no open feed had already delivered."
-          : "Everything this station heard in the last day, another station or an open feed had already delivered. That changes the moment you are the only ears somewhere.";
-      rows(st);
-      card.hidden = false;
-    } catch {
-      // Offline or blocked: the prose above already stands on its own.
-    }
-  });
-</script>

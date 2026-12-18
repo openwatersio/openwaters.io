@@ -29,7 +29,7 @@ export const aisPlans = [
     messages: "50 messages/s per stream",
     price: 0,
     cta: "Get a free token",
-    href: "/ais/token/",
+    href: "/account/ais/tokens",
   },
   {
     name: "Fleet",

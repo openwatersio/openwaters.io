@@ -86,7 +86,7 @@ const alternatives: {
       },
       {
         label: "Price",
-        html: "free without a token (2 streams, 20 msg/s, about 10°×10°); free personal token in one click, never expires (2 streams, 50 msg/s, about 20°×20°, or 50 vessels by MMSI anywhere); qualifying contributors can use the service commercially within <a href='/api/ais/#limits'>contributor limits</a>. For other commercial access, see <a href='/ais/pricing/'>plans and pricing</a>.",
+        html: "free without a token (2 streams, 20 msg/s, about 10°×10°); free personal token with an account, never expires (2 streams, 50 msg/s, about 20°×20°, or 50 vessels by MMSI anywhere); qualifying contributors can use the service commercially within <a href='/api/ais/#limits'>contributor limits</a>. For other commercial access, see <a href='/ais/pricing/'>plans and pricing</a>.",
       },
       {
         label: "License",
@@ -332,7 +332,7 @@ const faq = [
   },
   {
     q: "Can I still get an aisstream.io API key?",
-    a: "No. aisstream.io has disabled new account sign-ups and API key creation, and existing keys stop working when the service shuts down. A free Open Waters AIS token goes in the same APIKey field once the client points at our aisstream-compatible endpoint, with no account or email. Personal tokens are for personal use and have their own limits.",
+    a: "No. aisstream.io has disabled new account sign-ups and API key creation, and existing keys stop working when the service shuts down. A token from a free Open Waters account goes in the same APIKey field once the client points at our aisstream-compatible endpoint. Personal tokens are for personal use and have their own limits.",
   },
   {
     q: "What replaces aisstream.io?",
@@ -349,7 +349,7 @@ const faq = [
   },
   {
     q: "Is there a free alternative to aisstream.io?",
-    a: "Open Waters AIS is free without an account and speaks the same protocol. AISHub is free if you run a receiver. The Finnish and Norwegian government feeds are free and open.",
+    a: "Open Waters AIS is free to read without an account, and a free account gives you a token for its aisstream-compatible endpoint. AISHub is free if you run a receiver. The Finnish and Norwegian government feeds are free and open.",
   },
   {
     q: "Can I use aisstream.io data commercially?",
@@ -461,13 +461,13 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
           from its configuration works with an Open Waters AIS token in that
           field, once its hostname is{" "}
           <code class="bg-surface rounded px-1">ais.openwaters.io</code>. A
-          personal token is free for personal use, needs no account or email,
+          personal token is free for personal use, comes with a free account,
           and never expires. Its <a href="/api/ais/#limits">limits</a> are
           smaller than a world-wide subscription, and commercial use needs a{" "}
           <a href="/ais/pricing/">paid plan</a> or a qualifying receiver.
         </p>
         <p>
-          <a href="/ais/token/" class="btn btn-primary">
+          <a href="/account/ais/tokens" class="btn btn-primary">
             Get a token
           </a>
         </p>
@@ -724,7 +724,7 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
       </div>
 
       <p class="mb-6">
-        <a href="/ais/token/" class="btn btn-primary">
+        <a href="/account/ais/tokens" class="btn btn-primary">
           Get a token
         </a>
       </p>

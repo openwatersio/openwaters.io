@@ -27,8 +27,8 @@ const piDocs =
       </a>
       <h1 class="mb-5">Set up an AIS station with a Raspberry Pi</h1>
       <p class="text-lead mb-7 max-w-3xl">
-        A Raspberry Pi can share the ships your antenna hears with Open Waters AIS.
-        The receiver listens on the two marine AIS channels near 162 MHz
+        A Raspberry Pi can share the ships your antenna hears with Open Waters
+        AIS. The receiver listens on the two marine AIS channels near 162 MHz
         (161.975 and 162.025 MHz). The Pi needs a dry indoor spot, continuous
         power, and internet access.
       </p>
@@ -84,8 +84,8 @@ const piDocs =
             <div class="py-4">
               <dt class="font-semibold">Dedicated AIS receiver</dt>
               <dd class="text-fg-muted mt-1">
-                If you have a compatible USB AIS receiver such as a dAISy,
-                it decodes AIS itself. Connect it to the Pi and{" "}
+                If you have a compatible USB AIS receiver such as a dAISy, it
+                decodes AIS itself. Connect it to the Pi and{" "}
                 <a href={`${aisCatcherDocs}/managed/receivers/`}>
                   select the receiver's serial input in AIS-catcher
                 </a>
@@ -131,8 +131,9 @@ const piDocs =
               <a href="/ais/contribute/#ais-catcher">
                 Open Waters AIS-catcher instructions
               </a>{" "}
-              to add the MQTT output. Generate a token for a new station or
-              reuse your current token when moving an existing station.
+              to add the MQTT output. Add a station to your account for a new
+              receiver, or reuse your current token when moving an existing
+              station.
             </li>
             <li>
               <a href="/ais/contribute/#check">
@@ -155,13 +156,15 @@ const piDocs =
             </li>
             <li>
               Copy the Open Waters MQTT URL from your old AIS-catcher
-              configuration or from the token page in the browser you used to
-              create the station. The URL contains your existing station token.
-              Add it using the{" "}
+              configuration or from the station’s page in{" "}
+              <a href="/account/ais/stations">your account</a>. If you created
+              the station without an account, sign in with the same browser to
+              add it. The URL contains your existing station token. Add it using
+              the{" "}
               <a href="/ais/contribute/#ais-catcher">
                 AIS-catcher Web GUI instructions
               </a>
-              . Skip token generation, then save your changes and start
+              . Skip adding a station, then save your changes and start
               reception.
             </li>
             <li>

@@ -6,9 +6,9 @@ interface Props {
   class?: string;
   copyLabel?: string;
   /**
-   * Replace the literal `<token>` with the visitor's own token from
-   * /ais/token/, so a command can be copied and run as-is. Opt-in, because a
-   * block that never mentions a token should not pay for the lookup.
+   * Replace the literal `<token>` with the visitor's API token, which their
+   * account page keeps in this browser. Only for commands that read the API:
+   * a command that sends data needs the token of one station instead.
    */
   token?: boolean;
 }
@@ -22,11 +22,11 @@ const { code, class: className, copyLabel, token = false } = Astro.props;
       !copyLabel && "pr-14",
     ]}
   >
-    {/* Token blocks wrap the way /ais/token/ does: a substituted token is
-        300-odd unbroken characters, and scrolling sideways through one to
-        check the end of a command is worse than a mid-token break. Blocks
-        without a token keep scrolling, so the multi-line TypeScript and
-        Swift samples on /sky/ are not broken mid-identifier. */}
+    {/* Token blocks wrap: a substituted token is 300-odd unbroken characters,
+        and scrolling sideways through one to check the end of a command is
+        worse than a mid-token break. Blocks without a token keep scrolling, so
+        the multi-line TypeScript and Swift samples on /sky/ are not broken
+        mid-identifier. */}
     <pre
       class:list={["text-sm", token && "break-all whitespace-pre-wrap"]}
     ><code data-code data-token={token ? "" : undefined}>{code}</code></pre>
@@ -61,16 +61,16 @@ const { code, class: className, copyLabel, token = false } = Astro.props;
   import { TOKEN_PLACEHOLDER, onTokenChange } from "../../utils/aiscast-token";
 
   // Absent or expired means the commands keep showing `<token>`, which is what
-  // someone who has not been to the token page needs to see.
+  // someone who has not created a token needs to see.
   onTokenChange((t) => {
     for (const el of document.querySelectorAll<HTMLElement>(
       "[data-code][data-token]",
     )) {
-      // Keep the placeholder form, so a revoked or expired token puts it back
+      // Keep the placeholder form, so an expired or removed token puts it back
       // and copying never depends on having run this first.
       el.dataset.template ??= el.textContent ?? "";
       const text = t
-        ? el.dataset.template.replaceAll(TOKEN_PLACEHOLDER, t.token)
+        ? el.dataset.template.replaceAll(TOKEN_PLACEHOLDER, t)
         : el.dataset.template;
       if (el.textContent !== text) el.textContent = text;
     }

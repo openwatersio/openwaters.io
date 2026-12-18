@@ -28,9 +28,9 @@ export const aisFaq = [
     id: "api-key",
     group: "Access",
     featured: true,
-    link: { href: "/ais/token/", label: "Generate a token" },
+    link: { href: "/account/ais/tokens", label: "Get a token" },
     q: "Do I need an account or an API key?",
-    a: "No account is required. The /v1/stream WebSocket accepts anonymous subscriptions without a token. The aisstream-compatible /v0/stream endpoint requires an Open Waters token as APIKey. Generate a token in your browser with no account or email; it never expires.",
+    a: "Not to read the live stream. The /v1/stream WebSocket accepts anonymous subscriptions without a token. The aisstream-compatible /v0/stream endpoint requires an Open Waters token as APIKey. Create one in a free Open Waters account. It never expires.",
   },
   {
     id: "aisstream-shutdown",

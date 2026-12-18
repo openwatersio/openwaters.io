@@ -1,6 +1,7 @@
 // Checks the two behaviours CodeBlock.astro adds, against the real built page:
 // the copy button writes the block's current text, and `<token>` is replaced by
-// the token /ais/token/ leaves in localStorage.
+// the API token the account page leaves in localStorage. Commands that send a
+// receiver's data need a station's token, so they keep the placeholder.
 //
 //   node scripts/check-codeblock-token.mjs
 //
@@ -51,67 +52,46 @@ try {
   });
   const page = await ctx.newPage();
 
-  // 1. No token: the placeholder has to survive, or someone who has not been to
-  //    the token page gets a command with nothing where their token goes.
+  const token = page.locator("[data-code][data-token]");
+  const save = (value) =>
+    page.evaluate(
+      (v) => localStorage.setItem("aiscast.token", JSON.stringify(v)),
+      value,
+    );
+
+  // 1. No token: the placeholder has to survive, or someone without a token gets
+  //    a command with nothing where it goes.
   await page.goto(`${base}/ais/ais-catcher/`, { waitUntil: "networkidle" });
-  const links = page.locator("[data-check-station]");
-  const checkLinks = async (active) => {
-    const targets = await links.evaluateAll((items) =>
-      items.map((a) => [a.getClientRects().length > 0, a.getAttribute("href")]),
-    );
-    check(
-      targets.length === 2 &&
-        targets.every(
-          ([shown, href]) =>
-            shown === active &&
-            href === (active ? "/ais/stations/station:test?setup=1" : null),
-        ),
-      active
-        ? "MQTT and HTTP link to setup"
-        : "No setup links without a valid token",
-    );
-  };
-  await checkLinks(false);
-  const bare = await page
-    .locator("[data-code][data-token]")
-    .first()
-    .innerText();
   check(
-    bare.includes(PLACEHOLDER),
-    `placeholder kept with no token: ${bare.slice(0, 48)}…`,
+    (await token.allInnerTexts()).every((t) => t.includes(PLACEHOLDER)),
+    "placeholder kept with no token",
   );
 
-  // 2. With a token, in the shape the token page actually writes.
-  await page.evaluate((t) => {
-    localStorage.setItem(
-      "aiscast.token",
-      JSON.stringify({ token: t, claims: { sub: "test", exp: 0 } }),
-    );
-  }, FAKE);
+  // 2. With a token, in the shape the account page writes.
+  await save({ token: FAKE, claims: { sub: "test", exp: 0 } });
   await page.reload({ waitUntil: "networkidle" });
-
-  const filled = await page.locator("[data-code][data-token]").allInnerTexts();
+  const filled = await token.allInnerTexts();
   check(
-    filled.length >= 3,
-    `found ${filled.length} token-aware blocks (expected the 2 send paths + the bridge)`,
-  );
-  check(
-    filled.every((t) => t.includes(FAKE)),
-    "every token-aware block substituted",
-  );
-  check(
-    filled.every((t) => !t.includes(PLACEHOLDER)),
-    "no placeholder left behind",
+    filled.length === 1 &&
+      filled[0].includes("/v1/nmea") &&
+      filled[0].includes(FAKE) &&
+      !filled[0].includes(PLACEHOLDER),
+    "the command that reads the network carries the token",
   );
 
-  // 3. Blocks with no token in them must not be flagged, and must not change.
-  const plain = await page
-    .locator("[data-code]:not([data-token])")
-    .allInnerTexts();
-  check(
-    plain.length > 0 && plain.every((t) => !t.includes(FAKE)),
-    `${plain.length} plain blocks untouched`,
-  );
+  // 3. Commands that send keep the placeholder.
+  for (const path of ["/ais/ais-catcher/", "/ais/contribute/"]) {
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    const plain = await page
+      .locator("[data-code]:not([data-token])")
+      .allTextContents();
+    check(
+      plain.some((t) => t.includes(PLACEHOLDER)) &&
+        plain.every((t) => !t.includes(FAKE)),
+      `${path}: receiver commands keep the placeholder`,
+    );
+  }
+  await page.goto(`${base}/ais/ais-catcher/`, { waitUntil: "networkidle" });
 
   // 4. Copy puts the substituted text on the clipboard, not the template.
   const block = page
@@ -126,144 +106,13 @@ try {
     "button confirms the copy",
   );
 
-  // 5. Keep the station checks beside the commands and out of the token prompt.
-  await checkLinks(true);
-  await page.evaluate(() => localStorage.setItem("aiscast.name", "Bench rig"));
+  // 5. An expired token is no token.
+  await save({ token: "ak1.EXPIRED", claims: { sub: "test", exp: 1 } });
   await page.reload({ waitUntil: "networkidle" });
-  check(
-    (await page.locator("[data-cta-title]").innerText()).includes("Bench rig"),
-    "CTA names the station",
-  );
-  check(
-    (await page
-      .locator("[data-cta-station], [data-cta] [data-check-station]")
-      .count()) === 0,
-    "CTA does not divert to the station page before setup",
-  );
-  check(
-    (await page.locator("[data-cta-primary]").innerText()) === "Manage token",
-    "CTA primary becomes manage, not create",
-  );
-
-  const stats = page.locator("[data-stats]");
-  await stats.waitFor({ state: "visible", timeout: 15_000 }).catch(() => {});
-  check(await stats.isVisible(), "station card appears once there is a token");
-
-  await page.route("**/v1/stations/station:*", (route) =>
-    route.fulfill({ status: 404 }),
-  );
-  await page.reload({ waitUntil: "networkidle" });
-  check(
-    (await page.locator("[data-stats-note]").innerText()).includes(
-      "watch for a report",
-    ),
-    "unheard station offers setup help",
-  );
-  await page.unroute("**/v1/stations/station:*");
-  // Stub the station API so the rows are exercised deterministically. The
-  // labels matter: `events` is heard-first, `vessels_exclusive_24h` is
-  // vessels nobody else heard, and conflating them was a real review finding.
-  const stubStation = (station) =>
-    page.route("**/v1/stations/station:*", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ station }),
-      }),
-    );
-
-  await stubStation({
-    name: "Bench rig",
-    events: { last_24h: 1234 },
-    vessels_24h: 88,
-    vessels_exclusive_24h: 7,
-    uptime_7d: 0.5,
-    last_age_s: 42,
-    near: "Sidney, BC",
-  });
-  await page.reload({ waitUntil: "networkidle" });
-  const list = await page.locator("[data-stats-list]").innerText();
-  check(
-    /Heard first, 24 h[\s\S]*1,234 messages/.test(list),
-    "heard-first row reads from events, not vessels_exclusive",
-  );
-  check(
-    /Of those, only you heard[\s\S]*\b7\b/.test(list),
-    "vessels_exclusive_24h is labelled as vessels only you heard",
-  );
-  check(/Uptime, 7 days[\s\S]*50%/.test(list), "uptime renders as a percent");
-  check(
-    await page.locator("[data-stats-credit]").isVisible(),
-    "GeoNames credit shows when a place name does",
-  );
-
-  // uptime_7d is nullable, and 0% would be a lie rather than a gap.
-  await page.unroute("**/v1/stations/station:*");
-  await stubStation({
-    name: "New rig",
-    events: { last_24h: 3 },
-    vessels_24h: 1,
-    vessels_exclusive_24h: 0,
-    uptime_7d: null,
-    last_age_s: 10,
-  });
-  await page.reload({ waitUntil: "networkidle" });
-  const list2 = await page.locator("[data-stats-list]").innerText();
-  check(
-    !/Uptime/.test(list2),
-    "null uptime omits the row rather than showing 0%",
-  );
-  check(!/Near/.test(list2), "absent place name omits its row");
-  check(
-    !(await page.locator("[data-stats-credit]").isVisible()),
-    "no GeoNames credit without a place name",
-  );
-  await page.unroute("**/v1/stations/station:*");
-  check(
-    (await page.locator("[data-stats-link]").getAttribute("href")) ===
-      "/ais/stations/station:test?setup=1",
-    `station card links the station: ${await page.locator("[data-stats-link]").getAttribute("href")}`,
-  );
-  check(
-    (await page.locator("[data-stats-note]").innerText()).length > 20,
-    "station card explains what it is showing",
-  );
-
-  await page.evaluate(() => localStorage.removeItem("aiscast.name"));
-  await page.reload({ waitUntil: "networkidle" });
-  check(
-    (await page.locator("[data-cta-primary]").innerText()) ===
-      "Name your station",
-    "unnamed station is invited to pick a name",
-  );
-
-  // 6. An expired token is no token.
-  await page.evaluate(() => {
-    localStorage.setItem(
-      "aiscast.token",
-      JSON.stringify({
-        token: "ak1.EXPIRED",
-        claims: { sub: "test", exp: 1 },
-      }),
-    );
-  });
-  await page.reload({ waitUntil: "networkidle" });
-  await checkLinks(false);
-  const expired = await page
-    .locator("[data-code][data-token]")
-    .first()
-    .innerText();
+  const expired = await token.first().innerText();
   check(
     expired.includes(PLACEHOLDER) && !expired.includes("EXPIRED"),
-    "expired token leaves the placeholder in the commands",
-  );
-  check(
-    (await page.locator("[data-cta-primary]").innerText()) === "Create a token",
-    "expired token puts the CTA back to create",
-  );
-  check(
-    !(await page.locator("[data-stats]").isVisible()),
-    "expired token hides the station card",
+    "expired token leaves the placeholder in the command",
   );
 
   await browser.close();

@@ -71,7 +71,7 @@ curl -X POST https://ais.openwaters.io/mcp \
 
 ## Tokens and limits
 
-Anonymous calls can search an area of up to 100 square degrees (about 10° by 10°) or look up 10 MMSIs at a time. A [free personal token](/ais/token/) raises those limits to 400 square degrees and 50 MMSIs. Looking up a vessel by IMO number requires access to the raw NMEA feed. Contributors (the server calls this the feeder tier) and partners have that access. Every tier can see the IMO number when a vessel reports one. Looking up an inland vessel by its ENI, the eight-digit European vessel number, is open to every tier, with or without a token. See [Limits](/api/ais/#limits) for the access tiers.
+Anonymous calls can search an area of up to 100 square degrees (about 10° by 10°) or look up 10 MMSIs at a time. A [free personal token](/account/ais/tokens) raises those limits to 400 square degrees and 50 MMSIs. Looking up a vessel by IMO number requires access to the raw NMEA feed. Contributors (the server calls this the feeder tier) and partners have that access. Every tier can see the IMO number when a vessel reports one. Looking up an inland vessel by its ENI, the eight-digit European vessel number, is open to every tier, with or without a token. See [Limits](/api/ais/#limits) for the access tiers.
 
 Send the token as an `Authorization: Bearer` header. Where to put it depends on the client:
 
