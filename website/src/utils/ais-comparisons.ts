@@ -32,7 +32,7 @@ export const aisComparisons = {
       ],
       [
         "Can I feed both networks?",
-        "If you operate your own receiver, you can contribute your own receptions to both programs, subject to the terms that apply to your station. Open Waters AIS sends volunteer receptions to AISHub and credits AISHub contributors for part of its terrestrial coverage. Each network qualifies stations separately.",
+        "If you operate your own receiver, you can contribute your own receptions to both programs, subject to the terms that apply to your station. Open Waters AIS does not pass your receptions on to AISHub. It credits AISHub contributors for part of its terrestrial coverage. Each network qualifies stations separately.",
       ],
     ],
     sources: [
