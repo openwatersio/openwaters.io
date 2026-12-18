@@ -117,6 +117,12 @@ const announcements = defineCollection({
       image: image().optional(),
       /** Shown in dev, left out of builds. */
       draft: z.boolean().default(false),
+      /**
+       * Float a link to this announcement at the top of its projects' pages
+       * until the start of this date (UTC). Pages are built static, so the link
+       * goes at the first rebuild after that.
+       */
+      promoteUntil: z.coerce.date().optional(),
     }),
 });
 
