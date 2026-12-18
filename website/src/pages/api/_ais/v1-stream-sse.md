@@ -9,7 +9,7 @@ The subscription comes from the query string and is fixed for the life of the co
 Every frame is one `data:` line holding the same JSON the WebSocket sends, a `welcome` first and then `event` frames. Tell them apart by their `type` field; there is no SSE event name, so `EventSource.onmessage` sees all of them:
 
 ```
-data: {"type":"welcome","sub":"anon:203.0.113.4","role":"anonymous","terms":"https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md","limits":{"conns":2,"rate":20,"area":100,"mmsis":10,"publish":false,"connects_per_min":10}}
+data: {"type":"welcome","sub":"anon:203.0.113.4","role":"anonymous","terms":"https://openwaters.io/terms/","limits":{"conns":2,"rate":20,"area":100,"mmsis":10,"publish":false,"connects_per_min":10}}
 
 data: {"type":"event","id":"15f3d254...","time":"2026-08-20T15:25:54.342871Z","mmsi":257090090,"...":"..."}
 

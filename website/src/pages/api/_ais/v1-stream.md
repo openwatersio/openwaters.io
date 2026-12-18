@@ -58,7 +58,7 @@ Send what your receiver hears on the same socket. Needs a token. Each frame is a
 {"type": "publish", "replay": true, "nmea": ["\\c:1787234980123*2A\\!AIVDM,..."]}
 ```
 
-At most 1,000 sentences per frame and 6,000 per minute per key. Set `replay: true` when sending an offline backlog: sentences whose TAG `c:` time is more than 60 s old are archived and credited but not emitted live. Publishing is acceptance of the contributor agreement linked from `welcome.terms`.
+At most 1,000 sentences per frame and 6,000 per minute per key. Set `replay: true` when sending an offline backlog: sentences whose TAG `c:` time is more than 60 s old are archived and credited but not emitted live. Publishing is acceptance of the [contributor agreement](/ais/contributor-agreement/), which is part of the terms of use linked from `welcome.terms`.
 
 ### Messages you receive
 
@@ -72,7 +72,7 @@ The first frame on every connection, with the limits in effect, so you can size 
   "sub": "ed25519:abc...",
   "role": "personal",
   "feeder": false,
-  "terms": "https://github.com/openwatersio/aiscast/blob/main/docs/contributor-agreement.md",
+  "terms": "https://openwaters.io/terms/",
   "limits": {
     "conns": 2,
     "rate": 50,
