@@ -35,7 +35,7 @@ Open Waters is the wrong tool for navigation of any kind, for ocean currents oth
 
 ## Pricing
 
-- [AIS commercial access](https://openwaters.io/ais/pricing/#commercial-use): Fleet is $14/month or $140/year, Region is $24/month or $240/year, and World is $49/month or $490/year. Each requires a card and includes a 30-day trial. The page also gives examples of personal projects, cost-covering donations, and projects that need a plan.
+- [AIS commercial access](https://openwaters.io/ais/pricing/#commercial-use): Fleet is $14/month or $140/year, Region is $24/month or $240/year, and World is $49/month or $490/year. Each requires a card and includes a 30-day trial. The page also gives examples of personal projects, donations, and projects that need a plan.
 
 Every hosted Open Waters API is free for non-commercial use within its published limits. Commercial use needs a paid plan, qualifying contributions where a service offers them, or our permission. AIS has paid plans; for commercial use of tides, currents, or chart tiles, write to us. The tides, currents, and tiles APIs need no account or key. Examples of each: https://openwaters.io/terms/commercial-use/. Full terms: https://openwaters.io/terms/
 
