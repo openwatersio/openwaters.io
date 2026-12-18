@@ -1,6 +1,6 @@
 These terms are between you and Open Water Software, LLC ("we", "us"). We run Open Waters at openwaters.io. They cover your use of the services we host there.
 
-Effective December 17, 2026.
+Effective December 18, 2026.
 
 ## Summary
 
