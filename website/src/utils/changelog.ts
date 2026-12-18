@@ -10,6 +10,12 @@ export const PROJECTS = {
 } as const;
 
 export type Project = keyof typeof PROJECTS;
+
+/** Whether an announcement is live: not a draft, and its date has come. */
+export const isPublished = (
+  announcement: { draft: boolean; date: Date },
+  now: number,
+) => !announcement.draft && +announcement.date <= now;
 export const PROJECT_KEYS = Object.keys(PROJECTS) as Project[];
 
 /** URL segment -> entry type. */

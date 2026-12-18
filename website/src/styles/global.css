@@ -156,8 +156,21 @@
 
   main,
   .header-padding {
-    @apply pt-header;
+    padding-top: calc(var(--spacing-header) + var(--announcement-space, 0px));
   }
+
+  /* Extra room under the header while the floating announcement chip shows;
+     pages' own top padding makes up the rest. */
+  .has-announcement {
+    --announcement-space: --spacing(6);
+  }
+}
+
+/* Pulls a full-bleed hero up under the header and any announcement space. */
+@utility under-header {
+  margin-top: calc(
+    -1 * (var(--spacing-header) + var(--announcement-space, 0px))
+  );
 }
 
 @utility eyebrow {
