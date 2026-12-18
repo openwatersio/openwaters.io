@@ -94,7 +94,7 @@ test("promotion ends at the start of the promoteUntil date", () => {
   assert.equal(pick(items, "/"), undefined);
 });
 
-test("the newest eligible announcement wins", () => {
+test("the newest announcement of a scope wins", () => {
   const items = [
     announcement("older", { date: new Date("2026-12-01") }),
     announcement("newer", { date: new Date("2026-12-10") }),
@@ -102,13 +102,16 @@ test("the newest eligible announcement wins", () => {
   assert.equal(pick(items, "/"), "newer");
 });
 
-test("a project's announcement beats a sitewide one from the same day", () => {
-  const items = [
-    announcement("all"),
-    announcement("ais-news", { projects: ["ais"] }),
-  ];
-  assert.equal(pick(items, "/ais/"), "ais-news");
-  assert.equal(pick(items, "/"), "all");
+test("a project's announcement beats a sitewide one, even a newer one", () => {
+  for (const date of ["2026-12-17", "2026-12-18"]) {
+    const items = [
+      announcement("all", { date: new Date(date) }),
+      announcement("ais-news", { projects: ["ais"] }),
+    ];
+    assert.equal(pick(items, "/ais/"), "ais-news", date);
+    assert.equal(pick(items, "/"), "all", date);
+    assert.equal(pick(items, "/tides/slackwater/"), "all", date);
+  }
 });
 
 test("an announcement does not link to itself", () => {
