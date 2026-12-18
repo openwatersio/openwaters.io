@@ -12,7 +12,7 @@ import { SITE, faqPage, publisher } from "../../utils/schema";
 
 const SERVER = "ais.openwaters.io";
 const REPO = "https://github.com/openwatersio/aiscast";
-const AGREEMENT = `${REPO}/blob/main/docs/contributor-agreement.md`;
+const AGREEMENT = "/ais/contributor-agreement/";
 const STATUS = "https://status.openwaters.io";
 
 const uses = [
@@ -64,7 +64,7 @@ const footer = [
   { label: "Coverage and sources", href: "/ais/network" },
   { label: "Contributor agreement", href: AGREEMENT },
   { label: "Data licenses", href: "#license" },
-  { label: "Privacy", href: "/ais/privacy/" },
+  { label: "Privacy", href: "/privacy/" },
   { label: "Status", href: STATUS },
   { label: "Source code", href: REPO },
   { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
@@ -97,7 +97,7 @@ const schema = {
       description:
         "A real-time AIS network. Live ship positions from coastal authorities, partner aggregates, and volunteer receivers, streamed over WebSocket and SSE, with raw NMEA available to qualifying contributors and paid plans.",
       documentation: `${SITE}/api/ais/`,
-      termsOfService: `${REPO}/blob/main/docs/policy.md`,
+      termsOfService: `${SITE}/terms/`,
       provider: publisher,
       isAccessibleForFree: true,
       offers: { "@type": "Offer", url: `${SITE}/ais/pricing/` },
@@ -360,10 +360,7 @@ const schema = {
       <p class="text-fg-muted mt-8 max-w-3xl text-sm">
         You can stop contributing whenever you want. Receptions already released
         remain open; Open Waters gets no exclusive license, even if the project
-        changes hands. Read the{" "}
-        <a href={`${REPO}/blob/main/docs/contributor-agreement.md`}>
-          contributor agreement
-        </a>{" "}
+        changes hands. Read the <a href={AGREEMENT}>contributor agreement</a>{" "}
         for the terms.
       </p>
     </Container>

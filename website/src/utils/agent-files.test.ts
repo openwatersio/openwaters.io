@@ -235,7 +235,6 @@ for (const page of [
   "ais/wikidata",
   "ais/contribute",
   "ais/build",
-  "ais/privacy",
   "ais/mcp",
   "ais/getting-started/ashore",
   "ais/getting-started/raspberry-pi",
@@ -510,7 +509,7 @@ test(
   () => {
     const llms = read("llms.txt");
     assert.match(llms, /^## Pricing$/m);
-    assert.match(llms, /free to use/);
+    assert.match(llms, /free for non-commercial use/);
     assert.match(llms, /100 requests per minute/);
     assert.match(llms, /^## How Open Waters compares$/m);
     // Agents need the fit and the call, not just the link list.
@@ -574,13 +573,38 @@ test(
     const privacy = read("privacy/index.md");
     assert.match(privacy, /Plausible/);
     assert.match(privacy, /localStorage/);
-    assert.match(privacy, /vessel opt-outs/i);
-    assert.match(privacy, /delete the API request log after 90 days/);
-    assert.match(privacy, /\]\(\/ais\/privacy\/\)/);
+    assert.match(privacy, /kept for 90 days/);
+    // Pages and policies elsewhere link to both anchors.
+    const privacyHtml = read("privacy/index.html");
+    for (const id of ["vessel-opt-out", "ais-privacy"]) {
+      assert.ok(privacyHtml.includes(`id="${id}"`), `privacy missing #${id}`);
+    }
     const footer = read("index.html");
-    for (const href of ["/about/", "/contact/", "/privacy/", "/license/"]) {
+    for (const href of [
+      "/about/",
+      "/contact/",
+      "/privacy/",
+      "/license/",
+      "/terms/",
+    ]) {
       assert.ok(footer.includes(`href="${href}"`), `footer missing ${href}`);
     }
+  },
+);
+
+test(
+  "the contributor agreement is a page that the AIS pages link to",
+  { skip },
+  () => {
+    const page = read("ais/contributor-agreement/index.html");
+    for (const words of ["Your dedication", "Our commitments", "Leaving"])
+      assert.ok(page.includes(words), `agreement missing "${words}"`);
+    for (const route of ["ais", "ais/contribute", "ais/pricing", "terms"])
+      assert.match(
+        read(`${route}/index.html`),
+        /href="(https:\/\/openwaters\.io)?\/ais\/contributor-agreement\/"/,
+        route,
+      );
   },
 );
 
@@ -597,6 +621,25 @@ test(
     assert.match(md, /^Data: Tiles are ODbL/m);
   },
 );
+
+test("the terms publish and the old AIS policy redirects", { skip }, () => {
+  assert.match(read("terms/index.md"), /Open Water Software, LLC/);
+  assert.match(read("terms/commercial-use/index.md"), /commercial/);
+  const redirects = read("_redirects");
+  for (const from of ["/ais/privacy", "/ais/privacy/"]) {
+    assert.match(redirects, new RegExp(`^${from}\\s+/privacy/\\s+301`, "m"));
+  }
+  assert.match(
+    read("terms/user-agent/index.md"),
+    /part of the \[terms of use\]/,
+  );
+  for (const from of ["/api/user-agent", "/api/user-agent/"]) {
+    assert.match(
+      redirects,
+      new RegExp(`^${from}\\s+/terms/user-agent/\\s+301`, "m"),
+    );
+  }
+});
 
 test("every internal link on a prerendered page resolves", { skip }, () => {
   // Routes served by the AIS and stations Workers on openwaters.io, not built here.

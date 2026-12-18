@@ -118,6 +118,10 @@ export default defineConfig({
     // Slash form: the worker canonicalizes extensionless URLs to a trailing
     // slash before routing, so this is the form requests arrive in.
     "/tides/neaps/": "/tides/slackwater/",
+    // One policy covers every service.
+    "/ais/privacy/": "/privacy/",
+    // The User-Agent policy is part of the terms. API error responses link to the old address.
+    "/api/user-agent/": "/terms/user-agent/",
   },
   integrations: [react(), icon(), markdownPages],
   vite: {

@@ -1,0 +1,20 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import { Content as CommercialUse } from "../_commercial-use.md";
+---
+
+<MainLayout
+  title="Commercial use"
+  description="Which uses of Open Waters services are free and which need a plan, with examples."
+>
+  <Container class="py-16">
+    <div class="mx-auto max-w-3xl">
+      <h1 class="mb-8">Commercial use</h1>
+
+      <div class="prose prose-lg max-w-none">
+        <CommercialUse />
+      </div>
+    </div>
+  </Container>
+</MainLayout>

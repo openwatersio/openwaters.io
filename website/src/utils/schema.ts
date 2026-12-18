@@ -68,7 +68,7 @@ export const organization = (email: string) => ({
       priceCurrency: "USD",
       url: `${SITE}/api/tides/`,
       description:
-        "Free tide predictions without authentication, subject to published rate limits and source data licenses.",
+        "Tide predictions without authentication, free for non-commercial use, subject to published rate limits and source data licenses.",
       itemOffered: { "@type": "Service", name: "Open Waters Tides API" },
     },
     {
@@ -78,7 +78,7 @@ export const organization = (email: string) => ({
       priceCurrency: "USD",
       url: `${SITE}/api/currents/`,
       description:
-        "Free tidal current predictions without authentication, subject to published rate limits and source data licenses.",
+        "Tidal current predictions without authentication, free for non-commercial use, subject to published rate limits and source data licenses.",
       itemOffered: { "@type": "Service", name: "Open Waters Currents API" },
     },
     {
@@ -98,7 +98,7 @@ export const organization = (email: string) => ({
       priceCurrency: "USD",
       url: `${SITE}/charts/`,
       description:
-        "Free Seamap and Seascape chart tiles with the attribution required on each chart's page. Not for navigation.",
+        "Seamap and Seascape chart tiles, free for non-commercial use with the attribution required on each chart's page. Not for navigation.",
       itemOffered: { "@type": "Service", name: "Open Waters chart tiles" },
     },
     {
