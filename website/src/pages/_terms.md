@@ -51,6 +51,8 @@ Our APIs are free for non-commercial use within their published limits. Commerci
 
 Use by a nonprofit or a government agency is commercial use unless we agree otherwise in writing. Coursework and research that you publish are non-commercial, including at a university.
 
+A product or service that you are building is non-commercial use until it earns revenue. Revenue includes sales, subscriptions, advertising, and payments from clients or supporters. Once it earns revenue, it needs a plan. This does not cover a business's use for its own operations, or work you are paid to do for someone else.
+
 **Non-commercial use** is everything else.
 
 The rule applies to whoever connects to our APIs, whatever software they use to do it. If you use someone else's product and it connects under its own plan or permission, you are covered. Anyone can read our website.
