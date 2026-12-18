@@ -4,7 +4,7 @@ date: 2026-12-18
 summary: Open Waters has one set of terms and one privacy policy for everything we host. The services stay free for personal use, and commercial use pays for them.
 ---
 
-Open Waters has new [terms of use](/terms/) and a new [privacy policy](/privacy/) as of today. Nobody enjoys reading these, so this post covers what they say, what changes for you, and why we wrote them.
+Open Waters has new [terms of use](/terms/) and a new [privacy policy](/privacy/). Nobody enjoys reading these, so this post covers what they say, what changes for you, and why we wrote them.
 
 TLDR: everything we host is free for personal use, and we ask businesses to pay. That's how [AIS](/ais/) has worked since it launched, and it now applies to all of our services. Nothing gets cut off or locked down today.
 
@@ -38,7 +38,7 @@ A product you're still building is free until it earns revenue, whether you're o
 
 Two things are coming:
 
-- **February 1, 2027:** requests from software to our APIs need a `User-Agent` header that names your app and gives us a way to reach you. The [User-Agent policy](/terms/user-agent/) has the details and code samples. We ask for this so we can email you before a change breaks your app, instead of after.
+- **February 1, 2027:** requests from software to the Tides & Currents, AIS, and tile APIs need a `User-Agent` header that names your app and gives us a way to reach you. Stillwell already requires it. The [User-Agent policy](/terms/user-agent/) has the details and code samples. We ask for this so we can email you before a change breaks your app, instead of after.
 - **Later in 2027:** we'll add sensible limits for anonymous use, API tokens for people who need more, and modest fees for commercial use.
 
 If you use any of these services commercially today, or you plan to, [get in touch](/contact/).
