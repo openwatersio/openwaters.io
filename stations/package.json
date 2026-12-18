@@ -18,8 +18,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@cf-wasm/resvg": "0.4.0",
-    "@openwaters/almanac": "^0.15.0",
+    "@cf-wasm/resvg": "0.5.1",
+    "@openwaters/almanac": "^0.16.0",
     "@slackwater/database": "1.0.5-beta.20261213",
     "@slackwater/engine": "1.0.0-beta.16",
     "@slackwater/react": "1.0.0-beta.15",
@@ -29,7 +29,7 @@
     "@tanstack/router-plugin": "^1.168.42",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^6.22.0",
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "nitro": "3.0.260522-beta",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -39,12 +39,12 @@
   "devDependencies": {
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
-    "vite": "8.4.2",
+    "vite": "8.4.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
   },
