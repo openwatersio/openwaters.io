@@ -4,7 +4,7 @@ Effective December 17, 2026.
 
 ## Summary
 
-Our services are free for non-commercial use within published limits. Commercial use needs a paid plan, contributor access that includes it, or our permission. Show the data's credit wherever you show the data. Nothing here is for navigation. We give no warranty. If you send data to us, the contributor agreement or license for that data applies. These terms govern the hosted services. They do not change the open licenses on the code or the data.
+Our services are free for non-commercial use within published limits. Commercial use needs a paid plan, contributor access that includes it, or our permission. Show the data's credit wherever you show the data. Software that connects to our APIs must say who it is. Nothing here is for navigation. We give no warranty. If you send data to us, the contributor agreement or license for that data applies. These terms govern the hosted services. They do not change the open licenses on the code or the data.
 
 ## What these terms cover
 
@@ -70,11 +70,19 @@ You agree that you will not:
 - get around a limit, for example by making many API credentials or accounts, rotating addresses, or splitting one use across several credentials
 - use an API credential that is not yours, or sell, rent, or give away access to yours
 - keep using an API credential or account that we have suspended, or make a new one to return after a suspension
-- send requests without the identification the service's documentation asks for, such as a `User-Agent` header that names your app and a way to reach you
+- send requests that do not identify your app, as the next section requires
 - send data that is false or misleading, or that you have no right to send
 - probe, overload, or disrupt the services or the networks they run on
 - use the services to break the law, or to stalk, harass, or endanger a person
 - use our name or logo in a way that suggests we endorse you or your product
+
+## Identifying your app
+
+Requests from software to our APIs need a `User-Agent` header that names your app, its version, and a way to reach its author. A web page in a browser needs nothing.
+
+The [User-Agent policy](https://openwaters.io/terms/user-agent/) says what to send and when each service starts to refuse requests without it. It is part of these terms.
+
+We use the contact to tell you about a change that affects your app, or about traffic that causes trouble, before we have to block it. A service can refuse a request that does not identify itself, without notice.
 
 ## Attribution
 

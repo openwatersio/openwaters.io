@@ -1,6 +1,6 @@
 You can read without a token. See [Limits](#limits) for anonymous access and the contributor limits earned when reading from a qualifying UDP network. A personal token raises the anonymous limits and lets you send data in.
 
-**Send a `User-Agent`.** All requests require a valid `User-Agent` header that names your app, version, and a URL or email address, such as `my-app/1.2 (you@example.org)`. See the [User-Agent policy](/api/user-agent/).
+**Send a `User-Agent`.** All requests require a valid `User-Agent` header that names your app, version, and a URL or email address, such as `my-app/1.2 (you@example.org)`. See the [User-Agent policy](/terms/user-agent/).
 
 **Get a token.** Create a personal token [in the browser](/ais/token/), or via the API with [`POST /v1/keys`](#post-v1-keys). The request must be signed with your device key, an Ed25519 or ML-DSA-44 key, and unsigned requests are refused. A token never expires unless the request asks for a `ttl`. See [Limits](#limits) for what a personal token allows.
 

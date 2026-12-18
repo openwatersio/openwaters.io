@@ -629,6 +629,16 @@ test("the terms publish and the old AIS policy redirects", { skip }, () => {
   for (const from of ["/ais/privacy", "/ais/privacy/"]) {
     assert.match(redirects, new RegExp(`^${from}\\s+/privacy/\\s+301`, "m"));
   }
+  assert.match(
+    read("terms/user-agent/index.md"),
+    /part of the \[terms of use\]/,
+  );
+  for (const from of ["/api/user-agent", "/api/user-agent/"]) {
+    assert.match(
+      redirects,
+      new RegExp(`^${from}\\s+/terms/user-agent/\\s+301`, "m"),
+    );
+  }
 });
 
 test("every internal link on a prerendered page resolves", { skip }, () => {

@@ -1,0 +1,20 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import { Content as UserAgent } from "../_user-agent.md";
+---
+
+<MainLayout
+  title="User-Agent policy"
+  description="Requests to Open Waters APIs and data hosts need a User-Agent that names your app, its version, and a contact."
+>
+  <Container class="py-16">
+    <div class="mx-auto max-w-3xl">
+      <h1 class="mb-8">User-Agent policy</h1>
+
+      <div class="prose prose-lg max-w-none">
+        <UserAgent />
+      </div>
+    </div>
+  </Container>
+</MainLayout>
