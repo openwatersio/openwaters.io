@@ -2,11 +2,12 @@
 title: New terms, one privacy policy, and how we pay for all this
 date: 2026-12-18
 summary: Open Waters has one set of terms and one privacy policy for everything we host. The services stay free for personal use, and commercial use pays for them.
+promoteUntil: 2027-02-01
 ---
 
-Open Waters has new [terms of use](/terms/) and a new [privacy policy](/privacy/) as of today. Nobody enjoys reading these, so this post covers what they say, what changes for you, and why we wrote them.
+Nobody enjoys reading terms of use, so this post covers what the new [terms](/terms/) and [privacy policy](/privacy/) say, what changes for you, and why we wrote them. Both take effect today.
 
-TLDR: everything we host is free for personal use, and we ask businesses to pay. That's how [AIS](/ais/) has worked since it launched, and it now applies to all of our services. Nothing gets cut off or locked down today.
+Free for personal use and paid for commercial use is how [AIS](/ais/) has worked since it launched. It now applies to all of our services. Nothing gets cut off or locked down today.
 
 ## Why
 
@@ -28,20 +29,20 @@ We want that deal for everything we run. An individual mariner checking the tide
 
 If you're wondering which side of the line you're on, the [commercial use page](/terms/commercial-use/) has examples. A chart plotter on your own boat, a hobby project, a thesis: free. An app you sell, a site with ads, a tool your company runs for its own work: commercial.
 
-A product you're still building is free until it earns revenue, whether you're one person or a company. Revenue means sales, subscriptions, advertising, or payments from clients or supporters. Once the product earns any of that, it needs a plan. If you're still not sure, [ask us](/contact/).
+A product you're still building is free until it earns revenue, whether you're one person or a company. Revenue includes sales, subscriptions, advertising, and payments from clients or supporters. Once the product earns any of that, it needs a plan. This doesn't cover a tool a business runs for its own work, or something you're paid to build for a client. If you're still not sure, [ask us](/contact/).
 
 ## What this means for each service
 
-**AIS: no change.** This is the model it has used from the start. The free stream, personal tokens, [contributor access](/ais/contribute/), and [paid plans](/ais/pricing/) all work the way they did yesterday.
+**AIS: the same model.** The free stream, personal tokens, [contributor access](/ais/contribute/), and [paid plans](/ais/pricing/) stay. Two things are new: you manage your access from your [account](/account/), and a product you're still building is free until it earns revenue.
 
-**Everything else: no change today, changes in 2027.** Seascape and Seamap tiles, the Tides & Currents APIs, and Stillwell still work without an account. We have added no new limits and no enforcement.
+**Everything else: no new limits today, changes in 2027.** Seascape and Seamap tiles, the Tides & Currents APIs, and Stillwell still work without an account. We have added no new limits and no enforcement.
 
 Two things are coming:
 
-- **February 1, 2027:** requests from software to the Tides & Currents, AIS, and tile APIs need a `User-Agent` header that names your app and gives us a way to reach you. Stillwell already requires it. The [User-Agent policy](/terms/user-agent/) has the details and code samples. We ask for this so we can email you before a change breaks your app, instead of after.
+- **February 1, 2027:** requests from software to `api.openwaters.io`, `ais.openwaters.io`, and `tiles.openwaters.io` need a `User-Agent` header that names your app and gives us a way to reach you. Stillwell already requires it. The [User-Agent policy](/terms/user-agent/) has the details and code samples. We ask for this so we can email you before a change breaks your app, instead of after.
 - **Later in 2027:** we'll add sensible limits for anonymous use, API tokens for people who need more, and modest fees for commercial use.
 
-If you use any of these services commercially today, or you plan to, [get in touch](/contact/).
+The terms ask commercial users for a plan or our permission, and these services have no plans yet. If you use any of them commercially today, or you plan to, [get in touch](/contact/).
 
 ## What we're trying to do
 

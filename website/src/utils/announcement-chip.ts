@@ -41,10 +41,11 @@ interface Options {
 }
 
 /**
- * The newest announcement promoted on this page: published, its promotion not yet
- * over, and either for this page's project or for all of Open Waters. A project's
- * own announcement wins a tie with a sitewide one, then the id decides. The
- * announcement's own page never links to itself.
+ * The announcement promoted on this page: published, its promotion not yet over,
+ * and either for this page's project or for all of Open Waters. A project's own
+ * announcement beats a sitewide one, whichever is newer. Within a scope the
+ * newest wins, then the id decides. The announcement's own page never links to
+ * itself.
  */
 export function promotedAnnouncement<T extends Promotable>(
   announcements: T[],
@@ -64,8 +65,8 @@ export function promotedAnnouncement<T extends Promotable>(
     .filter((a) => !path.startsWith(`/updates/${a.id}/`))
     .sort(
       (a, b) =>
-        +b.data.date - +a.data.date ||
         specific(b) - specific(a) ||
+        +b.data.date - +a.data.date ||
         a.id.localeCompare(b.id),
     )[0];
 }
