@@ -1,0 +1,291 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import { cases, slug, track } from "./_records";
+export const prerender = true;
+export function getStaticPaths() {
+  return cases.map((ship) => ({
+    params: { slug: slug(ship) },
+    props: { ship },
+  }));
+}
+interface Props {
+  ship: (typeof cases)[number];
+}
+const { ship } = Astro.props;
+const approach = ship.positions;
+const date = new Date(ship.date).toLocaleDateString("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const title = ship.name + " " + ship.event;
+const ambition = ship.id === 636015607;
+const barents = ship.id === 255845000;
+---
+
+<MainLayout
+  title={title + " | " + ship.place + ", " + date}
+  description={ship.story + " " + ship.gap}
+  og={{ background: "ais" }}
+>
+  <Container class="max-w-6xl py-8 md:py-12">
+    <div class="flex items-center justify-between text-sm">
+      <a href="/incidents/">← Marine incidents</a>
+      <button
+        id="share"
+        class="rounded-lg border border-line-strong px-4 py-2 hover:bg-surface-raised"
+        aria-live="polite"
+      >
+        Copy link
+      </button>
+    </div>
+    <h1 class="mt-5 text-4xl md:text-5xl font-semibold tracking-tight">
+      {title}
+    </h1>
+    <p class="mt-3 text-fg-muted">
+      {ship.place} · {date}
+    </p>
+    <section
+      aria-label="AIS replay"
+      class="mt-6 overflow-hidden rounded-2xl border border-line-strong bg-canvas-glow"
+    >
+      <div class="relative bg-well">
+        <div id="map" class="h-[clamp(320px,48vh,580px)]"></div>
+        <svg
+          id="plot"
+          class="pointer-events-none absolute inset-0 h-full w-full"
+          data-points={JSON.stringify(approach)}
+          data-stop={ambition ? "yes" : "no"}
+          aria-label={ship.gap}
+          role="img"
+        >
+          <path fill="none" stroke="var(--color-well)" stroke-width="7" />
+          <path fill="none" stroke="var(--color-accent)" stroke-width="3" />
+          {approach.map((_, i) => (
+            <circle
+              r={i === approach.length - 1 ? 7 : 4}
+              class={
+                i === approach.length - 1
+                  ? "fill-highlight stroke-well"
+                  : "fill-accent stroke-well"
+              }
+              stroke-width="2"
+            />
+          ))}
+          <circle r="12" class="fill-cta/30 stroke-white" stroke-width="2" />
+        </svg>
+        <button
+          id="fit"
+          class="absolute top-3 left-3 rounded-md bg-well px-3 py-2 text-sm shadow"
+        >
+          Fit track
+        </button>
+        <span
+          id="fallback"
+          class="absolute bottom-2 left-3 bg-well px-2 text-xs"
+        >
+          Track only · basemap unavailable
+        </span>
+      </div>
+      <div class="p-5 md:px-7">
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            id="play"
+            class="min-w-26 rounded-lg bg-cta px-4 py-3 font-semibold text-well hover:bg-cta-hover"
+          >
+            ▶ Play
+          </button>
+          <input
+            id="step"
+            aria-label="AIS report"
+            type="range"
+            min="0"
+            max={approach.length - 1}
+            value="0"
+            class="order-last w-full cursor-pointer accent-cta md:order-none md:w-auto md:flex-1"
+          />
+          <output id="reading" class="font-mono text-sm md:text-base">
+            {approach[0][0]} UTC · {approach[0][1].toFixed(1)} kn
+          </output>
+        </div>
+        <div class="mt-4 flex flex-wrap justify-between gap-2 text-sm text-fg-muted">
+          <span id="position"></span>
+          <span>
+            One report per step ·{" "}
+            <span class="text-highlight">
+              ● {ambition ? "First stationary report" : "Last replay position"}
+            </span>
+          </span>
+        </div>
+      </div>
+    </section>
+    <div class="mt-8 grid gap-7 md:grid-cols-[2fr_1fr]">
+      <div class="space-y-3 leading-relaxed">
+        <h2 class="text-2xl font-semibold">What the AIS reports show</h2>
+        <p>{ship.gap}</p>
+        <p>
+          {ship.story} <a href={ship.url}>{ship.source} ↗</a>
+        </p>
+        {ambition && (
+          <p>
+            At 03:36:57 UTC Ambition was moving south at 11.1 knots. At 03:41:57
+            UTC it reported 0 knots.{" "}
+            <a href="https://www.omroepzvl.nl/nieuws/vastgelopen-schip-bij-biervliet-losgehaald-door-grote-hoeveelheid-slepers">
+              Refloating report ↗
+            </a>
+          </p>
+        )}
+      </div>
+      <div class="space-y-2 rounded-xl bg-surface p-5">
+        <a class="text-lg font-semibold" href={`/ais/vessels/${ship.id}`}>
+          {ship.name} ↗
+        </a>
+        <p>{ship.kind}</p>
+        <p class="font-mono text-sm">MMSI {ship.id}</p>
+        <a class="block" href={track(ship)}>
+          Full track · GeoJSON ↗
+        </a>
+      </div>
+    </div>
+    <p class="mt-8 border-t border-line pt-5 text-sm text-fg-muted">
+      The replay steps through {approach.length} recorded positions. Lines omit
+      gaps over ten minutes
+      {ambition
+        ? " and the five-minute interval before the first stationary report"
+        : ""}
+      . AIS data from <a href="https://openwaters.io/ais/">Open Waters AIS</a>.{" "}
+      {barents ? (
+        "Data delivered by BarentsWatch. Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Coastal Administration."
+      ) : (
+        <>
+          <a href="https://www.aishub.net">AISHub</a> and aisstream.io.
+        </>
+      )}
+    </p>
+  </Container>
+</MainLayout>
+<script>
+  import {
+    Map as VesselMap,
+    NavigationControl,
+    LngLatBounds,
+  } from "../../utils/maplibre";
+  import "maplibre-gl/dist/maplibre-gl.css";
+  import type { Position } from "./_records";
+  const slider = document.querySelector<HTMLInputElement>("#step")!;
+  const button = document.querySelector<HTMLButtonElement>("#play")!;
+  const plot = document.querySelector<SVGSVGElement>("#plot")!;
+  const points: Position[] = JSON.parse(plot.dataset.points!);
+  const bounds = new LngLatBounds();
+  points.forEach(([, , lng, lat]) => bounds.extend([lng, lat]));
+  const center = bounds.getCenter();
+  const aspect = Math.cos((center.lat * Math.PI) / 180);
+  const seconds = (time: string) =>
+    time
+      .slice(-8)
+      .split(":")
+      .reduce((n, x) => n * 60 + Number(x), 0);
+  const breaks = points.map(
+    ([time], i) =>
+      i === 0 ||
+      (plot.dataset.stop === "yes" && i === points.length - 1) ||
+      (seconds(time) - seconds(points[i - 1][0]) + 86400) % 86400 > 600,
+  );
+  const dots = plot.querySelectorAll("circle");
+  const fallback = document.getElementById("fallback")!;
+  let map: VesselMap | undefined;
+  let timer: number | undefined;
+  function render() {
+    const index = slider.valueAsNumber;
+    const [time, speed, lon, lat] = points[index];
+    document.getElementById("reading")!.textContent =
+      time + " UTC · " + speed.toFixed(1) + " kn";
+    document.getElementById("position")!.textContent =
+      lat.toFixed(4) +
+      "° N  " +
+      Math.abs(lon).toFixed(4) +
+      (lon < 0 ? "° W" : "° E");
+    slider.setAttribute("aria-valuetext", time + " UTC, " + speed + " knots");
+    const w = plot.clientWidth,
+      h = plot.clientHeight;
+    const scale = Math.min(
+      (w - 88) / ((bounds.getEast() - bounds.getWest()) * aspect),
+      (h - 116) / (bounds.getNorth() - bounds.getSouth()),
+    );
+    const coords = points.map(
+      ([, , lng, latitude]) =>
+        map?.project([lng, latitude]) ?? {
+          x: w / 2 + (lng - center.lng) * scale * aspect,
+          y: h / 2 - (latitude - center.lat) * scale,
+        },
+    );
+    const path = coords
+      .map((p, i) => (breaks[i] ? "M" : "L") + p.x + "," + p.y)
+      .join(" ");
+    plot
+      .querySelectorAll("path")
+      .forEach((line) => line.setAttribute("d", path));
+    dots.forEach((dot, i) => {
+      const p = coords[i] ?? coords[index];
+      dot.setAttribute("cx", String(p.x));
+      dot.setAttribute("cy", String(p.y));
+    });
+  }
+  function pause() {
+    window.clearInterval(timer);
+    timer = undefined;
+    button.textContent = "▶ Play";
+  }
+  slider.oninput = () => {
+    pause();
+    render();
+  };
+  button.onclick = () => {
+    if (timer !== undefined) {
+      pause();
+      return;
+    }
+    if (slider.valueAsNumber === points.length - 1) slider.value = "0";
+    render();
+    button.textContent = "Ⅱ Pause";
+    timer = window.setInterval(() => {
+      slider.stepUp();
+      render();
+      if (slider.valueAsNumber === points.length - 1) pause();
+    }, 1000);
+  };
+  document.getElementById("share")!.onclick = async function () {
+    try {
+      await navigator.clipboard.writeText(location.origin + location.pathname);
+      document.getElementById("share")!.textContent = "Link copied";
+    } catch {
+      window.prompt("Copy this link", location.href);
+    }
+  };
+  new ResizeObserver(render).observe(plot);
+  render();
+
+  const fit = document.getElementById("fit")!;
+  try {
+    map = new VesselMap({
+      container: "map",
+      style: "https://tiles.openfreemap.org/styles/fiord",
+      bounds,
+      fitBoundsOptions: { padding: 60 },
+      scrollZoom: false,
+    });
+    map.addControl(new NavigationControl({ showCompass: false }));
+    map.on("move", render);
+    map.on("load", () => {
+      fallback.hidden = true;
+      render();
+    });
+    fit.onclick = () => map?.fitBounds(bounds, { padding: 60, duration: 0 });
+    render();
+  } catch {
+    fit.hidden = true;
+    render();
+  }
+</script>

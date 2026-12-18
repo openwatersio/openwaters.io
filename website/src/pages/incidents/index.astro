@@ -1,0 +1,184 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+
+export const prerender = true;
+
+import { cases, track, reports, slug } from "./_records";
+const x = (time: string) =>
+  36 +
+  ((Date.parse("2026-12-13T" + time + "Z") -
+    Date.parse("2026-12-13T03:00:00Z")) /
+    60000) *
+    4;
+---
+
+<MainLayout
+  title="Marine incidents and AIS tracks"
+  description="Explore vessel groundings through recorded AIS positions, local reporting and gaps in the track."
+  og={{ background: "ais" }}
+>
+  <Container class="max-w-6xl py-12 md:py-16">
+    <p class="text-accent font-mono text-xs tracking-widest uppercase">
+      <a href="/ais/">Open Waters AIS</a> / 18 Nov – 18 Dec 2026
+    </p>
+    <h1 class="mt-4 text-4xl md:text-6xl font-semibold tracking-tight">
+      Marine incidents
+    </h1>
+    <p class="mt-4 text-fg-muted max-w-2xl text-lg">
+      Five vessels have partial AIS tracks. None of the six incidents we checked
+      has uninterrupted reports through the event.
+    </p>
+    {cases.map((item, i) => (
+      <article
+        id={item.name.toLowerCase().replaceAll(" ", "-")}
+        class:list={[
+          "scroll-mt-24 grid gap-6 md:grid-cols-2",
+          i === 0
+            ? "my-10 rounded-2xl border border-line-strong bg-canvas-glow p-5 md:p-8"
+            : "border-t border-line-strong py-8",
+        ]}
+      >
+        <div>
+          <div class="flex items-center gap-3 text-xs font-mono uppercase tracking-wide">
+            <time datetime={item.date}>
+              {new Date(item.date).toLocaleDateString("en-GB", {
+                timeZone: "UTC",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </time>
+            <span class="text-highlight">Partial track</span>
+          </div>
+          <h2
+            class:list={[
+              "font-semibold mt-3 tracking-tight",
+              i === 0 ? "text-4xl" : "text-2xl",
+            ]}
+          >
+            <a href={`/incidents/${slug(item)}/`}>{item.name}</a>
+          </h2>
+          <p class="mt-1 text-fg-muted">{item.place}</p>
+          {i === 0 && (
+            <p class="mt-5">
+              {item.story}{" "}
+              <a
+                href="https://www.omroepzvl.nl/nieuws/vastgelopen-schip-bij-biervliet-losgehaald-door-grote-hoeveelheid-slepers"
+                class="text-accent underline"
+              >
+                Refloating report
+              </a>
+            </p>
+          )}
+          <div class="flex flex-wrap gap-x-5 gap-y-2 mt-5 text-accent text-sm font-medium">
+            <a href={`/incidents/${slug(item)}/`}>Replay track →</a>
+            <a href={`/ais/vessels/${item.id}`}>Vessel profile ↗</a>
+            <a href={track(item)}>Track GeoJSON ↗</a>
+            <a href={item.url}>{item.source} ↗</a>
+          </div>
+        </div>
+        <div class="self-center">
+          {i === 0 ? (
+            <figure>
+              <figcaption class="text-sm font-medium">
+                Speed over ground{" "}
+                <span class="text-fg-muted">· knots · UTC</span>
+              </figcaption>
+              <svg
+                class="w-full mt-3 font-mono text-sm"
+                viewBox="0 0 542 204"
+                role="img"
+                aria-label="17 separate AIS reports. Ambition slowed from 11.1 knots at 03:36:57 to zero at 03:41:57. No reports between these times."
+              >
+                {[0, 5, 10, 15].map((v) => (
+                  <g>
+                    <path
+                      class="stroke-line-strong"
+                      d={`M36 ${165 - v * 9}h480`}
+                    />
+                    <text
+                      class="fill-fg-muted"
+                      x="25"
+                      y={170 - v * 9}
+                      text-anchor="end"
+                    >
+                      {v}
+                    </text>
+                  </g>
+                ))}
+                {["03:00", "03:30", "04:00", "04:30", "05:00"].map((t, j) => (
+                  <text
+                    class="fill-fg-muted"
+                    x={36 + j * 120}
+                    y="192"
+                    text-anchor="middle"
+                  >
+                    {t}
+                  </text>
+                ))}
+                <rect
+                  x={x("03:36:57")}
+                  y="18"
+                  width="20"
+                  height="151"
+                  class="fill-highlight/15"
+                />
+                {reports.map(([t, v], j) => (
+                  <circle
+                    cx={x(t)}
+                    cy={165 - v * 9}
+                    r="4"
+                    class={
+                      j === 12 || j === 13 ? "fill-highlight" : "fill-accent"
+                    }
+                  >
+                    <title>{t} UTC · {v} kn</title>
+                  </circle>
+                ))}
+              </svg>
+              <p class="text-highlight font-mono text-sm mt-3">
+                11.1 kn → 0 kn · 03:36:57–03:41:57 UTC
+              </p>
+            </figure>
+          ) : (
+            <p>{item.story}</p>
+          )}
+          <p class="mt-2 text-fg-muted">{item.gap}</p>
+        </div>
+      </article>
+    ))}
+    <footer class="border-t border-line-strong pt-7 text-sm text-fg-muted space-y-3">
+      <h2 class="text-fg text-lg font-semibold">How we checked the tracks</h2>
+      <p>
+        We compared reported times and locations with historical AIS positions.
+        Each dot is one report. We leave missing positions blank. The{" "}
+        <a class="text-accent" href="https://en.portnews.ru/news/400574/">
+          Danube collision on December 4
+        </a>{" "}
+        returned no positions for either vessel from 07:00 to 08:00 UTC. AIS
+        alone cannot establish cause or fault.
+      </p>
+      <p>
+        <a class="text-accent" href="https://openwaters.io/ais/">
+          Open Waters AIS
+        </a>{" "}
+        ·{" "}
+        <a class="text-accent" href="https://www.aishub.net">
+          AISHub
+        </a>{" "}
+        · aisstream.io
+      </p>
+      <p>
+        Nordic Helena · Open Waters AIS. Data delivered by BarentsWatch.
+        Contains data under the Norwegian licence for Open Government data
+        (NLOD) distributed by the Norwegian Coastal Administration.
+      </p>
+    </footer>
+  </Container>
+</MainLayout>
+<style>
+  article a:hover {
+    text-decoration: underline;
+  }
+</style>
