@@ -12,6 +12,7 @@ You do not need a plan for:
 - a free, open source app or library that you publish yourself, without advertising, including one that takes donations to cover its hosting costs
 - homework, a class project, or a thesis
 - research that you publish, including at a university
+- a product or service that you are building, until it earns revenue
 
 Free use has limits. Each service publishes its own.
 
@@ -22,14 +23,19 @@ These uses are commercial:
 - an app, website, or device that you sell or charge a subscription for
 - a free app or website that carries advertising
 - an app or website that gives paying supporters extra features
-- a free app published by a company
-- a startup's product, even before it has revenue
+- a free app that a company publishes to promote what it sells
 - a dashboard, report, or analysis that a business uses in its own work, such as tracking its fleet or planning its routes
 - a website or tool that you are paid to build for a client
 - a news organization's maps and stories
 - a nonprofit's or a government agency's website, app, or internal tool
 
 The size of the organization does not change the answer, and neither does whether it makes a profit.
+
+## Building a product
+
+A product or service that you are building is free until it earns revenue, whether you are one person or a company. Revenue includes sales, subscriptions, advertising, and payments from clients or supporters. Once the product earns revenue, it needs a plan.
+
+This does not cover a business's use in its own work, or something you are paid to build for a client.
 
 ## Using something that someone else built
 
