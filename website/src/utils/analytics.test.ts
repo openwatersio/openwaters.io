@@ -187,6 +187,12 @@ test("resource and contact handoffs use fixed labels instead of destination stri
       props: { resource: "slackwater-app-store", action: "download" },
     },
   );
+  for (const review of [
+    "https://apps.apple.com/app/id6813654837?action=write-review",
+    "https://apps.apple.com/app/slackwater-tides-current/id6813654837?action=write-review",
+    "https://apps.apple.com/app/slackwater-tides-current/id6813654837/?action=write-review",
+  ])
+    assert.equal(handoff(review, "/updates/slackwater-for-ios-1-14-0/"), null);
   assert.deepEqual(
     handoff(
       "https://www.npmjs.com/package/signalk-aiscast?token=SECRET#SECRET",

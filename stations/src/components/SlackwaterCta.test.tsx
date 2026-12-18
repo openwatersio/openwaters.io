@@ -14,7 +14,8 @@ describe('SlackwaterCta', () => {
   it('pitches the app on a listing, with art and no OS requirement', () => {
     const html = render()
     expect(html).toContain('Slackwater predicts tides and currents offline, on your phone — tides worldwide, currents across the US and Canada.')
-    expect(html).toContain(`href="${APP_STORE}"`)
+    expect(html).toContain(`href="${APP_STORE.replace(/&/g, '&amp;')}"`)
+    expect(APP_STORE).toBe('https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&ct=openwaters-tides')
     expect(html).toContain(`href="${slackwaterUrl('/', 'directory-cta').replace(/&/g, '&amp;')}"`)
     expect(html).toMatch(/<img[^>]*alt=""[^>]*aria-hidden="true"/)
     expect(html).not.toMatch(/Requires iOS/)
@@ -29,7 +30,7 @@ describe('SlackwaterCta', () => {
     const html = render(arran, 'station-app')
     expect(html).toContain('Try Arran Rapids in the Slackwater beta on TestFlight.')
     expect(html).toContain(`href="${TESTFLIGHT_BETA}"`)
-    expect(html).not.toContain(APP_STORE)
+    expect(html).not.toContain('apps.apple.com/app/slackwater-tides-current')
   })
 
   it('pitches a CHS station without promising offline', () => {
@@ -42,7 +43,7 @@ describe('SlackwaterCta', () => {
   it('offers a web-only gauge only the way home', () => {
     const maizuru = loadCatalogue().find((s) => s.slug === 'maizuru')
     const html = render(maizuru, 'station-app')
-    expect(html).not.toContain(APP_STORE)
+    expect(html).not.toContain('apps.apple.com/app/slackwater-tides-current')
     expect(html).not.toMatch(/predicts|shows tides/)
     expect(html).toContain('utm_content=station-app')
   })

@@ -45,7 +45,7 @@ The Worker needs the Workers Paid plan, and it calls the `openwaters-og` rendere
 
 ## Analytics
 
-The pages follow the openwaters.io Plausible contract in [website/ANALYTICS.md](../website/ANALYTICS.md). `src/lib/analytics.ts` and `src/lib/analytics-proxy.ts` are ports of the website's modules of the same names, and `src/worker.ts` serves the tracker and the event route under `/tides/_app/`. Only pageviews are sent, and station pages are reported grouped by kind, as the website groups `/tides/stations/`. Keep the ports in step with the website's.
+The pages follow the openwaters.io Plausible contract in [website/ANALYTICS.md](../website/ANALYTICS.md). `src/lib/analytics.ts` and `src/lib/analytics-proxy.ts` are ports of the website's modules of the same names, and `src/worker.ts` serves the tracker and the event route under `/tides/_app/`. Only pageviews and the App Store `resource_handoff` (the Slackwater download link, labelled as on the website) are sent, and station pages are reported grouped by kind, as the website groups `/tides/stations/`. Keep the ports in step with the website's.
 
 ## Parity check
 

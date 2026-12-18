@@ -88,7 +88,7 @@ describe('prerendered station pages', () => {
     for (const path of paths) {
       const html = readFileSync(path, 'utf8')
       expect(html, `${path} has no App Store CTA`).toContain(
-        'https://apps.apple.com/app/slackwater-tides-current/id6813654837',
+        'https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&amp;ct=openwaters-tides',
       )
       expect(html, `${path} has no link home`).toMatch(/<a[^>]+href="https:\/\/openwaters\.io\/"/)
     }
@@ -194,7 +194,7 @@ describe('prerendered station pages', () => {
       const html = readFileSync(`${OUT}/${path}/en/index.html`, 'utf8')
       expect(html, `${path} has no link home`).toMatch(/<a[^>]+href="https:\/\/openwaters\.io\/"/)
       expect(html, `${path} has no App Store CTA`).toContain(
-        'https://apps.apple.com/app/slackwater-tides-current/id6813654837',
+        'https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&amp;ct=openwaters-tides',
       )
     }
   })
