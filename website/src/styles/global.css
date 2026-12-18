@@ -252,6 +252,7 @@
 }
 
 .prose {
+  text-wrap: pretty;
   --tw-prose-body: var(--color-fg);
   --tw-prose-headings: var(--color-fg-strong);
   --tw-prose-lead: var(--color-fg-muted);
