@@ -4,7 +4,7 @@ date: 2026-12-18
 summary: Open Waters has one set of terms and one privacy policy for everything we host. The services stay free for personal use, and commercial use pays for them.
 ---
 
-Open Waters has new [terms of use](/terms/) and a new [privacy policy](/privacy/). Nobody enjoys reading these, so this post covers what they say, what changes for you, and why we wrote them.
+Open Waters has new [terms of use](/terms/) and a new [privacy policy](/privacy/) as of today. Nobody enjoys reading these, so this post covers what they say, what changes for you, and why we wrote them.
 
 TLDR: everything we host is free for personal use, and we ask businesses to pay. That's how [AIS](/ais/) has worked since it launched, and it now applies to all of our services. Nothing gets cut off or locked down today.
 
