@@ -21,6 +21,8 @@
       "!/tides/neaps/",
       "!/ais/privacy",
       "!/ais/privacy/",
+      "!/api/user-agent",
+      "!/api/user-agent/",
     ],
   },
   "services": [

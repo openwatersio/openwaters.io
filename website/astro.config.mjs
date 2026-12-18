@@ -120,6 +120,8 @@ export default defineConfig({
     "/tides/neaps/": "/tides/slackwater/",
     // One policy covers every service.
     "/ais/privacy/": "/privacy/",
+    // The User-Agent policy is part of the terms. API error responses link to the old address.
+    "/api/user-agent/": "/terms/user-agent/",
   },
   integrations: [react(), icon(), markdownPages],
   vite: {
