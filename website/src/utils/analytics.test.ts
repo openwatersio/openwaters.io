@@ -142,6 +142,52 @@ test("analytics takes the account page's events under one account page", () => {
     );
 });
 
+test("analytics counts every account page as one page", () => {
+  const account = {
+    v: 36,
+    d: "openwaters.io",
+    u: "https://openwaters.io/account/ais/stations/SECRET?key=SECRET#SECRET",
+    r: "https://openwaters.io/account/ais/stations/SECRET",
+  };
+  assert.deepEqual(
+    sanitizePayload(
+      {
+        ...account,
+        n: "ais_token_issued",
+        p: { operation: "initial", token: "SECRET" },
+      },
+      pages,
+    ),
+    {
+      n: "ais_token_issued",
+      v: 36,
+      d: "openwaters.io",
+      u: "https://openwaters.io/account/",
+      r: "https://openwaters.io/account/",
+      p: { operation: "initial" },
+    },
+  );
+  for (const u of [
+    "https://openwaters.io/account",
+    "https://www.openwaters.io/account/ais/tokens",
+    "https://openwaters.io/account/../account/ais/stations/SECRET",
+  ])
+    assert.equal(
+      sanitizePayload(
+        { ...account, u, n: "ais_station_receiving_observed" },
+        pages,
+      )?.u,
+      "https://openwaters.io/account/",
+    );
+  assert.equal(
+    sanitizePayload(
+      { ...account, u: "https://openwaters.io/accountx/SECRET", n: "pageview" },
+      pages,
+    )?.u,
+    "https://openwaters.io/404/",
+  );
+});
+
 test("analytics only sends defined events and enumerated properties", () => {
   const base = {
     u: "https://openwaters.io/ais/pricing/?token=SECRET",
