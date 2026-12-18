@@ -162,7 +162,9 @@ function pageUrl(
       return null;
     let path = url.pathname;
     if (!path.endsWith("/")) path += "/";
-    if (!pages.includes(path)) {
+    // Account pages are served by the accounts Worker and their paths can name a station, so they all count as one.
+    if (path.startsWith("/account/")) path = "/account/";
+    else if (!pages.includes(path)) {
       const group = [
         "/ais/vessels/",
         "/ais/stations/",
@@ -210,7 +212,11 @@ function properties(
   name: unknown,
   props: Record<string, unknown>,
 ): Record<string, string> | null {
-  if (name === "pageview") return {};
+  // The account page sends these two through the proxy. It does not load the tracker.
+  if (name === "pageview" || name === "ais_station_receiving_observed")
+    return {};
+  if (name === "ais_token_issued" && props.operation === "initial")
+    return { operation: "initial" };
   if (
     name === "ais_checkout_started" &&
     typeof props.plan === "string" &&

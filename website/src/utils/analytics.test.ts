@@ -90,6 +90,58 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
   );
 });
 
+test("analytics takes the account page's events under one account page", () => {
+  const account = {
+    v: 36,
+    d: "openwaters.io",
+    u: "https://openwaters.io/account/ais/stations/SECRET?key=SECRET#SECRET",
+    r: "https://openwaters.io/account/ais/stations/SECRET",
+  };
+  assert.deepEqual(
+    sanitizePayload(
+      {
+        ...account,
+        n: "ais_token_issued",
+        p: { operation: "initial", token: "SECRET" },
+      },
+      pages,
+    ),
+    {
+      n: "ais_token_issued",
+      v: 36,
+      d: "openwaters.io",
+      u: "https://openwaters.io/account/",
+      r: "https://openwaters.io/account/",
+      p: { operation: "initial" },
+    },
+  );
+  assert.deepEqual(
+    sanitizePayload(
+      {
+        ...account,
+        n: "ais_station_receiving_observed",
+        p: { station: "SECRET" },
+      },
+      pages,
+    ),
+    {
+      n: "ais_station_receiving_observed",
+      v: 36,
+      d: "openwaters.io",
+      u: "https://openwaters.io/account/",
+      r: "https://openwaters.io/account/",
+    },
+  );
+  for (const operation of ["reissue", "SECRET", undefined])
+    assert.equal(
+      sanitizePayload(
+        { ...account, n: "ais_token_issued", p: { operation } },
+        pages,
+      ),
+      null,
+    );
+});
+
 test("analytics only sends defined events and enumerated properties", () => {
   const base = {
     u: "https://openwaters.io/ais/pricing/?token=SECRET",
