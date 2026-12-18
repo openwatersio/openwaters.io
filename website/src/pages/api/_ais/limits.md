@@ -30,6 +30,21 @@ Paid plans use partner tokens. Fleet follows specific vessels by MMSI or IMO. Re
 - 600 requests per minute per address on `/v1/vessels/tiles/{z}/{x}/{y}`, apart from the shared 120. A map view is about 20 tiles. `/v1/vessels/tiles.json` counts toward the shared 120. The subscribed area limit does not apply to tiles.
 - 500 UDP sentences a second per source address.
 - Per-address limits on requests, connections, and tokens count an IPv6 /64 as one address.
-- A request past a per-minute or per-hour limit gets a `429` with a `Retry-After` header in seconds. The body names the limit and says what to do instead. A stream refused for the concurrent stream cap gets a `429` without `Retry-After`: close another stream before connecting again.
+- A request past a per-minute or per-hour limit gets a `429` with a `Retry-After` header in seconds. The body names the limit and says what to do instead. A client that keeps sending past its refusals earns a [penalty](#penalties). A stream refused for the concurrent stream cap gets a `429` without `Retry-After`: close another stream before connecting again.
 - A client that falls 1,024 events behind is disconnected.
 - Publishing: 6,000 sentences a minute per token on MQTT and the WebSocket (1,000 per WebSocket frame, 1 MB per MQTT packet), 600 posts a minute and 1 MB per post on `/v1/receive`.
+
+### Penalties
+
+A client that keeps sending after its `429`s is held for a while. During a penalty, every request it makes to an endpoint with a limit is refused with a `429` and a `Retry-After` header before it is counted or answered. The body starts with `held:` and says how long is left. On MQTT the refusal is CONNACK code 3, and on [`/v0/stream`](#stream-v0) it is an `error` frame once the subscription names the token.
+
+- A client earns a strike in a minute where one limit refuses it as many times as that limit allows, and at least 10 times. For the 20 area queries a minute without a token, that is 40 requests in the minute with the last 20 refused. A tight reconnect loop earns one the same way from the connect limit.
+- A client that waits for `Retry-After`, and never has more than its limit in flight at once, gets one strike at most.
+- Each strike sets a longer penalty: 1 minute, 5 minutes, 30 minutes, 6 hours, then 24 hours for every strike after that. A client earns at most one strike a minute, and requests refused during a penalty do not add more. Each full day without a new strike forgives one.
+- Without a token, the strike goes to your address. With a personal token, it goes to the token, and also to the address when the limit counts by address.
+- An address under penalty cannot get a token for a new key. A personal token issued before the penalty began keeps working at that address unless it has strikes of its own, and can be renewed. One client on a shared network therefore does not lock out neighbors who already hold tokens.
+- Contributor and partner tokens earn strikes only from limits that count by the token, such as stream connects, and a penalty on their address does not hold them. A token issued with its own request limit is never held.
+- When 8 IPv6 /64s inside one /48 are under penalty at once, the penalty covers the whole /48.
+- A penalty does not close streams that are already open, and never stops data you send over an open connection, `/v1/receive`, or UDP. It does hold new stream and MQTT connections.
+
+If you are held and think it is a mistake, email [hello@openwaters.io](mailto:hello@openwaters.io) with the time and the response body.

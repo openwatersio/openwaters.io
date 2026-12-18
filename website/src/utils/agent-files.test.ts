@@ -642,9 +642,9 @@ test("the terms publish and the old AIS policy redirects", { skip }, () => {
 });
 
 test("every internal link on a prerendered page resolves", { skip }, () => {
-  // Routes served by the AIS, stations and account Workers on openwaters.io, not built here.
+  // Routes served by the AIS, stations and accounts Workers on openwaters.io, not built here.
   const external =
-    /^\/(account|ais\/(vessels|stations|network|map|sitemap)|tides\/(en|_app)|currents\/en)([/.?#]|$)/;
+    /^\/(ais\/(vessels|stations|network|map|sitemap)|tides\/(en|_app)|currents\/en|account)([/.?#]|$)/;
   const exists = (path: string) => {
     if (path === "/") return true;
     const clean = path.replace(/^\//, "").replace(/\/$/, "");
