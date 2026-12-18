@@ -166,7 +166,9 @@ function pageUrl(
       return null;
     let path = url.pathname;
     if (!path.endsWith("/")) path += "/";
-    if (!pages.includes(path)) {
+    // Account pages are served by the accounts Worker and their paths can name a station, so they all count as one.
+    if (path.startsWith("/account/")) path = "/account/";
+    else if (!pages.includes(path)) {
       const group = [
         "/ais/vessels/",
         "/ais/stations/",
