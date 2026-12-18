@@ -1,6 +1,6 @@
 Open Water Software, LLC ("we", "us") runs Open Waters. This policy covers everything we host at openwaters.io and its subdomains.
 
-Last updated December 17, 2026.
+Last updated December 18, 2026.
 
 ## Summary
 
