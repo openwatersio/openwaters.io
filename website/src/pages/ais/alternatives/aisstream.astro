@@ -750,7 +750,16 @@ const faqSchema = faqPage("/ais/alternatives/aisstream/", faq);
           <code class="bg-surface rounded px-1">source</code>,{" "}
           <code class="bg-surface rounded px-1">station</code>, the raw sentence
           and the decoded fields, an ack when your subscription is live, a
-          heartbeat, and a close reason when we close.
+          heartbeat, and a close reason when we close. Unlike{" "}
+          <code class="bg-surface rounded px-1">/v0/stream</code> (which ANDs{" "}
+          <code class="bg-surface rounded px-1">FiltersShipMMSI</code> with{" "}
+          <code class="bg-surface rounded px-1">BoundingBoxes</code> like
+          aisstream.io),{" "}
+          <code class="bg-surface rounded px-1">/v1/stream</code> ORs{" "}
+          <code class="bg-surface rounded px-1">bbox</code> and{" "}
+          <code class="bg-surface rounded px-1">mmsi</code>, so you can watch an
+          area and follow pinned MMSIs anywhere in one subscription instead of
+          opening a second connection.
         </p>
       </div>
 
