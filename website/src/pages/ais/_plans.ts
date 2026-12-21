@@ -92,10 +92,3 @@ export const aisStartingPriceUSD = formatPrice(
   "USD",
   "en-US",
 );
-
-// The lowest-priced paid plan's annual price, for copy that compares a year's total with it.
-export const aisStartingAnnualPriceUSD = formatPrice(
-  Math.min(...aisPlans.flatMap((plan) => (plan.annual ? [plan.annual] : []))),
-  "USD",
-  "en-US",
-);

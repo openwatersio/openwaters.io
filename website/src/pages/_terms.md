@@ -51,7 +51,7 @@ Our APIs are free for non-commercial use within their published limits. Commerci
 
 Use by a nonprofit or a government agency is commercial use unless we agree otherwise in writing. Coursework and research that you publish are non-commercial, including at a university.
 
-A product or service that you are building is non-commercial use until it earns revenue. Revenue includes sales, subscriptions, advertising, and payments from clients. Donations to a community project are not revenue until they are material. The [FAQ](https://openwaters.io/ais/faq/#material-donations) says when donations are material. Once it earns revenue, it needs a plan. This does not cover a business's use for its own operations, or work you are paid to do for someone else.
+A product or service that you are building is non-commercial use until it earns revenue. Revenue includes sales, subscriptions, advertising, and payments from clients. Donations to a community project are not revenue. Once it earns revenue, it needs a plan. This does not cover a business's use for its own operations, or work you are paid to do for someone else.
 
 **Non-commercial use** is everything else.
 

@@ -1,4 +1,4 @@
-import { aisStartingAnnualPriceUSD, aisStartingPriceUSD } from "./_plans";
+import { aisStartingPriceUSD } from "./_plans";
 
 export const aisFaq = [
   {
@@ -276,15 +276,5 @@ export const aisFaq = [
     },
     q: "Can a partner send a list of vessels to leave out?",
     a: "Yes. Vessels on a partner's list are filtered from that partner's feed. The list is separate from the vessel opt-out, which the person linked to a vessel asks for.",
-  },
-  {
-    id: "material-donations",
-    group: "Access",
-    link: {
-      href: "/terms/commercial-use/",
-      label: "See what counts as commercial use",
-    },
-    q: "When do donations to a free project make it commercial?",
-    a: `Donations to a community project are not revenue until they are material. They are material when they are greater than or equal to the price of the lowest paid plan over the same period: ${aisStartingPriceUSD} in a month, or ${aisStartingAnnualPriceUSD} in a year. From then on, the project needs a plan.`,
   },
 ];

@@ -1,4 +1,4 @@
-**Personal projects.** A hobby harbor map, a student assignment, or a non-commercial research project can use [personal access](/account/ais/tokens) within its limits. So can a free, ad-free open-source app, including one that takes donations, until the donations are [material](/ais/faq/#material-donations). Personal access costs nothing and does not require a receiver.
+**Personal projects.** A hobby harbor map, a student assignment, or a non-commercial research project can use [personal access](/account/ais/tokens) within its limits. So can a free, ad-free open-source app, including one that takes donations. Personal access costs nothing and does not require a receiver.
 
 **Commercial projects.** If you sell a vessel-tracking app or charge for features that use AIS, [choose a paid plan](#plans) or use the [qualifying contributor tier](/ais/contribute/#access). Contributor access covers commercial use within its limits. If you need higher limits, [compare plans](#plans). Anonymous and personal access do not cover commercial use.
 
