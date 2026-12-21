@@ -16,7 +16,7 @@ The tier is for receptions. The [contributor agreement](/ais/contributor-agreeme
 
 ### Can a receiver run by someone else count toward my account?
 
-Credit goes to the account that holds the station's token, and the stations in one account count together. The [contributor agreement](/ais/contributor-agreement/) is written for the person who operates the receiver. If a partner hosts or operates the receiver for you, write to [hello@openwaters.io](mailto:hello@openwaters.io) before you rely on its credit.
+Yes, with the operator's consent. Credit goes to the account that holds the station's token, and the stations in one account count together. That covers a receiver a partner hosts or operates for you, and an app that collects stations from many users. You must have each receiver operator's consent to license what it hears under the [contributor agreement](/ais/contributor-agreement/). We may ask for proof of that consent at any time.
 
 ### Can I feed other networks at the same time?
 

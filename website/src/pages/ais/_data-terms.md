@@ -44,7 +44,7 @@ Internal storage alone does not trigger ODbL share-alike. If you redistribute th
 
 > Data: [AISHub contributors](https://www.aishub.net).
 
-The [AISHub terms](https://www.aishub.net/terms) allow credited displays and derived products such as statistics and port calls. Those terms prohibit passing raw AIS messages or vessel positions, including historical tracks, to others for free or for money. They apply to new members when they join and to existing members from 1 January 2027. Check any applicable written agreement before passing data on. The treatment of [previously stored observations](https://github.com/openwatersio/openwaters.io/issues/267) after the change is unresolved.
+The [AISHub terms](https://www.aishub.net/terms) allow credited displays and derived products such as statistics and port calls. Those terms prohibit passing raw AIS messages or vessel positions, including historical tracks, to others for free or for money. They apply to new members when they join and to existing members from 1 January 2027. AISHub positions that Open Waters AIS supplied before 1 January 2027 stay under the agreement in force when they were supplied, so you can keep what you already stored on the same terms. Only positions supplied from that date fall under the new terms.
 
 ### aisstream.io (`aisstream`)
 

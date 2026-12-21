@@ -253,4 +253,28 @@ export const aisFaq = [
     q: "How do I tell that my receiver has stopped?",
     a: "Your station's page in your account shows whether the network heard it in the last five minutes and when it was last heard. The AIS-catcher guide lists the other checks.",
   },
+  {
+    id: "cleared-sources",
+    group: "Licensing",
+    link: { href: "/ais/build/#filter-sources", label: "Filter by source" },
+    q: "Can I limit the feed to sources cleared for commercial use?",
+    a: "Each source declares its own license, and Open Waters AIS does not mark sources as cleared. Every event on /v1/stream names its source and license, so your app can keep the ones whose terms fit your use. The license page lists each source's terms.",
+  },
+  {
+    id: "share-alike-display",
+    group: "Licensing",
+    link: { href: "/ais/faq/license/", label: "Read the data terms" },
+    q: "Does share-alike reach an app that only displays positions?",
+    a: "Licenses are per source and are not merged. Share-alike attaches only to the volunteer aggregate database, never to the sources served alongside it. Showing positions in an app needs the credit. Publishing a database built from the aggregate triggers share-alike, and keeping one private does not. The terms of use and each source's license govern.",
+  },
+  {
+    id: "partner-vessel-list",
+    group: "Coverage",
+    link: {
+      href: "/privacy/#vessel-opt-out",
+      label: "Read the vessel opt-out",
+    },
+    q: "Can a partner send a list of vessels to leave out?",
+    a: "Yes. Vessels on a partner's list are filtered from that partner's feed. The list is separate from the vessel opt-out, which the person linked to a vessel asks for.",
+  },
 ];
