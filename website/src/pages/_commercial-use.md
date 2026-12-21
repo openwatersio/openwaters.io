@@ -9,7 +9,7 @@ You do not need a plan for:
 - a chart plotter, instrument display, or planning tool on your own boat
 - a home dashboard or a weather station
 - a hobby project or a personal website without advertising
-- a free, open source app or library that you publish yourself, without advertising, including one that takes donations
+- a free, open source app or library that you publish yourself, without advertising, including one that takes donations, until the donations are [material](/ais/faq/#material-donations)
 - homework, a class project, or a thesis
 - research that you publish, including at a university
 - a product or service that you are building, until it earns revenue
@@ -33,7 +33,7 @@ The size of the organization does not change the answer, and neither does whethe
 
 ## Building a product
 
-A product or service that you are building is free until it earns revenue, whether you are one person or a company. Revenue includes sales, subscriptions, advertising, and payments from clients. Donations to a community project are not revenue. Once the product earns revenue, it needs a plan.
+A product or service that you are building is free until it earns revenue, whether you are one person or a company. Revenue includes sales, subscriptions, advertising, and payments from clients. Donations to a community project are not revenue until they are [material](/ais/faq/#material-donations). Once the product earns revenue, it needs a plan.
 
 This does not cover a business's use in its own work, or something you are paid to build for a client.
 
