@@ -1,4 +1,4 @@
-import { aisStartingPriceUSD } from "./_plans";
+import { aisStartingAnnualPriceUSD, aisStartingPriceUSD } from "./_plans";
 
 export const aisFaq = [
   {
@@ -8,6 +8,16 @@ export const aisFaq = [
     link: { href: "/ais/pricing/", label: "Compare plans and pricing" },
     q: "Is Open Waters AIS free?",
     a: `Personal use is free. Read the live stream anonymously or get a free personal token for higher limits. Qualifying receiver contributors get higher limits and can use the service commercially within those limits. Self-serve commercial plans start at ${aisStartingPriceUSD} per month.`,
+  },
+  {
+    id: "material-donations",
+    group: "Access",
+    link: {
+      href: "/terms/commercial-use/",
+      label: "See what counts as commercial use",
+    },
+    q: "When do donations to a free project make it commercial?",
+    a: `Donations to a community project are not revenue until they are material. They are material when they are greater than or equal to the price of the lowest paid plan over the same period: ${aisStartingPriceUSD} in a month, or ${aisStartingAnnualPriceUSD} in a year. From then on, the project needs a plan.`,
   },
   {
     id: "aisstream-coverage",
