@@ -132,7 +132,11 @@ const faq = [
   },
   {
     q: "Do I have to share my own position?",
-    a: "No. Sharing is three separate checkboxes — received targets, your own transponder, and a self-reported fallback — and any of them can be off. The plugin itself ships disabled; enabling it is the consent.",
+    a: "No. Sharing is three separate checkboxes — received targets, your own transponder, and a self-reported fallback — and any of them can be off. The plugin itself ships disabled; enabling it is the consent. With the transponder switch off, the plugin does not send your vessel name either.",
+  },
+  {
+    q: "Can a working vessel contribute from its AIS transponder?",
+    a: "The plugin shares what the Signal K server receives from NMEA 0183 or NMEA 2000, and your own transponder's reports only while that switch is on. The boat needs a connection to deliver: what it hears offline waits on disk, up to 100 MB, and replays on reconnect, within a limit of 6,000 sentences a minute per token. Whether the boat earns contributor access is explained on the contribute page.",
   },
   {
     q: "Can I keep feeding AISHub or MarineTraffic?",

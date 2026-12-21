@@ -4,11 +4,12 @@ Keep the `source` field with each record when you cache or export it. Each sourc
 
 ## Where should I put the credit?
 
-Copy the relevant credit lines below and include the source and license links. Include each source used in the view or export.
+Copy the relevant credit lines below and include the source and license links. Include each source used in the view or export. Each event on the [`/v1` stream](/api/ais/#stream-v1) carries the credit line for its source in `attribution`.
 
 - **Interactive map.** Put the credit in the map's attribution control or directly below the map. With Open Waters [vessel tiles](/api/ais/#get-v1-vessels-tiles-json), keep the TileJSON attribution and include any additional credit required by the sources you display.
 - **Web or mobile app.** Put credits beside the AIS view or in a clearly labeled **Data sources** panel linked from that view. Keep credits near the data when the source terms require it.
 - **Screenshot.** Keep the credit visible in the image or include it in the caption that travels with the screenshot. Include source and license URLs in the caption when the image cannot carry clickable links.
+- **Video, livestream, or in-game map.** Treat it like an app: show the credit with the vessels, or in a Data sources screen reachable from that view. For a recording, carry it in the description or caption that travels with the video, as for a screenshot.
 - **Report.** Put the credit in the figure caption, table note, or adjacent source note. For example, add “Positions sampled every five minutes” when you publish a report based on sampled data and the source permits the change. For a data export, carry the relevant notices and links in the export's metadata or an accompanying README.
 
 ## Which terms and credits apply to my source?
@@ -53,4 +54,4 @@ For archived sources and vessel registry details, see the [AIS data policy](http
 
 ## Which licenses cover the software?
 
-The aiscast server and viewer use [AGPL-3.0](https://github.com/openwatersio/aiscast/blob/main/LICENSE). The Signal K plugin uses the [MIT license](https://github.com/openwatersio/aiscast/blob/main/signalk-plugin/LICENSE). The [data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md) covers licensing and funding. The [privacy policy](/privacy/) covers personal data.
+The aiscast server and viewer use [AGPL-3.0](https://github.com/openwatersio/aiscast/blob/main/LICENSE). The Signal K plugin uses the [MIT license](https://github.com/openwatersio/aiscast/blob/main/signalk-plugin/LICENSE). To run a server of your own or connect another network, see [federation and self-hosting](/ais/faq/federation/). The [data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md) covers licensing and funding. The [privacy policy](/privacy/) covers personal data.

@@ -1,0 +1,36 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import AisNav from "../../../components/ais/AisNav.astro";
+import { Content, getHeadings } from "../_federation.md";
+---
+
+<MainLayout
+  title="Open Waters AIS federation and self-hosting"
+  description="Connect another AIS network to Open Waters AIS as a node, and learn what the AGPL-3.0 licence says about running your own aiscast server."
+>
+  <div class="container-custom max-w-3xl py-16">
+    <AisNav class="mb-8" />
+    <h1>Open Waters AIS federation and self-hosting</h1>
+    <p class="my-4">
+      For operators of other AIS networks and anyone running their own aiscast
+      server.
+    </p>
+    <nav class="my-8" aria-label="Federation questions">
+      <ul>
+        {getHeadings()
+          .filter(({ depth }) => depth === 2)
+          .map(({ slug, text }) => (
+            <li>
+              <a href={`#${slug}`}>{text}</a>
+            </li>
+          ))}
+      </ul>
+    </nav>
+    <article class="prose">
+      <Content />
+    </article>
+    <p class="mt-8">
+      <a href="/ais/faq/">Browse all AIS questions</a>
+    </p>
+  </div>
+</MainLayout>

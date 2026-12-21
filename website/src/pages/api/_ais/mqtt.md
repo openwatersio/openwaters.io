@@ -6,7 +6,7 @@ AIS-catcher -Q wssmqtt://x:<token>@ais.openwaters.io:443/v1/stream MSGFORMAT NME
 
 For an existing AIS-catcher setup, append the options starting at `-Q` to its startup command, preserving the receiver input and other outputs. Restart that receiver process rather than launching another process against the same device.
 
-The port is required: AIS-catcher does not default it for `wssmqtt://`. `MSGFORMAT NMEA_TAG` also works and carries the receive time in a TAG block.
+The port is required: AIS-catcher does not default it for `wssmqtt://`. The [AIS-catcher guide](/ais/ais-catcher/#faq) says which AIS-catcher versions have `wssmqtt://`. `MSGFORMAT NMEA_TAG` also works and carries the receive time in a TAG block.
 
 The same address as the [JSON stream](#stream-v1): a socket that negotiates the `mqtt` WebSocket subprotocol (binary frames) gets a receive-only MQTT 3.1.1 session instead of JSON frames. Any MQTT client that speaks WebSocket can publish to it:
 

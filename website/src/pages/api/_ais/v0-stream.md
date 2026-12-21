@@ -25,7 +25,10 @@ Send one subscribe message within 3 seconds of connecting:
 Each accepted subscribe message, including a replacement, is answered with a confirmation, and the first one arrives before any data. `CompressionEnabled` reports whether `permessage-deflate` was negotiated for the connection. A rejected subscription gets an error frame instead.
 
 ```json
-{ "Message": { "CompressionEnabled": true }, "MessageType": "SubscriptionConfirmation" }
+{
+  "Message": { "CompressionEnabled": true },
+  "MessageType": "SubscriptionConfirmation"
+}
 ```
 
 Every other frame is one decoded message in aisstream.io's shape:
@@ -59,5 +62,7 @@ Every other frame is one decoded message in aisstream.io's shape:
 ```
 
 `MetaData.latitude/longitude` are the vessel's last known position, which is how positionless messages such as static data reach your bounding box. Messages from vessels with no known position are not delivered. Decoded fields use go-ais naming and AIS sentinel values (`TrueHeading: 511`, `Cog: 360`, `Sog: 102.3`).
+
+These frames carry no `source`, `station`, license or credit line, because the format is frozen to aisstream.io's. To see which source supplied a position, or to read the credit sent with each event, use [`/v1/stream`](#stream-v1), whose `event` frames carry `source`, `station`, `license` and `attribution`. If you stay on `/v0/stream`, take the credits from [licenses and attribution](/ais/faq/license/).
 
 Errors close the connection with a single frame: `{"error": "Api Key Is Not Valid"}`, `{"error": "Subscription Object Is Malformed"}`, `{"error": "Bounding Box Not Allowed For This Key"}`, `{"error": "Too Many MMSI Filters For This Key"}`, or `{"error": "concurrent connections per user exceeded"}`. A client that cannot keep up is closed with code 1008 "client too slow".
