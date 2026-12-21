@@ -241,7 +241,7 @@ export const aisFaq = [
       label: "Read the AIS-catcher guide",
     },
     q: "Does my station ID change if my address changes?",
-    a: "A station that sends with a token keeps its ID. A UDP station is named by a hash of the address it sends from, so its ID changes with that address.",
+    a: "A station that sends with a token keeps its ID. An anonymous UDP station is named by a hash of the address it sends from, so its ID changes with that address, unless it sends its own position or uses a UDP port of its own.",
   },
   {
     id: "receiver-stopped",
@@ -265,16 +265,6 @@ export const aisFaq = [
     group: "Licensing",
     link: { href: "/ais/faq/license/", label: "Read the data terms" },
     q: "Does share-alike reach an app that only displays positions?",
-    a: "Licenses are per source and are not merged. Share-alike attaches only to the volunteer aggregate database, never to the sources served alongside it. Showing positions in an app needs the credit. Publishing a database built from the aggregate triggers share-alike, and keeping one private does not. The terms of use and each source's license govern.",
-  },
-  {
-    id: "partner-vessel-list",
-    group: "Coverage",
-    link: {
-      href: "/privacy/#vessel-opt-out",
-      label: "Read the vessel opt-out",
-    },
-    q: "Can a partner send a list of vessels to leave out?",
-    a: "Yes. Vessels on a partner's list are filtered from that partner's feed. The list is separate from the vessel opt-out, which the person linked to a vessel asks for.",
+    a: "Licenses are per source and are not merged. Share-alike attaches only to the volunteer aggregate database, never to the sources served alongside it. Showing positions from the service needs the credit. If you build a database from the aggregate and use it publicly, including in a map or report made from it, share-alike applies to that database. Keeping one for internal use does not trigger it. The license page has each source's terms.",
   },
 ];

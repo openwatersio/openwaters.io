@@ -26,7 +26,7 @@ Each event carries its `source`, so a node can tell volunteer receptions from fe
 
 A station can stop sharing at any time, with no notice. Open Waters then releases no new data from it. Data already released stays released, under the [contributor agreement](/ais/contributor-agreement/).
 
-A peer can revoke a node's token, which removes the node's data as a whole. It cannot remove one of the node's stations. A way for a peer to tell its nodes about revoked stations and purged data, so they can drop what they already received, is on the list of future improvements.
+A peer can revoke a node's token, which stops the node as a whole. It cannot stop one of the node's stations that way. Revoking a token does not delete what the peer already stored. A way for a peer to tell its nodes about revoked stations and purged data, so they can drop what they already received, is on the list of future improvements.
 
 ## Can receptions passed through a node be reused commercially?
 

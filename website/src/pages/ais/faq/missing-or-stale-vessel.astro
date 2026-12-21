@@ -37,9 +37,12 @@ import AisNav from "../../../components/ais/AisNav.astro";
         <a href="/api/ais/#get-v1-coverage-tiles-json">
           <code>/v1/coverage/tiles.json</code>
         </a>
-        . Each cell records how many of the last 7 days it was heard, how many
-        stations or feeds heard it, and which ones. A cell heard by only one
-        station or feed is fragile. A cell with no feature was not heard.{" "}
+        . Each cell records how many of the last 7 complete UTC days it was
+        heard, how many stations or feeds heard it, and which ones. A cell heard
+        by only one station or feed is fragile. A cell with no feature has no
+        recorded reception in that window, which ends yesterday, so a receiver
+        that started today does not show yet. The response’s <code>window</code>{" "}
+        gives the days covered.{" "}
         <a href="/api/ais/#get-v1-stations">
           <code>/v1/stations</code>
         </a>{" "}
@@ -61,19 +64,22 @@ import AisNav from "../../../components/ais/AisNav.astro";
       </p>
       <h2>4. Rule out a limit or a filter</h2>
       <p>
-        A limit refuses a request with an error that names it, so an empty
-        answer with no error means the request matched nothing. An area search
-        returns vessels heard in the last 30 minutes, plus stationary vessels
-        last heard up to 7 days ago. A moving vessel last heard earlier than
-        that is left out of an area, but a request that names its MMSI returns
-        its last known position. <code>max_age</code>, <code>kind</code>,{" "}
-        <code>class</code>, <code>type</code> and <code>min_sog</code> narrow
-        the answer further. Anonymous requests are limited in area and in
-        vessels per request, and a token raises both. Looking a vessel up by IMO
-        number needs contributor or partner access. See{" "}
-        <a href="/api/ais/#limits">Limits</a>. If the vessel is in vessel search
-        and not in your area, widen the filters before concluding the network
-        did not hear it.
+        Some limits refuse a request with an error that names the limit, such as
+        an area or vessel list over your tier’s cap, or a request past a rate
+        limit. Others answer without an error. A stream past its
+        messages-per-second limit thins events and stays up. An area or search
+        answer past its result cap is cut short and sets <code>truncated</code>,
+        so narrow or split the request when you see it. A bare seven-digit{" "}
+        <code>q</code> without contributor or partner access searches MMSIs, not
+        IMO numbers. An area search returns vessels heard in the last 30
+        minutes, plus stationary vessels last heard up to 7 days ago. A moving
+        vessel last heard earlier than that is left out of an area, but a
+        request that names its MMSI returns its last known position.{" "}
+        <code>max_age</code>, <code>max_age_moving</code>, <code>kind</code>,{" "}
+        <code>class</code>, <code>type</code> and <code>min_sog</code> change or
+        narrow the answer further. See <a href="/api/ais/#limits">Limits</a>. If
+        the vessel is in vessel search and not in your area, widen the filters
+        before concluding the network did not hear it.
       </p>
       <h2>5. Check what your client requested</h2>
       <p>

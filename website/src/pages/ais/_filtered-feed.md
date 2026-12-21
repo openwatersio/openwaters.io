@@ -21,7 +21,10 @@ const maxAge = 15 * 60 * 1000;
 
 function connect() {
   const socket = new WebSocket("wss://ais.openwaters.io/v1/stream", {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: {
+      "User-Agent": "my-app/1.2 (you@example.org)",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
   });
   socket.on("open", () => {
     socket.send(
@@ -46,7 +49,7 @@ function connect() {
     )
       return;
 
-    const { mmsi, lat, lon, time, source } = event;
+    const { mmsi, lat, lon, time, source, attribution } = event;
     const reportedAt = Date.parse(time);
     if (
       !Number.isInteger(mmsi) ||
@@ -59,7 +62,7 @@ function connect() {
       return;
 
     positions.set(mmsi, {
-      report: { mmsi, lat, lon, time, source },
+      report: { mmsi, lat, lon, time, source, attribution },
       reportedAt,
     });
   });
@@ -116,8 +119,8 @@ Self-serve registration issues personal tokens only. It cannot create a per-inst
 
 ### Before you ship a mobile app
 
-- **Credentials.** Give each install its own personal token as described above, or keep a paid or contributor token in your backend. Never ship it in the app.
-- **User-Agent.** Requests to `ais.openwaters.io` need a `User-Agent` that names your app, its version, and a URL or email address. A library's default, such as `okhttp/4.12`, is refused, and the host starts refusing requests without one on February 1, 2027. See the [User-Agent policy](/terms/user-agent/).
+- **Credentials.** For a non-commercial app, give each install its own personal token as described above. For a commercial app (see the [commercial use rules](/terms/commercial-use/)), keep a paid or contributor token in your backend and never ship it in the app.
+- **User-Agent.** Requests to `ais.openwaters.io` need a `User-Agent` that names your app, its version, and a URL or email address. From February 1, 2027 the host refuses requests without one, and a library's default, such as `okhttp/4.12`, does not count. With a native map, such as MapLibre Native, set it on the map's own network layer, since the map makes its tile requests itself. See the [User-Agent policy](/terms/user-agent/).
 - **Credit.** Keep each report's `source` and `attribution`, and show the credit where [the license page](/ais/faq/license/#where-should-i-put-the-credit) says.
 - **Publishing.** Send data to Open Waters AIS only when the user has agreed. Publishing is acceptance of the [contributor agreement](/ais/contributor-agreement/), and the [terms of use](/terms/) bar sending data you have no right to send.
 - **Navigation.** The [terms of use](/terms/) ask a product built on the service to tell its users that the data adds to official charts, onboard equipment, and a proper lookout, and never replaces them.

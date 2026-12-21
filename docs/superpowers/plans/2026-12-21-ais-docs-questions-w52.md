@@ -14,7 +14,7 @@
 
 - **A source for every claim.** The [rigor rules](https://github.com/openwatersio/.github/blob/main/docs/agents/rigor.md) apply: research facts, never fill an unknown with a plausible default, and leave policy to the maintainer. A sentence about price, eligibility, limits, licences, retention, coverage or hardware goes in only when one of these says it:
   - a page already in this worktree, including the terms of use (`website/src/pages/_terms.md`, `website/src/pages/terms/commercial-use.astro`), the privacy page and the contributor agreement page;
-  - the aiscast repository at `/Users/clarkbw/src/openwaters/aiscast` (docs, code, `LICENSE`), read-only;
+  - the aiscast repository, checked out beside this one (docs, code, `LICENSE`), read-only;
   - the issue that tracks the question, when it records a decision under "What we know";
   - the upstream project's own documentation or release notes, for third-party software.
 - **No source means no answer.** Record the question as an open decision with what is known, what is undecided, and the issue that tracks it if one exists. An issue's "Undecided" section is not a source.

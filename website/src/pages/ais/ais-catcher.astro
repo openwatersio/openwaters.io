@@ -100,11 +100,11 @@ const faq = [
   },
   {
     q: "Does my station ID change if I move the receiver or my address changes?",
-    a: "A station that sends with a token keeps its ID. The ID comes from the token’s key, so a new computer, a new network or a new address does not change it. A UDP station is named by a hash of the address it sends from and keeps that name only while the address stays the same. Receivers behind one public address share one UDP station. To keep several receivers apart, give each its own station and token.",
+    a: "A station that sends with a token keeps its ID. The ID comes from the token’s key, so a new computer, a new network or a new address does not change it. An anonymous UDP station is named by a hash of the address it sends from and keeps that name only while the address stays the same. Two cases differ: a UDP station that sends its own position is named by that vessel’s MMSI, and a receiver with a UDP port of its own is filed under its token’s station from any address. Receivers behind one public address share one UDP station. To keep several receivers apart, give each its own station and token.",
   },
   {
     q: "I feed by UDP today. What changes if I move to MQTT?",
-    a: "The MQTT station is a new station named by your token, and the history under the old UDP ID does not move. Add the Open Waters MQTT output, then remove the UDP output so each message is sent once.",
+    a: "Coming from the shared UDP port, the MQTT station is a new station named by your token, and the history under the old UDP ID does not move. A receiver that already sends to a UDP port of its own keeps its station when it moves to MQTT with the same token. Add the Open Waters MQTT output, then remove the UDP output so each message is sent once.",
   },
   {
     q: "My SDR is not in the setup wizard. Can I still use it?",
