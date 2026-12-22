@@ -1,4 +1,4 @@
-import { TideChart, inFeet } from './TideChart'
+import { inFeet } from '#/lib/tide-display'
 import { words } from '#/lib/words'
 import { locales, messages } from '#/lib/messages'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -170,7 +170,6 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
   }
   const strip = useComputedStrip(station, { now, live, refined: layer.refined, gauge, liveBy, anchor, clock: moment.now })
   const week = useWeek(station, at, layer.refined)
-  const chart = curveReadings ?? strip?.readings
   const observed = curveReadings ? gauge : strip?.live
   const note = seasonalNote(station)
   const lead = note?.place === 'lead' ? note : undefined
@@ -178,7 +177,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
     <main className="mx-auto max-w-3xl px-5 pb-24 pt-4 sm:px-6 print:max-w-none print:p-0">
       <StationCrumbs station={station} lang={lang} crumbs={crumbs} />
       <h1 className="mt-8 text-3xl font-semibold tracking-tight text-sw-paper sm:text-5xl print:mt-0 print:text-2xl">
-        {lang === 'en' ? stationHeading(station) : station.name}
+        {lang === 'en' ? stationHeading(station) : [station.name, crumbs.at(-1)?.label].filter(Boolean).join(' — ')}
       </h1>
       <p className="mt-3 text-sw-steel print:mt-1 print:text-sm">
         {station.kind === 'tide' ? messages[lang]['Tide times & tide chart'] : (
@@ -190,22 +189,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
           low, not after. The quieter band renders in `Facts` instead. */}
       {lang !== 'en' && note && <p className="mt-3 text-sw-foam">{words(lang, note.place === 'lead' ? 'major' : 'season')}</p>}
       {lang === 'en' && lead && <p className="mt-3 text-sw-foam">{lead.text}</p>}
-      {lang !== 'en' && chart?.kind === 'tide' ? (
-        <>
-          <TideChart station={station} readings={chart} at={at} lang={lang} live={observed} {...moment} />
-          {layer.refined && <p>{words(lang, 'merged')}</p>}
-          {!!observed?.length && <p>{liveBy.by === 'dfo' ? words(lang, 'chs') : [words(lang, 'stillwell'), ...liveBy.attribution].join(' · ')}</p>}
-          {(more.loading || layer.inFlight) && <p role="status">
-            {words(lang, more.loading ? 'loading' : 'fetch')}{' '}
-            <button type="button" className="underline" onClick={() => {
-              setStopped(true)
-              if (more.loading) more.cancel()
-              if (layer.inFlight) layer.cancel()
-            }}>{words(lang, 'cancel')}</button>
-          </p>}
-          {more.error && <p role="alert">{words(lang, 'error')} <button type="button" onClick={more.retry}>{words(lang, 'retry')}</button></p>}
-        </>
-      ) : station.source === 'chs' ? (
+      {station.source === 'chs' ? (
         !curveReadings ? (
           <ChsGate lang={lang} station={station} at={at} settled={settled} hours={24} onCurve={setCurve} onStopped={setStopped} />
         ) : (
@@ -214,42 +198,44 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
           // because the strip's ink is white on its own dark ground, and a
           // printer that drops backgrounds would leave white on white.
           <div className="mt-8 [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
-            <StationStrip station={station} readings={curveReadings} live={gauge} bounded {...moment} />
+            <StationStrip lang={lang} station={station} readings={curveReadings} live={gauge} bounded {...moment} />
             {/* Visible, not only in the strip's spoken reading: these are
                 DFO's own published numbers, and once the identity panel has
                 given way to the strip it offered, this is the one place on the
                 page that says so. A port's line names its datum too, which a
                 Canadian page may only do once the curve is on screen. */}
             <p className="mt-3 text-sm text-sw-steel">
-              {station.kind === 'tide'
+              {lang !== 'en' ? words(lang, 'based') : station.kind === 'tide'
                 ? datumLine(station)
                 : `Predictions ${provenance(station)}, fetched from DFO by your browser.`}
             </p>
-            {more.loading && <p role="status" className="mt-3 text-sm text-sw-steel">Downloading more predictions from the Canadian Hydrographic Service… <button type="button" onClick={() => { setStopped(true); more.cancel() }} className="underline">Cancel</button></p>}
-            {more.error && <p role="status" className="mt-3 text-sm text-sw-steel">{more.error} <button type="button" onClick={more.retry} className="underline">Retry</button></p>}
+            {more.loading && <p role="status" className="mt-3 text-sm text-sw-steel">{lang === 'en' ? 'Downloading more predictions from the Canadian Hydrographic Service…' : words(lang, 'loading')} <button type="button" onClick={() => { setStopped(true); more.cancel() }} className="underline">{words(lang, 'cancel')}</button></p>}
+            {more.error && <p role="status" className="mt-3 text-sm text-sw-steel">{lang === 'en' ? more.error : words(lang, 'error')} <button type="button" onClick={more.retry} className="underline">{words(lang, 'retry')}</button></p>}
             <div className="print:hidden">
-              <StationTiles station={station} readings={curveReadings} moment={reading} initial={selectedAt?.getTime()} />
+              <StationTiles lang={lang} station={station} readings={curveReadings} moment={reading} initial={selectedAt?.getTime()} />
             </div>
           </div>
         )
       ) : (
         <div className="mt-8 print:hidden">
-          {strip && <ComputedStrip station={station} anchor={anchor} strip={strip} moment={moment} reading={reading} initial={selectedAt?.getTime()} />}
+          {strip && <ComputedStrip lang={lang} station={station} anchor={anchor} strip={strip} moment={moment} reading={reading} initial={selectedAt?.getTime()} />}
           {/* Only while the request is actually in flight, so the page we
               serve says nothing about a fetch that has not started. The words
               are the privacy policy's. A failure says nothing at all: the
               computed curve is still a real prediction, and stays. */}
           {layer.inFlight && (
             <p className="mt-3 text-sm text-sw-steel">
-              Your browser is fetching today&rsquo;s predictions directly from the Canadian
-              Hydrographic Service. Nothing is sent to us.{' '}
+              {lang !== 'en' ? words(lang, 'fetch') : <>Your browser is fetching today&rsquo;s predictions directly from the Canadian
+              Hydrographic Service. Nothing is sent to us.</>}{' '}
               <button type="button" onClick={() => { setStopped(true); layer.cancel() }} className="underline underline-offset-4 hover:text-sw-foam">
-                Cancel
+                {words(lang, 'cancel')}
               </button>
             </p>
           )}
         </div>
       )}
+      {lang !== 'en' && layer.refined && <p>{words(lang, 'merged')}</p>}
+      {lang !== 'en' && drawsLive(observed, moment.now) && <p>{liveBy.by === 'dfo' ? [words(lang, 'provisional'), words(lang, 'chs')].join(' · ') : [words(lang, 'stillwell'), ...liveBy.attribution].join(' · ')}</p>}
       <p className="mt-6 text-sm leading-relaxed text-sw-steel print:mt-2">
         {messages[lang]['Predictions are not observations — conditions vary with weather and river flow.']}{' '}
         <strong className="font-semibold text-sw-foam">{messages[lang]['Not for navigation.']}</strong>
@@ -393,7 +379,8 @@ function useComputedStrip(
 }
 
 /** A computed station's strip and tiles, drawn from what `useComputedStrip` worked out. */
-function ComputedStrip({ station, anchor, strip, moment, reading, initial }: {
+function ComputedStrip({ lang, station, anchor, strip, moment, reading, initial }: {
+  lang: Lang
   station: BundledStation
   anchor: number
   strip: { readings: Readings; live?: Sample[]; liveReach?: number }
@@ -404,8 +391,8 @@ function ComputedStrip({ station, anchor, strip, moment, reading, initial }: {
 }) {
   return (
     <>
-      <StationStrip key={anchor} station={station} readings={strip.readings} live={strip.live} liveReach={strip.liveReach} {...moment} />
-      <StationTiles station={station} readings={strip.readings} moment={reading} initial={initial} />
+      <StationStrip lang={lang} key={anchor} station={station} readings={strip.readings} live={strip.live} liveReach={strip.liveReach} {...moment} />
+      <StationTiles lang={lang} station={station} readings={strip.readings} moment={reading} initial={initial} />
     </>
   )
 }

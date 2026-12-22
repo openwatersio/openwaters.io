@@ -3,7 +3,9 @@ import {
   RangeOutlook, SummaryTiles, fortnightWindow, nextMaxTile, outlookWindow, rangeTile, swingHeights, useOutlookWeek,
   type Extreme,
 } from '@slackwater/react'
-import { STRIP_LOCALE } from './StationStrip'
+import { locales } from '#/lib/messages'
+import type { Lang } from '#/lib/site'
+import { metricTide, metres } from '#/lib/tide-display'
 import { findEvents, tideExtremes } from '#/lib/predict'
 import { currentEvent, extreme, type Readings } from '#/lib/readings'
 import type { BundledStation, Station } from '#/lib/station'
@@ -108,9 +110,13 @@ export function rankedAround(held: number | undefined, time: number | undefined,
  * a tide's swings, from `splicedExtremes`, or a current's slacks and maxima.
  * A current's lulls are left out, since the ranking reads only its maxima.
  */
-export function fortnightOf(station: BundledStation, around: number, strip?: StripTurns) {
+export function fortnightOf(station: BundledStation, around: number, strip?: StripTurns, metric = false) {
   const window = fortnightWindow(around, station.timezone)
-  if (station.kind === 'tide') return { kind: 'tide' as const, swings: swingHeights(splicedExtremes(station, window, strip)) }
+  if (station.kind === 'tide') {
+    // Convert before subtracting so a swing compares equal to itself at the top of the ranking.
+    const turns = splicedExtremes(station, window, strip)
+    return { kind: 'tide' as const, swings: swingHeights(metric ? turns.map(metres) : turns) }
+  }
   const { start, hours } = span(window)
   return {
     kind: 'current' as const,
@@ -122,6 +128,7 @@ export function fortnightOf(station: BundledStation, around: number, strip?: Str
 const RANK_DELAY_MS = 1000
 
 interface Props {
+  lang?: Lang
   station: Station
   /** The strip's own readings, so a tile names the turns the strip draws. */
   readings: Readings
@@ -130,9 +137,9 @@ interface Props {
   initial?: number
 }
 
-type Ranked = { around: number; strip?: StripTurns; fortnight: ReturnType<typeof fortnightOf> }
+type Ranked = { around: number; metric: boolean; strip?: StripTurns; fortnight: ReturnType<typeof fortnightOf> }
 
-export function useRanking(station: Station, readings: Readings, time?: number) {
+function useRanking(station: Station, readings: Readings, metric: boolean, time?: number) {
   const tz = station.timezone
   const computed = station.source === 'bundled' ? station : undefined
   const strip = useMemo(() => stripTurns(readings), [readings])
@@ -149,7 +156,7 @@ export function useRanking(station: Station, readings: Readings, time?: number) 
     if (next === held) {
       pending.current = undefined
       // New readings, a CHS day or a moved window, re-rank the same month.
-      if (ranked?.strip === strip) return
+      if (ranked && ranked.strip === strip && ranked.metric === metric) return
     } else if (pending.current === undefined || rankedAround(pending.current, next, tz) !== pending.current) {
       pending.current = next
     }
@@ -157,15 +164,15 @@ export function useRanking(station: Station, readings: Readings, time?: number) 
     const timer = setTimeout(() => {
       const around = pending.current ?? next
       pending.current = undefined
-      setRanked({ around, strip, fortnight: fortnightOf(computed, around, strip) })
+      setRanked({ around, strip, metric, fortnight: fortnightOf(computed, around, strip, metric) })
     }, RANK_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [computed, ranked, time, tz, strip])
+  }, [computed, ranked, time, tz, strip, metric])
   // Only while it still applies: a month the moment has left, or one ranked
   // before the strip's turns changed, would mark a reading against the wrong
   // water for the second until the new one is ranked. Unranked until then.
   const fortnight =
-    ranked && ranked.strip === strip && rankedAround(ranked.around, time, tz) === ranked.around
+    ranked && ranked.metric === metric && ranked.strip === strip && rankedAround(ranked.around, time, tz) === ranked.around
       ? ranked.fortnight
       : undefined
   return { computed, strip, fortnight }
@@ -183,17 +190,21 @@ export function useRanking(station: Station, readings: Readings, time?: number) 
  * the strip's opening glide or a drag. Until then the number reads unranked,
  * as a CHS-only day's always does.
  */
-export function StationTiles({ station, readings, moment, initial }: Props) {
+export function StationTiles({ lang = 'en', station, readings, moment, initial }: Props) {
   // `StationStrip` reports only once it has the reader's clock or a shared
   // moment, so every moment here may seed the month. A strip whose window
   // can't reach the reader's clock never reports a clamped moment: it is
   // remounted on the reader's own day first (`stripAnchor` in `StationPage`).
   const time = useSyncExternalStore(moment.subscribe, moment.get, () => initial)
   const tz = station.timezone
-  const { computed, strip, fortnight } = useRanking(station, readings, time)
+  const metric = metricTide(station, lang)
+  const { computed, strip, fortnight } = useRanking(station, readings, metric, time)
+  const turns = readings.kind === 'tide' ? readings.extremes : undefined
+  const swings = fortnight?.kind === 'tide' ? fortnight.swings : undefined
+  const levels = useMemo(() => metric ? turns?.map(metres) : turns, [metric, turns])
   const primary = readings.kind === 'tide'
-    ? rangeTile(readings.extremes, time, fortnight?.kind === 'tide' ? fortnight.swings : undefined, 'feet', STRIP_LOCALE)
-    : nextMaxTile(readings.events, time, fortnight?.kind === 'current' ? fortnight.events : undefined, tz, STRIP_LOCALE)
+    ? rangeTile(levels!, time, swings, metric ? 'meters' : 'feet', locales[lang])
+    : nextMaxTile(readings.events, time, fortnight?.kind === 'current' ? fortnight.events : undefined, tz, locales[lang])
   return (
     <SummaryTiles
       className="mt-4"
@@ -201,10 +212,10 @@ export function StationTiles({ station, readings, moment, initial }: Props) {
       timezone={tz}
       latitude={station.latitude}
       longitude={station.longitude}
-      locale={STRIP_LOCALE}
+      locale={locales[lang]}
       primary={primary}
       outlook={computed?.kind === 'tide' && (
-        <Outlook station={computed} strip={strip} time={time} start={initial ?? time} />
+        <Outlook lang={lang} station={computed} strip={strip} time={time} start={initial ?? time} />
       )}
     />
   )
@@ -217,7 +228,7 @@ export function StationTiles({ station, readings, moment, initial }: Props) {
  * and says nothing, since the server render would otherwise describe the week
  * the site was built in.
  */
-export function useRangeWeek(station: BundledStation, strip?: StripTurns, time?: number, start?: number) {
+function useRangeWeek(station: BundledStation, strip?: StripTurns, time?: number, start?: number) {
   const tz = station.timezone
   // Held from the first moment, so a drag doesn't restart the week.
   const [opened, setOpened] = useState(start)
@@ -233,7 +244,8 @@ export function useRangeWeek(station: BundledStation, strip?: StripTurns, time?:
   return { week, extremes, timezone: tz, time }
 }
 
-function Outlook({ station, strip, time, start }: {
+function Outlook({ lang, station, strip, time, start }: {
+  lang: Lang
   station: BundledStation
   strip?: StripTurns
   time?: number
@@ -241,5 +253,7 @@ function Outlook({ station, strip, time, start }: {
   start?: number
 }) {
   const outlook = useRangeWeek(station, strip, time, start)
-  return <RangeOutlook {...outlook} units="feet" locale={STRIP_LOCALE} />
+  const metric = metricTide(station, lang)
+  const turns = useMemo(() => metric ? outlook.extremes?.map(metres) : outlook.extremes, [metric, outlook.extremes])
+  return <RangeOutlook {...outlook} extremes={turns} units={metric ? 'meters' : 'feet'} locale={locales[lang]} />
 }

@@ -1,17 +1,9 @@
 import type { Lang } from './site'
 
 const copy = {
-  risingRange: ["low to high", "Niedrig- zu Hochwasser", "de basse mer à pleine mer", "de bajamar a pleamar"],
-  fallingRange: ["high to low", "Hoch- zu Niedrigwasser", "de pleine mer à basse mer", "de pleamar a bajamar"],
-  exceptionalRange: ["beyond normal here", "größer als hier üblich", "au-delà de la normale ici", "fuera de lo normal aquí"],
-  bars: ["Each bar is one day's biggest swing.", "Jeder Balken ist der größte Hub eines Tages.", "Chaque barre est le plus grand marnage d’une journée.", "Cada barra es la mayor oscilación de un día."],
-  largestRange: ["Largest range in the 30-day window", "Größter Tidenhub im 30-Tage-Zeitraum", "Marnage maximal sur la période de 30 jours", "Mayor amplitud de marea del período de 30 días"],
-  missingRange: ["Range unavailable", "Tidenhub nicht verfügbar", "Marnage non disponible", "Amplitud de marea no disponible"],
-  dailyRanges: ["Daily tide ranges", "Täglicher Tidenhub", "Marnage quotidien", "Amplitud de marea diaria"],
   near: ["Nearby", "In der Nähe", "À proximité", "Cerca"],
   all: ["All tide stations", "Alle Gezeitenstationen", "Toutes les stations de marée", "Todas las estaciones de mareas"],
   time: ["Time zone", "Zeitzone", "Fuseau horaire", "Zona horaria"],
-  local: ["Local time", "Ortszeit", "Heure locale", "Hora local"],
   facts: ["Station facts", "Stationsdaten", "Fiche de la station", "Datos de la estación"],
   position: ["Position", "Position", "Position", "Posición"],
   source: ["Source", "Quelle", "Source", "Fuente"],
@@ -31,8 +23,6 @@ const copy = {
   live: ["Live readings", "Live-Messwerte", "Lectures en direct", "Lecturas en directo"],
   provisional: ["Preliminary gauge readings", "Vorläufige Pegelmessungen", "Mesures provisoires du marégraphe", "Mediciones provisionales del mareógrafo"],
   predicted: ["Prediction", "Vorhersage", "Prévision", "Predicción"],
-  now: ["Now", "Jetzt", "Maintenant", "Ahora"],
-  range: ["Tidal range", "Tidenhub", "Marnage", "Amplitud de marea"],
   chart: ["Tide chart", "Gezeitenkurve", "Courbe des marées", "Gráfica de mareas"],
   metres: ["Tide heights in metres", "Gezeitenhöhen in Metern", "Hauteurs de marée en mètres", "Alturas de marea en metros"],
   feet: ["Tide heights in feet", "Gezeitenhöhen in Fuß", "Hauteurs de marée en pieds", "Alturas de marea en pies"],
@@ -65,9 +55,6 @@ const copy = {
   none: ["No current stations are available in this language.", "In dieser Sprache sind keine Strömungsstationen verfügbar.", "Aucune station de courant n’est disponible dans cette langue.", "No hay estaciones de corrientes disponibles en este idioma."],
   english: ["View in English", "Auf Englisch anzeigen", "Afficher en anglais", "Ver en inglés"],
   units: ["Units", "Einheiten", "Unités", "Unidades"],
-  moon: ["Moon", "Mond", "Lune", "Luna"],
-  waxing: ["Waxing", "Zunehmend", "Croissante", "Creciente"],
-  waning: ["Waning", "Abnehmend", "Décroissante", "Menguante"],
   name: ["Open source marine software and data", "Offene Software und Daten für die Schifffahrt", "Logiciels libres et données maritimes", "Software libre y datos marítimos"],
   currentApi: ["Currents API", "Strömungs-API", "API des courants", "API de corrientes"],
 } as const

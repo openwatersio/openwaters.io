@@ -61,12 +61,11 @@ it.each(['de', 'fr', 'es'] as const)('checks %s station copy, units and preview 
     if (!html.includes(units) || !html.includes(words(lang, 'facts'))) throw Error(station.path)
     if (/Not for navigation|Station facts|Browse <a|Search stations|Download on the App Store|Time zone|All tide stations|High tide|Low tide|NaN|Infinity/.test(html)) throw Error(station.path)
     if (station.source === 'bundled') {
-      const outlook = html.match(/<figure[^>]*>([\s\S]*?)<\/figure>/)?.[1]
-      if (!outlook?.includes(words(lang, 'bars')) || outlook.match(/<li[ >]/g)?.length !== 7 ||
-          outlook.match(/aria-current="date"/g)?.length !== 1) throw Error('Invalid range outlook at ' + station.path)
-      if (!html.includes('<polyline') || !card.includes(units) || !card.includes('<polyline')) throw Error(station.path)
+      const daily = { de: 'Täglicher Tidenhub', fr: 'Marnage quotidien', es: 'Amplitud de marea diaria' }[lang]
+      if (!html.includes('aria-label="' + daily + ':') ||
+          !html.includes('role="slider"') || !card.includes(units) || !card.includes('<linearGradient')) throw Error(station.path)
       if (!station.path.startsWith('/tides/us/') && /\d ft\b/.test(html + card)) throw Error(station.path)
-    } else if (html.includes('<polyline') || !card.includes(words(lang, 'based'))) throw Error(station.path)
+    } else if (html.includes('role="slider"') || !card.includes(words(lang, 'based'))) throw Error(station.path)
     if (!rendered.has(station.source)) {
       const response = await serveStationCard(new Request('https://openwaters.io/test.png?lang=' + lang), station, at)
       expect(response.headers.get('content-type')).toBe('image/png')
@@ -82,15 +81,15 @@ it('shows French Canadian observations and predictions in metres after the brows
   const now = new Date('2026-12-22T12:00Z')
   const samples = [-1, 0, 1].map(i => ({ time: new Date(+now + i * 3600000), level: i === 0 ? 6.2 : 0 }))
   const html = renderToStaticMarkup(
-    <StationPage lang="fr" now={now} station={station} fetched={{
+    <StationPage live lang="fr" now={now} station={station} fetched={{
       kind: 'tide', samples, turns: [{ ...samples[1], high: true }],
-    }} liveReadings={samples.slice(0, 2)} />,
+    }} liveReadings={[{ time: new Date(+now - 600000), level: 6 }, samples[1]]} />,
   )
-  expect(html).toContain('1,9 m')
+  expect(html).toContain('1,89')
   expect(html).toContain('Service hydrographique du Canada')
   expect(html).toContain('Zéro des cartes')
   expect(html).toContain('Mesures provisoires')
-  expect(html).not.toContain('<figure')
+  expect(html).not.toContain('Marnage quotidien:')
   expect(html).not.toContain(' ft')
 })
 

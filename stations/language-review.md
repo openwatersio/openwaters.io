@@ -1,6 +1,6 @@
 # Station language review
 
-English is available everywhere. The switcher offers German, French and Spanish on eligible pages. Bryan, please check the new wording for the largest range, a missing range and the daily ranges. The other four range labels match the app. The English column gives the intended meaning. Proper names and provider attribution stay as supplied.
+English is available everywhere. The switcher offers German, French and Spanish on eligible pages. Please review the shared React tide display, including spoken labels and the 30-day ranking. The geolocation icon uses the translated “Use my location” text for its tooltip and accessible name. The English column gives the intended meaning. Proper names and provider attribution stay as supplied.
 
 | Edition | Tide stations | With ranking and outlook | Canadian service only | Current stations |
 |---|---:|---:|---:|---:|
@@ -8,7 +8,7 @@ English is available everywhere. The switcher offers German, French and Spanish 
 | fr | 365 | 182 | 183 | 0 |
 | es | 266 | 266 | 0 | 0 |
 
-Coverage follows the station path. French includes Québec and New Brunswick in Canada. Spanish includes Puerto Rico under both country and US subdivision paths. The chart and table use feet for US paths and metres elsewhere. Station times use the station’s time zone.
+Coverage follows the station path. French includes Québec and New Brunswick in Canada. Spanish includes Puerto Rico under both country and US subdivision paths. Translated charts and tables use feet for US paths and metres elsewhere. English uses feet. Station times use the station’s time zone.
 
 The current finders offer the English directory when no stations qualify. A Canadian station without bundled predictions shows its identity until the browser receives data from the Canadian Hydrographic Service.
 
@@ -16,9 +16,9 @@ The current finders offer the English directory when no stations qualify. A Cana
 
 The range is the difference between the turns on either side of the selected time. After a one-second pause, the chart compares it with swings in a 30-day window. An ordinary swing shows its direction. A swing in the top tenth gets a highlight, and the largest gets its own label. The English component says “the fortnight’s biggest.” Please review the explicit 30-day wording below against the calculation.
 
-Each bar shows the largest swing ending on that station-local day. The selected date is highlighted. Expand the daily ranges to read the values. A missing value means no swing was available for that day. Stations with only Canadian service predictions show the range between available turns without a monthly ranking or week of bars.
+Each bar shows the largest swing ending on that station-local day. The selected date is highlighted. Screen readers announce the seven dates and values in local units. A missing value means no swing was available for that day. Stations with only Canadian service predictions show the range between available turns without a monthly ranking or week of bars.
 
-## Website wording
+## Website and widget wording for review
 
 | English | Deutsch | Français | Español |
 |---|---|---|---|
@@ -37,12 +37,8 @@ Each bar shows the largest swing ending on that station-local day. The selected 
 | Slack water and maximums for the next 7 days | Stauwasser und maximale Strömung in den nächsten 7 Tagen | Étales et courants maximaux des 7 prochains jours | Estoas y corrientes máximas de los próximos 7 días |
 | Predictions are not observations — conditions vary with weather and river flow. | Dies sind Vorhersagen, keine Messwerte. Wetter und Abfluss der Flüsse beeinflussen die tatsächlichen Bedingungen. | Il s’agit de prévisions et non d’observations. Les conditions varient selon la météo et le débit des cours d’eau. | Son predicciones, no observaciones. Las condiciones varían según el tiempo y el caudal de los ríos. |
 | Language | Sprache | Langue | Idioma |
-| Largest range in the 30-day window | Größter Tidenhub im 30-Tage-Zeitraum | Marnage maximal sur la période de 30 jours | Mayor amplitud de marea del período de 30 días |
-| Range unavailable | Tidenhub nicht verfügbar | Marnage non disponible | Amplitud de marea no disponible |
-| Daily tide ranges | Täglicher Tidenhub | Marnage quotidien | Amplitud de marea diaria |
 | All tide stations | Alle Gezeitenstationen | Toutes les stations de marée | Todas las estaciones de mareas |
 | Time zone | Zeitzone | Fuseau horaire | Zona horaria |
-| Local time | Ortszeit | Heure locale | Hora local |
 | Station facts | Stationsdaten | Fiche de la station | Datos de la estación |
 | Position | Position | Position | Posición |
 | Source | Quelle | Source | Fuente |
@@ -89,10 +85,18 @@ Each bar shows the largest swing ending on that station-local day. The selected 
 | No current stations are available in this language. | In dieser Sprache sind keine Strömungsstationen verfügbar. | Aucune station de courant n’est disponible dans cette langue. | No hay estaciones de corrientes disponibles en este idioma. |
 | View in English | Auf Englisch anzeigen | Afficher en anglais | Ver en inglés |
 | Units | Einheiten | Unités | Unidades |
-| Waxing | Zunehmend | Croissante | Creciente |
-| Waning | Abnehmend | Décroissante | Menguante |
 | Open source marine software and data | Offene Software und Daten für die Schifffahrt | Logiciels libres et données maritimes | Software libre y datos marítimos |
 | Currents API | Strömungs-API | API des courants | API de corrientes |
+| {value}% lit | {value}% beleuchtet | {value} % éclairée | {value}% iluminada |
+| the fortnight's biggest | Größter Tidenhub in 30 Tagen | Marnage maximal sur 30 jours | Mayor amplitud en 30 días |
+| Daily tide ranges | Täglicher Tidenhub | Marnage quotidien | Amplitud de marea diaria |
+| unavailable | nicht verfügbar | indisponible | no disponible |
+| {value} daylight | {value} Tageslicht | {value} de jour | {value} de luz |
+| per hour | pro Stunde | par heure | por hora |
+| hr | h | h | h |
+| live reading | Live-Messwert | mesure en direct | medición en directo |
+| in | in | dans | en |
+| No tide predictions for this period. | Keine Gezeitenvorhersagen für diesen Zeitraum. | Aucune prévision de marée pour cette période. | No hay predicciones de mareas para este periodo. |
 
 ## Verified Slackwater app terms
 
@@ -112,16 +116,45 @@ Each bar shows the largest swing ending on that station-local day. The selected 
 | Today | Heute | Aujourd’hui | Hoy |
 | Tomorrow | Morgen | Demain | Mañana |
 | Not for navigation. | Nicht zur Navigation geeignet. | Non destiné à la navigation. | No usar para la navegación. |
-| low to high | Niedrig- zu Hochwasser | de basse mer à pleine mer | de bajamar a pleamar |
-| high to low | Hoch- zu Niedrigwasser | de pleine mer à basse mer | de pleamar a bajamar |
-| beyond normal here | größer als hier üblich | au-delà de la normale ici | fuera de lo normal aquí |
-| Each bar is one day's biggest swing. | Jeder Balken ist der größte Hub eines Tages. | Chaque barre est le plus grand marnage d’une journée. | Cada barra es la mayor oscilación de un día. |
 | Nearby | In der Nähe | À proximité | Cerca |
 | Cancel | Abbrechen | Annuler | Cancelar |
 | Retry | Erneut versuchen | Réessayer | Reintentar |
 | Show tides | Gezeiten anzeigen | Afficher les marées | Mostrar mareas |
 | Live readings | Live-Messwerte | Lectures en direct | Lecturas en directo |
-| Now | Jetzt | Maintenant | Ahora |
-| Tidal range | Tidenhub | Marnage | Amplitud de marea |
 | Privacy | Datenschutz | Confidentialité | Privacidad |
+| High | Hochwasser | Haute | Pleamar |
+| Low | Niedrigwasser | Basse | Bajamar |
+| Rising | Steigend | Montante | Subiendo |
+| Falling | Fallend | Descendante | Bajando |
+| Now | Jetzt | Maintenant | Ahora |
+| Range | Tidenhub | Marnage | Amplitud |
+| Sun | Sonne | Soleil | Sol |
 | Moon | Mond | Lune | Luna |
+| New Moon | Neumond | Nouvelle lune | Luna nueva |
+| Full Moon | Vollmond | Pleine lune | Luna llena |
+| Waxing Gibbous | Zunehmender Dreiviertelmond | Gibbeuse croissante | Gibosa creciente |
+| Waning Gibbous | Abnehmender Dreiviertelmond | Gibbeuse décroissante | Gibosa menguante |
+| Waxing Crescent | Zunehmende Sichel | Premier croissant | Luna creciente |
+| Waning Crescent | Abnehmende Sichel | Dernier croissant | Luna menguante |
+| First Quarter | Erstes Viertel | Premier quartier | Cuarto creciente |
+| Last Quarter | Letztes Viertel | Dernier quartier | Cuarto menguante |
+| Spring tide | Springtide | Marée de vive-eau | Marea viva |
+| Neap tide | Nipptide | Marée de morte-eau | Marea muerta |
+| Perigean spring tide | Springtide im Perigäum | Marée de vive-eau périgéenne | Marea viva de perigeo |
+| Apogean neap tide | Nipptide im Apogäum | Marée de morte-eau apogéenne | Marea muerta de apogeo |
+| Perigean neap tide | Nipptide im Perigäum | Marée de morte-eau périgéenne | Marea muerta de perigeo |
+| Apogean spring tide | Springtide im Apogäum | Marée de vive-eau apogéenne | Marea viva de apogeo |
+| Perigean tide | Tide im Perigäum | Marée périgéenne | Marea de perigeo |
+| Apogean tide | Tide im Apogäum | Marée apogéenne | Marea de apogeo |
+| Fastest rise | Schnellster Anstieg | Montée la plus rapide | Subida más rápida |
+| Fastest fall | Schnellster Abfall | Descente la plus rapide | Bajada más rápida |
+| Yesterday | Gestern | Hier | Ayer |
+| Fastest rising tide | Schnellster Wasseranstieg | Marée montante la plus rapide | Marea subiendo más rápido |
+| Fastest falling tide | Schnellster Wasserrückgang | Marée descendante la plus rapide | Marea bajando más rápido |
+| Return to now | Zurück zu jetzt | Revenir à maintenant | Volver a ahora |
+| Tide timeline | Gezeitenverlauf | Chronologie des marées | Cronología de mareas |
+| low to high | Niedrig- zu Hochwasser | de basse mer à pleine mer | de bajamar a pleamar |
+| high to low | Hoch- zu Niedrigwasser | de pleine mer à basse mer | de pleamar a bajamar |
+| beyond normal here | größer als hier üblich | au-delà de la normale ici | fuera de lo normal aquí |
+| feet | Fuß | pieds | pies |
+| metres | Meter | mètres | metros |
