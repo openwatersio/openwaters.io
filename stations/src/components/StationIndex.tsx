@@ -1,8 +1,10 @@
+import { words } from '#/lib/words'
+import { messages } from '#/lib/messages'
 import type { ReactNode } from 'react'
 import { kindLabel, stationsLabel } from '#/lib/copy'
 import type { Crumb, PlaceLink, StationRow } from '#/lib/catalogue-server'
 import { UNPLACED } from '#/lib/places'
-import { DEFAULT_LANG, LANGS, localPath, type Lang } from '#/lib/site'
+import { DEFAULT_LANG, languagesFor, localPath, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { Breadcrumb } from './Breadcrumb'
 import { LanguageMenu } from './LanguageMenu'
@@ -103,13 +105,14 @@ export function StationIndex({
 }) {
   const placed = rows.filter((r) => r.region && isPlace(r.region)).length
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
-  const label = name ?? stationsLabel(kind)
+  const directoryPath = path ?? (kind === 'tide' ? '/tides/' : '/currents/')
+  const label = name ?? messages[lang][stationsLabel(kind)]
   const isKindRoot = !name && (path === undefined || path === kindRootPath(kind))
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-4 sm:px-6">
-      <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: kindLabel(kind) }]}>
+      <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: messages[lang][kindLabel(kind)] }]}>
         <SearchBar lang={lang} initial={name ?? ''} />
-        <LanguageMenu lang={lang} path={path ?? (kind === 'tide' ? '/tides/' : '/currents/')} available={LANGS} />
+        <LanguageMenu lang={lang} path={directoryPath} available={languagesFor(directoryPath)} />
       </Breadcrumb>
       <h1 className="mt-8 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
       {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
@@ -117,7 +120,7 @@ export function StationIndex({
       {places.length > 0 && <Places places={places} lang={lang} />}
       {rows.some((r) => r.live) && (
         <p data-live-key className="mt-10 -mb-6 text-sm text-sw-steel">
-          <span aria-hidden="true" className="sw-live" /> Live readings when its tide gauge is reporting
+          <span aria-hidden="true" className="sw-live" /> {words(lang, 'gauge')}
         </p>
       )}
       {/* Water labels a list rather than heading a section: Washington's
@@ -127,7 +130,7 @@ export function StationIndex({
         <ul className="mt-10 space-y-10">
           {group(rows).map(([region, list]) => (
             <li key={region}>
-              <p className="text-sm font-medium uppercase tracking-wider text-sw-leaf">{region}</p>
+              <p className="text-sm font-medium uppercase tracking-wider text-sw-leaf">{region === UNPLACED ? words(lang, 'elsewhere') : region}</p>
               <List rows={list} lang={lang} />
             </li>
           ))}
@@ -137,9 +140,9 @@ export function StationIndex({
           <List rows={rows} lang={lang} />
         </div>
       ) : null}
-      <SlackwaterCta placement="directory-cta" />
-      {isKindRoot && <ForDevelopers kind={kind} />}
-      {sources.length > 0 && <p className="mt-6 text-sm text-sw-steel">{`Sources: ${sources.join(', ')}.`}</p>}
+      <SlackwaterCta lang={lang} placement="directory-cta" />
+      {isKindRoot && <ForDevelopers lang={lang} kind={kind} />}
+      {sources.length > 0 && <p className="mt-6 text-sm text-sw-steel">{`${words(lang, 'sources')}: ${sources.join(', ')}.`}</p>}
     </main>
   )
 }
@@ -161,15 +164,15 @@ export const DEVELOPER_LINKS: Record<Kind, { href: string; label: string }[]> = 
   current: [{ href: '/api/currents/', label: 'Currents API' }],
 }
 
-function ForDevelopers({ kind }: { kind: Kind }) {
+function ForDevelopers({ kind, lang }: { kind: Kind; lang: Lang }) {
   return (
     <section className="mt-10 print:hidden">
-      <h2 className="text-sm font-medium uppercase tracking-wider text-sw-leaf">For developers</h2>
+      <h2 className="text-sm font-medium uppercase tracking-wider text-sw-leaf">{words(lang, 'developers')}</h2>
       <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-        {DEVELOPER_LINKS[kind].map((l) => (
+        {DEVELOPER_LINKS[kind].map((l, i) => (
           <li key={l.href}>
             <a href={l.href} className="text-sw-paper/90 hover:text-sw-leaf">
-              {l.label}
+              {lang === 'en' ? l.label : kind === 'current' ? words(lang, 'currentApi') : words(lang, (['api', 'engine', 'database', 'how'] as const)[i])}
             </a>
           </li>
         ))}
@@ -200,7 +203,7 @@ function Places({ places, lang }: { places: PlaceLink[]; lang: Lang }) {
           <section key={continent} className="mt-10">
             {continent && (
               <h2 className="text-sm font-medium uppercase tracking-wider text-sw-leaf">
-                {continent}
+                {lang === 'en' ? continent : continentName(continent, lang)}
               </h2>
             )}
             <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -209,7 +212,7 @@ function Places({ places, lang }: { places: PlaceLink[]; lang: Lang }) {
                   <a href={localPath(lang, p.href)} className="text-sw-paper/90 hover:text-sw-leaf">
                     {p.name}
                   </a>{' '}
-                  <span className="text-sw-steel">{p.count.toLocaleString()}</span>
+                  <span className="text-sw-steel">{p.count.toLocaleString(lang)}</span>
                 </li>
               ))}
             </ul>
@@ -228,10 +231,18 @@ function List({ rows, lang }: { rows: StationRow[]; lang: Lang }) {
             {r.name}
             {/* Inside the link, so it is part of the link's name. One short element a row: a state's page
                 lists hundreds, against a size budget. */}
-            {r.live && <span data-live role="img" aria-label=", live readings" className="sw-live" />}
+            {r.live && <span data-live role="img" aria-label={lang === 'en' ? ', live readings' : ', ' + words(lang, 'live')} className="sw-live" />}
           </a>
         </li>
       ))}
     </ul>
   )
+}
+
+function continentName(name: string, lang: Lang) {
+  const codes: Record<string, string> = {
+    Europe: '150', 'North America': '003', 'South America': '005', Oceania: '009',
+    Africa: '002', Asia: '142', 'Central America': '013', Caribbean: '029',
+  }
+  return codes[name] ? new Intl.DisplayNames([lang], { type: 'region' }).of(codes[name]) : name
 }

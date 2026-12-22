@@ -1,4 +1,4 @@
-import { APP_STORE_REVIEW, slackwaterUrl } from '../lib/links'
+import { APP_STORE_REVIEW, slackwaterHome, slackwaterUrl } from '../lib/links'
 import { ORIGIN } from '../lib/site'
 import { Wordmark } from './SiteHeader'
 
@@ -18,7 +18,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     title: 'Projects',
     links: [
       ['Apps', site('/apps/')],
-      ['Slackwater', slackwaterUrl('/', PLACEMENT)],
+      ['Slackwater', slackwaterHome('en', PLACEMENT)],
       ['Tides', site('/tides/en/')],
       ['Currents', site('/currents/en/')],
       ['Charts', site('/charts/')],

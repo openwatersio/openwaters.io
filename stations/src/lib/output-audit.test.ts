@@ -1,10 +1,11 @@
+import { LANGS, ORIGIN } from './site'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DEVELOPER_LINKS } from '#/components/StationIndex'
 
 // Reads the build output, so vitest.config.ts skips it until `npm run build`
-// has run. On openwaters.io this Worker owns only /tides/en/*, /currents/en/*
-// and /tides/_app/*; a URL outside them reaches the website's Worker instead.
+// has run. On openwaters.io this Worker owns the published tide and current language folders,
+// /tides/_app/* and /sitemap-index.xml; a URL outside them reaches the website's Worker instead.
 
 const OUT = '.output/public'
 
@@ -55,21 +56,31 @@ describe('rootRelativeRefs', () => {
 })
 
 describe('build output', () => {
-  it('emits nothing outside the three prefixes', () => {
+  it('emits only station files and the root sitemap index', () => {
+    const xml = readFileSync(`${OUT}/sitemap-index.xml`, 'utf8')
+    const files = LANGS.flatMap(lang => ['tides', 'currents'].map(kind => `/${kind}/${lang}/sitemap.xml`))
+    expect([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1])).toEqual(
+      ['/sitemap.xml', ...files].map(path => ORIGIN + path),
+    )
+    for (const file of files) expect(readFileSync(OUT + file, 'utf8')).toContain('<urlset ')
     const top = readdirSync(OUT).sort()
     expect(top.filter((name) => !ASSET_CONFIG.includes(name))).toEqual([
       'currents',
+      'sitemap-index.xml',
       'tides',
     ])
-    expect(readdirSync(`${OUT}/currents`)).toEqual(['en'])
-    expect(readdirSync(`${OUT}/tides`).sort()).toEqual(['_app', 'en'])
+    expect(readdirSync(`${OUT}/currents`).sort()).toEqual([...LANGS].sort())
+    expect(readdirSync(`${OUT}/tides`).sort()).toEqual(['_app', ...LANGS].sort())
   })
 
-  it('refers to nothing outside the three prefixes', () => {
+  it('keeps page links inside the published language folders and shared assets', () => {
     const pages = [
       'tides/en/ca/bc/victoria/index.html',
       'currents/en/ca/bc/dodd-narrows/index.html',
       'tides/en/index.html',
+      'tides/de/de/cuxhaven/index.html',
+      'tides/fr/fr/brest-brittany/index.html',
+      'tides/es/es/santander/index.html',
     ]
     for (const file of pages) {
       const html = readFileSync(`${OUT}/${file}`, 'utf8')
@@ -78,9 +89,19 @@ describe('build output', () => {
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.js'))).toBe(true)
       expect(refs.some((ref) => ref.startsWith('/tides/_app/') && ref.endsWith('.css'))).toBe(true)
       for (const ref of refs.filter((r) => !WEBSITE_LINKS.includes(r))) {
-        expect(ref, file).toMatch(/^\/(tides\/(en|_app)|currents\/en)\//)
+        expect(ref, file).toMatch(/^\/(tides\/(en|de|fr|es|_app)|currents\/(en|de|fr|es))\//)
       }
       expect(html).toContain('<link rel="canonical" href="https://openwaters.io/')
+    }
+  })
+
+  it.each([
+    ['de', 'de/cuxhaven'], ['fr', 'fr/brest-brittany'], ['es', 'es/santander'],
+  ])('links the %s edition and its English counterpart in both directions', (code, path) => {
+    for (const lang of ['en', code]) {
+      const html = readFileSync(`${OUT}/tides/${lang}/${path}/index.html`, 'utf8')
+      expect(html).toContain(`<html lang="${lang}"`)
+      for (const link of ['en', code]) expect(html).toContain(`href="/tides/${link}/${path}/"`)
     }
   })
 

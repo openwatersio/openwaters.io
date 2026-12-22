@@ -1,3 +1,5 @@
+import { words } from '#/lib/words'
+import { messages } from '#/lib/messages'
 // Not a route: the leading `-` keeps the router's file scan off it. The two
 // kinds' splat routes (`tides.$lang.$.tsx`, `currents.$lang.$.tsx`) share
 // everything here.
@@ -11,7 +13,7 @@ import { APP_STORE_ID } from '#/lib/links'
 import type { PassGuide } from '#/lib/passes'
 import { placeHead } from '#/lib/place-head'
 import { kindRoot } from '#/lib/places'
-import { APP_BASE, isLang, localizeLinks, localPath, ORIGIN, pageUrl, SHARE_ORIGIN, type Lang } from '#/lib/site'
+import { APP_BASE, isLang, languagesFor, localizeLinks, localPath, ORIGIN, pageUrl, SHARE_ORIGIN, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { useLiveNow } from '#/lib/use-live-now'
 import stripCss from '#/components/station-strip.css?url'
@@ -51,8 +53,10 @@ export async function loadDirectory(kind: Kind, lang: string, splat: string | un
   const at = raw ? parseInstant(raw) : undefined
   if (at) segments.pop()
   const path = kindRoot(kind) + segments.map((s) => `${s}/`).join('')
-  const hit = await resolvePath({ data: { kind, path } })
+  const hit = await resolvePath({ data: { kind, path, lang } })
   if (!hit) throw notFound()
+  const target = hit.page === 'station' ? hit.station.path : hit.path
+  if (!languagesFor(target).includes(lang)) throw notFound()
   if (hit.page === 'redirect') throw redirect({ href: localPath(lang, hit.path) + (at ? raw : ''), statusCode: 301 })
   if (hit.page === 'place' && at) throw notFound()
   const localized = hit.page === 'station' && hit.guide ? { ...hit, guide: localizeGuide(lang, hit.guide) } : hit
@@ -70,9 +74,12 @@ export function directoryHead(kind: Kind, page: Page | undefined) {
   if (page.page === 'place') return placeHead(kind, page.lang, page.index, page.path)
   const s = page.station
   const canonical = pageUrl(page.lang, s.path)
-  const title = pageTitle(s)
+  const draft = page.lang === 'en' ? undefined : messages[page.lang]
+  const title = draft ? `${s.kind === 'tide' ? draft.tideTitle : draft.currentTitle} – ${s.name}` : pageTitle(s)
   // A pass guide describes the water; without one a CHS page can promise only its identity.
-  const description = page.guide?.description ?? pageDescription(s)
+  const description = draft
+    ? `${s.name}. ${s.source === 'chs' ? draft.chsSummary : s.kind === 'tide' ? draft.tideSummary : draft.currentSummary}`
+    : page.guide?.description ?? pageDescription(s)
   const card = `${ORIGIN}${APP_BASE}og/${kind === 'tide' ? 'tides' : 'currents'}/${s.slug}`
   // The flat share form, not the page's own path: shipped app builds parse
   // only `/<kind>/<slug>[/<instant>]` (`stationLink(from:)` in slackwater-ios).
@@ -93,9 +100,9 @@ export function directoryHead(kind: Kind, page: Page | undefined) {
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:url', content: page.instant ? canonical + page.instant.raw : canonical },
-      { property: 'og:image', content: `${page.instant ? `${card}/${page.instant.raw}.png` : `${card}.png`}?v=${__DATABASE_VERSION__}` },
+      { property: 'og:image', content: `${page.instant ? `${card}/${page.instant.raw}.png` : `${card}.png`}?v=${__DATABASE_VERSION__}${draft ? '&lang=' + page.lang : ''}` },
       // Replaces the root's alt, which describes the app screenshot, not this card.
-      { property: 'og:image:alt', content: ogImageAlt(s) },
+      { property: 'og:image:alt', content: draft ? (s.source === 'chs' ? s.name : words(page.lang, 'chart') + ' · ' + s.name) : ogImageAlt(s) },
       // An empty override suppresses the inherited App Store banner on Beta-only pages.
       { name: 'apple-itunes-app', content: requiresBeta(s.legacyId ?? s.id) || (s.kind === 'tide' && WEB_ONLY_TIDE_SLUGS.includes(s.slug)) ? '' : `app-id=${APP_STORE_ID}, app-argument=${opens}` },
     ],
@@ -105,6 +112,7 @@ export function directoryHead(kind: Kind, page: Page | undefined) {
       ? {}
       : {
           scripts: [
+            ...(draft ? [{ '@context': 'https://schema.org', '@type': 'WebPage', url: canonical, name: title, description, inLanguage: page.lang }] : []),
             ...stationJsonLd(s, page.lang, page.crumbs),
             ...(page.guide?.faq.length ? [faqJsonLd(page.guide.faq)] : []),
           ].map((json) => ({
@@ -161,6 +169,10 @@ export function Directory({ kind, page }: { kind: Kind; page: Page }) {
  */
 function Subtitle({ kind, lang, index }: { kind: Kind; lang: Lang; index: PlaceIndex }) {
   const { count, other } = index
+  if (lang !== 'en') {
+    if (!count) return <p>{words(lang, 'none')} <a className="underline" href={localPath('en', kindRoot(kind))}>{words(lang, 'english')}</a></p>
+    return <p>{messages[lang]['Tide stations']} · {count.toLocaleString(lang)}</p>
+  }
   const noun = (k: Kind, n: number) => `${n.toLocaleString()} ${k === 'tide' ? 'tide' : 'current'} ${n === 1 ? 'station' : 'stations'}`
   return (
     <p>

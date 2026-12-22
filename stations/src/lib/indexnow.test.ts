@@ -4,8 +4,9 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildSitemaps } from './sitemap'
-import { BATCH, BUILT_SITEMAPS, changedUrls, HOST, INDEXNOW_KEY, payloads, SITEMAPS, sitemapUrls } from './indexnow'
+import { LANGS } from './site'
+import { buildSitemaps, sitemapIndex } from './sitemap'
+import { BATCH, BUILT_SITEMAPS, changedUrls, HOST, INDEXNOW_KEY, payloads, SITEMAPS, sitemapUrls, stationSitemaps } from './indexnow'
 
 describe('changedUrls', () => {
   const live = ['https://openwaters.io/tides/en/a/', 'https://openwaters.io/tides/en/b/']
@@ -42,10 +43,10 @@ describe('tools/indexnow.mjs', () => {
 
 describe('BUILT_SITEMAPS', () => {
   it('names the build output file served at each live sitemap', () => {
-    expect(BUILT_SITEMAPS).toEqual(['.output/public/tides/en/sitemap.xml', '.output/public/currents/en/sitemap.xml'])
+    expect(BUILT_SITEMAPS).toEqual(LANGS.flatMap(lang => ['tides', 'currents'].map(kind => `.output/public/${kind}/${lang}/sitemap.xml`)))
     expect(SITEMAPS.map((url) => new URL(url).pathname)).toEqual(BUILT_SITEMAPS.map((p) => p.slice('.output/public'.length)))
     // vite.config.ts writes each buildSitemaps file to public/, which the build copies to .output/public.
-    expect(Object.keys(buildSitemaps('en', [], [], () => '')).map((name) => `.output/public/${name}`)).toEqual(BUILT_SITEMAPS)
+    expect(LANGS.flatMap(lang => Object.keys(buildSitemaps(lang, [], [], () => ''))).map((name) => `.output/public/${name}`)).toEqual(BUILT_SITEMAPS)
   })
 })
 
@@ -101,4 +102,12 @@ describe('sitemapUrls', () => {
   ])('refuses %s', (_, xml, error) => {
     expect(() => sitemapUrls(xml, sitemap)).toThrow(error)
   })
+})
+
+it('reads only complete station sitemap pairs from the live index', () => {
+  const files = ['tides/en/sitemap.xml', 'currents/en/sitemap.xml', 'tides/fr/sitemap.xml', 'currents/fr/sitemap.xml']
+  expect(stationSitemaps(sitemapIndex(files))).toEqual(files.map(file => 'https://openwaters.io/' + file))
+  expect(() => stationSitemaps(sitemapIndex(files.slice(0, -1)))).toThrow('Missing sitemap')
+  expect(() => stationSitemaps('<html>')).toThrow('Incomplete')
+  expect(() => stationSitemaps(sitemapIndex([...files, 'ais/sitemap.xml']))).toThrow('Unexpected')
 })

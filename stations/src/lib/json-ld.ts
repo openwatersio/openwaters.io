@@ -157,7 +157,7 @@ export function placeJsonLd(
   const url = pageUrl(lang, path)
   const crumbs = page.crumbs.map((c) => ({ ...c, href: localPath(lang, c.href) }))
   const links = page.links.map((l) => ({ ...l, href: localPath(lang, l.href) }))
-  return [collectionJsonLd(page.title, url, links), breadcrumbs(crumbs, page.name, url)]
+  return [{ ...collectionJsonLd(page.title, url, links), inLanguage: lang }, breadcrumbs(crumbs, page.name, url)]
 }
 
 /** A page whose body is a list of links, given as public paths. No breadcrumbs: a trail is marked up only where the page draws one. */

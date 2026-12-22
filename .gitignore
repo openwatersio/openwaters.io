@@ -43,9 +43,10 @@ gateway/worker-configuration.d.ts
 # stations worker build output and generated files
 stations/.output/
 stations/.wrangler/
-stations/public/tides/en/sitemap.xml
-stations/public/currents/en/sitemap.xml
+stations/public/tides/*/sitemap.xml
+stations/public/currents/*/sitemap.xml
 stations/public/tides/_app/stations.json
+stations/public/sitemap-index.xml
 stations/public/_headers
 stations/public/_redirects
 stations/src/routeTree.gen.ts

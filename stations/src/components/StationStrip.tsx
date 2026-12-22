@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useMemo, useCallback, useEffect, useRef } from 'react'
 import { CurrentScrubber, LIVE_FRESH_MS, TideScrubber } from '@slackwater/react'
 import { SLACK_KNOTS } from '#/lib/predict'
 import type { Readings } from '#/lib/readings'
 import type { Station } from '#/lib/station'
 
-/**
- * The clock and calendar language of every strip. Fixed rather than the
- * reader's, because the server render and the hydrating browser must format
- * the same moment the same way, and the rest of the page speaks en-US.
- */
-export const STRIP_LOCALE = 'en-US'
+import { locales } from '#/lib/messages'
+import type { Lang } from '#/lib/site'
+import { metricTide, metres } from '#/lib/tide-display'
+import { words } from '#/lib/words'
 
 /**
  * How far the strip reaches either side of the station-local start of the
@@ -20,6 +18,7 @@ export const STRIP_BEFORE_HOURS = 96
 export const STRIP_AFTER_HOURS = 180
 
 interface Props {
+  lang?: Lang
   station: Station
   readings: Readings
   /**
@@ -58,7 +57,7 @@ interface Props {
 }
 
 /** A station's strip: `@slackwater/react`'s tide or current strip, fed the site's own numbers. */
-export function StationStrip({ station, readings, live, liveReach, bounded, now, selected, onMove, onNow, onReading }: Props) {
+export function StationStrip({ lang = 'en', station, readings, live, liveReach, bounded, now, selected, onMove, onNow, onReading }: Props) {
   const opened = useRef(false)
   const move = useRef(onMove)
   move.current = onMove
@@ -85,14 +84,19 @@ export function StationStrip({ station, readings, live, liveReach, bounded, now,
     timezone: station.timezone,
     latitude: station.latitude,
     longitude: station.longitude,
-    locale: STRIP_LOCALE,
+    locale: locales[lang],
     bounded,
     now,
     selected,
     onSelect,
     onNow,
   }
-  if (readings.kind === 'tide') {
+  const metric = metricTide(station, lang)
+  const data = useMemo(() => metric && readings.kind === 'tide'
+    ? { ...readings, timeline: readings.timeline.map(metres), extremes: readings.extremes.map(metres) }
+    : readings, [metric, readings])
+  const gauge = useMemo(() => metric ? live?.map(metres) : live, [metric, live])
+  if (data.kind === 'tide') {
     // Feet above chart datum: the site's corpus converts at build time and
     // `iwls.ts` converts DFO's metres on arrival. Every bundled tide station
     // names a chart datum (`catalogue.test.ts` checks), so this marks 0 for
@@ -100,14 +104,14 @@ export function StationStrip({ station, readings, live, liveReach, bounded, now,
     const chartDatum = station.source === 'chs' || Boolean(station.chartDatum)
     return (
       <>
-        <TideScrubber {...common} timeline={readings.timeline} extremes={readings.extremes} live={live} liveReach={liveReach} units="feet" chartDatum={chartDatum} />
-        {drawsLive(live, now) && <LiveLegend />}
+        <TideScrubber {...common} timeline={data.timeline} extremes={data.extremes} live={gauge} liveReach={liveReach} units={metric ? 'meters' : 'feet'} chartDatum={chartDatum} />
+        {drawsLive(live, now) && <LiveLegend lang={lang} />}
       </>
     )
   }
   const directions = station.source === 'bundled' ? { flood: station.floodDirection, ebb: station.ebbDirection } : undefined
   return (
-    <CurrentScrubber {...common} timeline={readings.timeline} events={readings.events} directions={directions} threshold={SLACK_KNOTS} />
+    <CurrentScrubber {...common} timeline={data.timeline} events={data.events} directions={directions} threshold={SLACK_KNOTS} />
   )
 }
 
@@ -121,12 +125,12 @@ export const drawsLive = (live: { time: Date }[] | undefined, now: number | unde
   Boolean(live?.some((p, i) => i > 0 && p.time.getTime() - live[i - 1].time.getTime() <= LIVE_FRESH_MS))
 
 /** What the reading dot's two colours mean, named once under the strip. */
-function LiveLegend() {
+function LiveLegend({ lang }: { lang: Lang }) {
   const dot = 'mr-1.5 inline-block size-2.5 rounded-full'
   return (
     <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-sw-steel">
-      <span><span aria-hidden="true" data-legend="live" className={dot} style={{ background: 'var(--sw-paper, #fcfcfc)' }} /><span>Live readings</span></span>
-      <span><span aria-hidden="true" data-legend="predictions" className={dot} style={{ background: 'var(--sw-graph-line, #38bdf8)' }} /><span>Predictions</span></span>
+      <span><span aria-hidden="true" data-legend="live" className={dot} style={{ background: 'var(--sw-paper, #fcfcfc)' }} /><span>{words(lang, 'live')}</span></span>
+      <span><span aria-hidden="true" data-legend="predictions" className={dot} style={{ background: 'var(--sw-graph-line, #38bdf8)' }} /><span>{lang === 'en' ? 'Predictions' : words(lang, 'predicted')}</span></span>
     </p>
   )
 }

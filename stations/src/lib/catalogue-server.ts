@@ -1,9 +1,11 @@
+import { isLang, languagesFor, type Lang } from './site'
+import { messages } from './messages'
 import { createServerFn } from '@tanstack/react-start'
 import { kindLabel } from './copy'
 import { index, memoByKind, moved, stationsOfKind, trees, locate } from './resolve'
 import { bearing, distanceNm, nearby } from './nearby'
 import { PASS_GUIDES, type PassGuide } from './passes'
-import { kindRoot, parentPath, type Place } from './places'
+import { kindRoot, parentPath, placeTree, type Place } from './places'
 import type { Kind, Station } from './station'
 import { stillwellGauge } from './stillwell'
 
@@ -93,16 +95,32 @@ export interface PlaceIndex {
   count: number
 }
 
+function byEdition<T>(build: (kind: Kind, lang: Lang) => T) {
+  const cache = new Map<Lang, (kind: Kind) => T>()
+  return (kind: Kind, lang: Lang = 'en') => {
+    let get = cache.get(lang)
+    if (!get) {
+      get = memoByKind(kind => build(kind, lang))
+      cache.set(lang, get)
+    }
+    return get(kind)
+  }
+}
+
+const editionStations = byEdition((kind, lang) => lang === 'en' ? stationsOfKind(kind)
+  : stationsOfKind(kind).filter(s => languagesFor(s.path).includes(lang)))
+const editionTree = byEdition((kind, lang) => lang === 'en' ? trees(kind) : placeTree(editionStations(kind, lang), lang))
+
 /** Each place page's stations and child places, grouped once rather than filtered per page. */
-const children = memoByKind((kind) => {
+const children = byEdition((kind, lang) => {
   const out = new Map<string, { places: Place[]; stations: Station[] }>()
   const at = (path: string) => {
     let held = out.get(path)
     if (!held) out.set(path, (held = { places: [], stations: [] }))
     return held
   }
-  for (const p of trees(kind).values()) at(p.up).places.push(p)
-  for (const s of stationsOfKind(kind)) at(parentPath(s.path)).stations.push(s)
+  for (const p of editionTree(kind, lang).values()) at(p.up).places.push(p)
+  for (const s of editionStations(kind, lang)) at(parentPath(s.path)).stations.push(s)
   return out
 })
 
@@ -118,9 +136,9 @@ const sourceOf = (s: Station) =>
   s.source === 'chs' ? 'Canadian Hydrographic Service' : s.kind === 'tide' ? s.publisher || undefined : NOAA
 
 /** Each place page's publishers by station count, the kind's index included, tallied once. */
-const sources = memoByKind((kind) => {
+const sources = byEdition((kind, lang) => {
   const out = new Map<string, Map<string, number>>()
-  for (const s of stationsOfKind(kind)) {
+  for (const s of editionStations(kind, lang)) {
     const source = sourceOf(s)
     if (!source) continue
     for (let p = parentPath(s.path); p.length >= kindRoot(kind).length; p = parentPath(p)) {
@@ -135,11 +153,11 @@ const sources = memoByKind((kind) => {
 const otherKind = (kind: Kind): Kind => (kind === 'tide' ? 'current' : 'tide')
 
 /** The pages above `path`, from the kind's index down to its parent. */
-function crumbs(kind: Kind, path: string): Crumb[] {
-  const tree = trees(kind)
+function crumbs(kind: Kind, path: string, lang: Lang): Crumb[] {
+  const tree = editionTree(kind, lang)
   const out: Crumb[] = []
   for (let p = parentPath(path); tree.has(p); p = parentPath(p)) out.unshift({ href: p, label: tree.get(p)!.name })
-  return [{ href: kindRoot(kind), label: kindLabel(kind) }, ...out]
+  return [{ href: kindRoot(kind), label: messages[lang][kindLabel(kind)] }, ...out]
 }
 
 /**
@@ -155,18 +173,18 @@ function crumbs(kind: Kind, path: string): Crumb[] {
  * `undefined` for a path that is no place, so the route can 404 rather than
  * render an empty page for any URL that parses.
  */
-function placeIndex(kind: Kind, path: string): PlaceIndex | undefined {
+function placeIndex(kind: Kind, path: string, lang: Lang): PlaceIndex | undefined {
   const root = path === kindRoot(kind)
-  const place = trees(kind).get(path)
+  const place = editionTree(kind, lang).get(path)
   if (!root && !place) return undefined
-  const below = children(kind).get(path) ?? { places: [], stations: [] }
+  const below = children(kind, lang).get(path) ?? { places: [], stations: [] }
   const subdivision = place && place.up !== kindRoot(kind)
-  const trail = place ? crumbs(kind, path) : []
-  const tally = sources(kind).get(path) ?? new Map<string, number>()
+  const trail = place ? crumbs(kind, path, lang) : []
+  const tally = sources(kind, lang).get(path) ?? new Map<string, number>()
   const there = kindRoot(otherKind(kind)) + path.slice(kindRoot(kind).length)
-  const other = root ? undefined : trees(otherKind(kind)).get(there)
+  const other = root ? undefined : editionTree(otherKind(kind), lang).get(there)
   const elsewhere = root
-    ? { href: kindRoot(otherKind(kind)), count: stationsOfKind(otherKind(kind)).length }
+    ? { href: kindRoot(otherKind(kind)), count: editionStations(otherKind(kind), lang).length }
     : other && { href: other.path, count: other.count }
   return {
     ...(place ? { name: place.name, title: place.title } : {}),
@@ -182,7 +200,7 @@ function placeIndex(kind: Kind, path: string): PlaceIndex | undefined {
     // contradiction rather than a heading. `area` is dropped there for that
     // reason; `region` is the water and stays.
     rows: below.stations.map((s) => marked((subdivision ? toRow : toAreaRow)(s), s)).sort(byName),
-    count: root ? stationsOfKind(kind).length : place!.count,
+    count: root ? editionStations(kind, lang).length : place!.count,
   }
 }
 
@@ -200,7 +218,7 @@ function placeIndex(kind: Kind, path: string): PlaceIndex | undefined {
  * into a fresh array and ranking it for every page is what once broke the
  * prerender.
  */
-const neighbours = (station: Station) => nearby(station, stationsOfKind(station.kind))
+const neighbours = (station: Station, lang: Lang) => nearby(station, editionStations(station.kind, lang))
 
 /**
  * A neighbour carries its position and its leg from the page's station.
@@ -218,8 +236,8 @@ export interface NearbyRow extends StationRow {
   bearing: number
 }
 
-function nearbyRows(station: Station): NearbyRow[] {
-  return neighbours(station).map((s) => ({
+function nearbyRows(station: Station, lang: Lang): NearbyRow[] {
+  return neighbours(station, lang).map((s) => ({
     ...toRow(s),
     latitude: s.latitude,
     longitude: s.longitude,
@@ -246,16 +264,17 @@ export type Resolved =
  * slug is never two letters, so it cannot be read as a country.
  */
 export const resolvePath = createServerFn({ method: 'GET' })
-  .validator((data: { kind: Kind; path: string }) => data)
-  .handler(({ data: { kind, path } }): Resolved | undefined => {
+  .validator((data: { kind: Kind; path: string; lang?: Lang }) => data)
+  .handler(({ data: { kind, path, lang = 'en' } }): Resolved | undefined => {
+    if (!isLang(lang)) return undefined
     const hit = locate(kind, path)
     if (hit?.page === 'station') {
       const station = hit.station
       const guide = PASS_GUIDES.get(station.legacyId ?? station.id)
-      return { page: 'station', station, nearby: nearbyRows(station), crumbs: crumbs(kind, path), ...(guide ? { guide } : {}) }
+      return { page: 'station', station, nearby: nearbyRows(station, lang), crumbs: crumbs(kind, path, lang), ...(guide ? { guide } : {}) }
     }
     if (hit?.page === 'place') {
-      const place = placeIndex(kind, path)
+      const place = placeIndex(kind, path, lang)
       return place ? { page: 'place', path, index: place } : undefined
     }
     return hit

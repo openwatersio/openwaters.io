@@ -1,9 +1,11 @@
+import { words } from '#/lib/words'
+import { messages } from '#/lib/messages'
 import { HeadContent, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { APP_STORE_ID, slackwaterUrl } from '#/lib/links'
-import { APP_BASE, DEFAULT_LANG, INDEXABLE, localPath, ORIGIN } from '#/lib/site'
+import { APP_BASE, DEFAULT_LANG, INDEXABLE, localPath, ORIGIN, splitLocalPath } from '#/lib/site'
 import { Analytics } from '#/components/Analytics'
 import { SiteFooter } from '#/components/SiteFooter'
-import { SiteHeader } from '#/components/SiteHeader'
+import { SiteHeader, Wordmark } from '#/components/SiteHeader'
 import appCss from '../styles.css?url'
 
 export const SITE_TITLE = 'Tide and current predictions — Open Waters'
@@ -78,15 +80,29 @@ function NotFound() {
 
 export function RootDocument({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
+  const lang = splitLocalPath(pathname)?.lang ?? DEFAULT_LANG
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>
       <body className="bg-sw-page text-sw-foam font-sans antialiased">
-        <SiteHeader pathname={pathname} />
+        {lang === 'en' ? <SiteHeader pathname={pathname} /> : (
+          <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+            <Wordmark />
+            <nav className="flex gap-3">
+              <a href={localPath(lang, '/tides/')} aria-current={pathname.startsWith('/tides/') ? 'page' : undefined}>{messages[lang].Tides}</a>
+              <a href={localPath(lang, '/currents/')} aria-current={pathname.startsWith('/currents/') ? 'page' : undefined}>{messages[lang].Currents}</a>
+            </nav>
+          </header>
+        )}
         {children}
-        <SiteFooter />
+        {lang === 'en' ? <SiteFooter /> : (
+          <footer className="mx-auto max-w-5xl space-y-3 px-5 py-8 text-sm text-sw-steel">
+            <p>{messages[lang]['Predictions are not observations — conditions vary with weather and river flow.']} <strong>{messages[lang]['Not for navigation.']}</strong></p>
+            <a href={ORIGIN + '/privacy/'}>{words(lang, 'privacy')}</a> · © Open Water Software, LLC
+          </footer>
+        )}
         <Analytics />
         <Scripts />
       </body>

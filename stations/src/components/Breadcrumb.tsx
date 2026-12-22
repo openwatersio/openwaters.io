@@ -1,3 +1,4 @@
+import { words } from '#/lib/words'
 import type { ReactNode } from 'react'
 import type { Crumb } from '#/lib/catalogue-server'
 import { localPath, type Lang } from '#/lib/site'
@@ -23,7 +24,7 @@ export function Breadcrumb({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-sw-steel/20 pb-3 sm:gap-x-4 print:hidden">
-      <nav aria-label="Breadcrumb" className="min-w-0 flex-1 text-sm text-sw-steel sm:flex-none">
+      <nav aria-label={words(lang, 'crumb')} className="min-w-0 flex-1 text-sm text-sw-steel sm:flex-none">
         <ol className="flex flex-wrap gap-x-2">
           {trail.map((c, i) => (
             <li key={c.href} className="contents">
