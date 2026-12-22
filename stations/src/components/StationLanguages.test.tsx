@@ -10,6 +10,29 @@ vi.mock('@tanstack/react-start', () => {
   return { createServerFn: () => builder }
 })
 
+const slackwater = {
+  en: 'https://slackwater.xyz/?lang=en&amp;',
+  de: 'https://slackwater.xyz/lang/de/?',
+  fr: 'https://slackwater.xyz/lang/fr-CA/?',
+  es: 'https://slackwater.xyz/lang/es-ES/?',
+}
+
+function expectLanding(html: string, lang: keyof typeof slackwater, placement: string) {
+  expect(html).toContain(`href="${slackwater[lang]}utm_source=openwaters.io&amp;utm_medium=referral&amp;utm_content=${placement}"`)
+}
+
+it.each(['en', 'de', 'fr', 'es'] as const)('links the %s current finder and station to Slackwater in that language', async lang => {
+  const root = await resolvePath({ data: { kind: 'current', path: '/currents/', lang } })
+  if (root?.page !== 'place') throw Error('missing finder')
+  expectLanding(renderToStaticMarkup(<StationIndex lang={lang} kind="current" {...root.index} />), lang, 'directory-cta')
+
+  // Current stations only publish in English today. Exercise the shared rendering path for future translations.
+  const station = loadCatalogue().find(s => s.kind === 'current' && s.source === 'bundled')!
+  const page = await resolvePath({ data: { kind: 'current', path: station.path, lang: 'en' } })
+  if (page?.page !== 'station') throw Error(station.path)
+  expectLanding(renderToStaticMarkup(<StationPage {...page} lang={lang} now={new Date('2026-12-22T12:00Z')} />), lang, 'station-app')
+})
+
 const catalogue = loadCatalogue().filter(s => s.kind === 'tide')
 
 it.each([
@@ -22,6 +45,7 @@ it.each([
   const expected = catalogue.filter(s => eligible.test(s.path))
   expect(root.index.count).toBe(expected.length)
   const finder = renderToStaticMarkup(<StationIndex lang={lang} kind="tide" {...root.index} />)
+  expectLanding(finder, lang, 'directory-cta')
   expect(finder).toContain(heading)
   expect(finder).toContain(`href="/tides/${lang}/${country}/"`)
   const found = new Set<string>()
@@ -38,6 +62,7 @@ it.each([
   if (page?.page !== 'station') throw Error(sample.path)
   for (const row of page.nearby) expect(row.path).toMatch(eligible)
   const html = renderToStaticMarkup(<StationPage {...page} lang={lang} now={new Date('2026-12-22T12:00Z')} />)
+  expectLanding(html, lang, 'station-app')
   expect(html).toContain(warning)
   expect(html).toContain(sample.name.replaceAll('&', '&amp;').replaceAll("'", '&#x27;'))
 })

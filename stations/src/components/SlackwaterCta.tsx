@@ -1,7 +1,7 @@
 import type { Lang } from '#/lib/site'
 import { words } from '#/lib/words'
 import { requiresBeta, WEB_ONLY_TIDE_SLUGS } from '#/lib/copy'
-import { APP_STORE, slackwaterUrl, TESTFLIGHT_BETA } from '#/lib/links'
+import { APP_STORE, slackwaterHome, TESTFLIGHT_BETA } from '#/lib/links'
 import { APP_BASE } from '#/lib/site'
 import type { Station } from '#/lib/station'
 
@@ -47,7 +47,7 @@ export function SlackwaterCta({ station, placement, lang = 'en' }: { lang?: Lang
             </a>
           )}
           <a
-            href={slackwaterUrl('/', placement)}
+            href={slackwaterHome(lang, placement)}
             className="whitespace-nowrap font-medium text-white underline underline-offset-4 transition hover:text-sw-sunrise"
           >
             Slackwater
