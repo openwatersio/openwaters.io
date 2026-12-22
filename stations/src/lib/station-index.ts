@@ -1,3 +1,4 @@
+import { placeTree } from './places'
 import { localPath, ORIGIN } from './site'
 import { hasPredictions, type Kind, type Station } from './station'
 
@@ -38,6 +39,8 @@ export interface StationIndex {
    * A handful of strings serve every station, so listing them per station would multiply the file.
    */
   attributions: string[]
+  /** English directory paths and their display names, shared by all stations in the same place. */
+  directories: Record<string, string>
   stations: IndexedStation[]
 }
 
@@ -80,6 +83,12 @@ export function buildStationIndex(stations: Station[], attributionOf: (id: strin
     longitude: round(s.longitude),
     attribution: noticeOf(s),
   }))
-  const index: StationIndex = { origin: ORIGIN, license: LICENSE, attributions, stations: listed }
+  const directories: Record<string, string> = {}
+  for (const kind of ['tide', 'current'] as const) {
+    for (const place of placeTree(stations.filter((s) => s.kind === kind)).values()) {
+      directories[localPath('en', place.path)] = place.name
+    }
+  }
+  const index: StationIndex = { origin: ORIGIN, license: LICENSE, attributions, directories, stations: listed }
   return `${JSON.stringify(index)}\n`
 }

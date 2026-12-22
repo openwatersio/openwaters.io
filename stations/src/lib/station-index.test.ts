@@ -47,6 +47,14 @@ describe('buildStationIndex', () => {
     }
   })
 
+  it('names the directory above every station using its public path', () => {
+    expect(index.directories['/currents/en/us/wa/']).toBe('Washington')
+    expect(index.directories['/currents/en/us/ca/']).toBe('California')
+    expect(index.directories['/tides/en/za/']).toBe('South Africa')
+    const parents = new Set(index.stations.map(s => s.path.replace(/[^/]+\/$/, '')))
+    for (const path of parents) expect(index.directories[path], path).toBeTruthy()
+  })
+
   it('names its origin, so a consumer can build absolute links', () => {
     expect(index.origin).toBe('https://openwaters.io')
     expect(index.stations.every((s) => /^\/(tides|currents)\/en\//.test(s.path))).toBe(true)
