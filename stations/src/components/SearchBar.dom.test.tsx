@@ -38,9 +38,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function mount(initial = 'Boston') {
+async function mount(initial = 'Boston', lang: 'en' | 'fr' | 'de' | 'es' = 'en') {
   root = createRoot(container)
-  await act(async () => root!.render(<SearchBar lang="en" initial={initial} />))
+  await act(async () => root!.render(<SearchBar lang={lang} initial={initial} />))
   return container.querySelector('input') as HTMLInputElement
 }
 async function type(input: HTMLInputElement, value: string) {
@@ -53,13 +53,28 @@ async function type(input: HTMLInputElement, value: string) {
 const geolocation = (impl: (ok: (p: unknown) => void, fail: () => void) => void) =>
   vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: impl } })
 
+const locationButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="Use my location"]')!
+
 describe('SearchBar', () => {
   it('renders a labelled input holding the initial value and a location button', async () => {
     const input = await mount('Boston')
     expect(input.value).toBe('Boston')
     expect(container.querySelector('[role="search"]')).not.toBeNull()
     expect(container.querySelector('label')?.textContent).toBe('Search stations')
-    expect(container.textContent).toContain('Use my location')
+    expect(locationButton().textContent).toBe('')
+    expect(locationButton().title).toBe('Use my location')
+  })
+
+  it.each([
+    ['de', 'Meinen Standort verwenden'],
+    ['fr', 'Utiliser ma position'],
+    ['es', 'Usar mi ubicación'],
+  ] as const)('renders an icon with a localized name in %s', async (lang, name) => {
+    await mount('', lang)
+    const html = container.innerHTML
+    expect(html).toContain(`aria-label="${name}"`)
+    expect(html).toContain(`title="${name}"`)
+    expect(html).not.toContain(`>${name}<`)
   })
 
   it('loads the index once and lists matching tide and current stations on typing', async () => {
@@ -83,7 +98,7 @@ describe('SearchBar', () => {
   it('fills the bar with the nearest place and lists nearby stations in nm', async () => {
     geolocation((ok) => ok({ coords: { latitude: 48.42, longitude: -123.37 } }))
     await mount()
-    const button = [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Use my location'))!
+    const button = locationButton()
     await act(async () => button.click())
     await act(async () => {})
     expect((container.querySelector('input') as HTMLInputElement).value).toBe('CA / BC')
@@ -94,7 +109,7 @@ describe('SearchBar', () => {
   it('says so when the location cannot be found', async () => {
     geolocation((_ok, fail) => fail())
     await mount()
-    const button = [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Use my location'))!
+    const button = locationButton()
     await act(async () => button.click())
     expect(container.textContent).toContain('Could not find your location. Search by station name instead.')
   })
@@ -178,15 +193,15 @@ describe('SearchBar', () => {
     expect(container.querySelectorAll('a')).toHaveLength(0)
   })
 
-  it('collapses the location button to a labelled icon once the reader has used it', async () => {
+  it('keeps the same labelled location icon before and after a successful request', async () => {
     geolocation((ok) => ok({ coords: { latitude: 48.42, longitude: -123.37 } }))
     await mount()
-    const before = [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Use my location'))!
-    expect(before.getAttribute('aria-label')).toBeNull()
+    const before = locationButton()
+    expect(before.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
     await act(async () => before.click())
     await act(async () => {})
-    const after = container.querySelector('button[aria-label="Use my location"]') as HTMLButtonElement
-    expect(after).not.toBeNull()
+    const after = locationButton()
+    expect(after).toBe(before)
     expect(after.title).toBe('Use my location')
     expect(after.textContent).toBe('')
     expect(after.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
@@ -200,9 +215,10 @@ describe('SearchBar', () => {
   it('stays labelled while the position has not arrived or was refused', async () => {
     geolocation((_ok, fail) => fail())
     await mount()
-    const button = [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Use my location'))!
+    const button = locationButton()
     await act(async () => button.click())
-    expect(container.textContent).toContain('Use my location')
+    expect(locationButton().textContent).toBe('')
+    expect(locationButton().title).toBe('Use my location')
   })
 
   it('exposes the results list to the input and labels each group', async () => {
