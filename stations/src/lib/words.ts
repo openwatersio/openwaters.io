@@ -1,6 +1,13 @@
 import type { Lang } from './site'
 
 const copy = {
+  risingRange: ["low to high", "Niedrig- zu Hochwasser", "de basse mer à pleine mer", "de bajamar a pleamar"],
+  fallingRange: ["high to low", "Hoch- zu Niedrigwasser", "de pleine mer à basse mer", "de pleamar a bajamar"],
+  exceptionalRange: ["beyond normal here", "größer als hier üblich", "au-delà de la normale ici", "fuera de lo normal aquí"],
+  bars: ["Each bar is one day's biggest swing.", "Jeder Balken ist der größte Hub eines Tages.", "Chaque barre est le plus grand marnage d’une journée.", "Cada barra es la mayor oscilación de un día."],
+  largestRange: ["Largest range in the 30-day window", "Größter Tidenhub im 30-Tage-Zeitraum", "Marnage maximal sur la période de 30 jours", "Mayor amplitud de marea del período de 30 días"],
+  missingRange: ["Range unavailable", "Tidenhub nicht verfügbar", "Marnage non disponible", "Amplitud de marea no disponible"],
+  dailyRanges: ["Daily tide ranges", "Täglicher Tidenhub", "Marnage quotidien", "Amplitud de marea diaria"],
   near: ["Nearby", "In der Nähe", "À proximité", "Cerca"],
   all: ["All tide stations", "Alle Gezeitenstationen", "Toutes les stations de marée", "Todas las estaciones de mareas"],
   time: ["Time zone", "Zeitzone", "Fuseau horaire", "Zona horaria"],

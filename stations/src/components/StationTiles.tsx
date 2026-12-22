@@ -132,24 +132,7 @@ interface Props {
 
 type Ranked = { around: number; strip?: StripTurns; fortnight: ReturnType<typeof fortnightOf> }
 
-/**
- * `@slackwater/react`'s summary tiles under the strip, as in the app: the
- * station's own number, Range or Next max, beside the Moon and the Sun, read
- * at the strip's moment. A page with no moment yet, the server render of a
- * station's own page, reads nothing until the browser opens the strip.
- *
- * A computed station's number is ranked against its month (`rankedAround`)
- * in the browser only, once the strip's moment has held still a second: a month of turns
- * is too much to compute for every shared link the Worker renders, or during
- * the strip's opening glide or a drag. Until then the number reads unranked,
- * as a CHS-only day's always does.
- */
-export function StationTiles({ station, readings, moment, initial }: Props) {
-  // `StationStrip` reports only once it has the reader's clock or a shared
-  // moment, so every moment here may seed the month. A strip whose window
-  // can't reach the reader's clock never reports a clamped moment: it is
-  // remounted on the reader's own day first (`stripAnchor` in `StationPage`).
-  const time = useSyncExternalStore(moment.subscribe, moment.get, () => initial)
+export function useRanking(station: Station, readings: Readings, time?: number) {
   const tz = station.timezone
   const computed = station.source === 'bundled' ? station : undefined
   const strip = useMemo(() => stripTurns(readings), [readings])
@@ -185,6 +168,29 @@ export function StationTiles({ station, readings, moment, initial }: Props) {
     ranked && ranked.strip === strip && rankedAround(ranked.around, time, tz) === ranked.around
       ? ranked.fortnight
       : undefined
+  return { computed, strip, fortnight }
+}
+
+/**
+ * `@slackwater/react`'s summary tiles under the strip, as in the app: the
+ * station's own number, Range or Next max, beside the Moon and the Sun, read
+ * at the strip's moment. A page with no moment yet, the server render of a
+ * station's own page, reads nothing until the browser opens the strip.
+ *
+ * A computed station's number is ranked against its month (`rankedAround`)
+ * in the browser only, once the strip's moment has held still a second: a month of turns
+ * is too much to compute for every shared link the Worker renders, or during
+ * the strip's opening glide or a drag. Until then the number reads unranked,
+ * as a CHS-only day's always does.
+ */
+export function StationTiles({ station, readings, moment, initial }: Props) {
+  // `StationStrip` reports only once it has the reader's clock or a shared
+  // moment, so every moment here may seed the month. A strip whose window
+  // can't reach the reader's clock never reports a clamped moment: it is
+  // remounted on the reader's own day first (`stripAnchor` in `StationPage`).
+  const time = useSyncExternalStore(moment.subscribe, moment.get, () => initial)
+  const tz = station.timezone
+  const { computed, strip, fortnight } = useRanking(station, readings, time)
   const primary = readings.kind === 'tide'
     ? rangeTile(readings.extremes, time, fortnight?.kind === 'tide' ? fortnight.swings : undefined, 'feet', STRIP_LOCALE)
     : nextMaxTile(readings.events, time, fortnight?.kind === 'current' ? fortnight.events : undefined, tz, STRIP_LOCALE)
@@ -211,13 +217,7 @@ export function StationTiles({ station, readings, moment, initial }: Props) {
  * and says nothing, since the server render would otherwise describe the week
  * the site was built in.
  */
-function Outlook({ station, strip, time, start }: {
-  station: BundledStation
-  strip?: StripTurns
-  time?: number
-  /** The moment whose day starts the week. */
-  start?: number
-}) {
+export function useRangeWeek(station: BundledStation, strip?: StripTurns, time?: number, start?: number) {
   const tz = station.timezone
   // Held from the first moment, so a drag doesn't restart the week.
   const [opened, setOpened] = useState(start)
@@ -230,5 +230,16 @@ function Outlook({ station, strip, time, start }: {
     () => (read ? splicedExtremes(station, outlookWindow(week, tz), strip) : undefined),
     [read, station, week, tz, strip],
   )
-  return <RangeOutlook week={week} extremes={extremes} units="feet" time={time} timezone={tz} locale={STRIP_LOCALE} />
+  return { week, extremes, timezone: tz, time }
+}
+
+function Outlook({ station, strip, time, start }: {
+  station: BundledStation
+  strip?: StripTurns
+  time?: number
+  /** The moment whose day starts the week. */
+  start?: number
+}) {
+  const outlook = useRangeWeek(station, strip, time, start)
+  return <RangeOutlook {...outlook} units="feet" locale={STRIP_LOCALE} />
 }

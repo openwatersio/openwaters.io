@@ -1,3 +1,7 @@
+import { swingRanges, peakRank } from '@slackwater/engine'
+import { RangeOutlook, rangeTile } from '@slackwater/react'
+import { useRangeWeek, useRanking, type StripTurns } from './StationTiles'
+import type { BundledStation } from '#/lib/station'
 import { moonIllumination, sunEvents } from '@openwaters/almanac'
 import { useMemo, useState } from 'react'
 import { dayStart, FEET_PER_METRE, height, hhmm } from '#/lib/format'
@@ -64,9 +68,12 @@ export function TidePlot({ station, lang, readings, at, live = [] }: Props) {
   )
 }
 
-export function TideChart(props: Props & { onMove: (time: number) => void; onNow: (time: number) => void; now?: number }) {
+export function TideChart(props: Props & { onMove: (time: number) => void; onNow: (time: number) => void; now?: number; selected?: number }) {
   const { station, lang, readings, at, onMove, onNow, now } = props
-  const [drag, setDrag] = useState<number>()
+  // Keep a drag visible until the page commits its debounced selection or advances the live clock.
+  const [selection, setSelection] = useState<{ time: number; from: number }>()
+  if (selection && selection.from !== +at) setSelection(undefined)
+  const drag = selection?.from === +at ? selection?.time : undefined
   const points = readings.timeline
   if (!points.length) return <p>{words(lang, 'error')}</p>
   const time = drag ?? +at
@@ -83,15 +90,16 @@ export function TideChart(props: Props & { onMove: (time: number) => void; onNow
         min={0} max={points.length - 1} value={points.indexOf(point)} step={1}
         onChange={event => {
           const t = +points[event.currentTarget.valueAsNumber].time
-          setDrag(t)
+          setSelection({ time: t, from: +at })
           onMove(t)
         }}
-        onBlur={() => setDrag(undefined)} onPointerUp={() => setDrag(undefined)} />
-      {now !== undefined && <button type="button" className="underline" onClick={() => { setDrag(undefined); onNow(now) }}>{words(lang, 'now')}</button>}
+      />
+      {now !== undefined && <button type="button" className="underline" onClick={() => { setSelection(undefined); onNow(now) }}>{words(lang, 'now')}</button>}
       <ul className="mt-3 text-sm">
         {pair.map(turn => <li key={+turn.time}>{messages[lang][turn.high ? 'High tide' : 'Low tide']} · {value(turn)}</li>)}
-        {pair.length === 2 && <li>{words(lang, 'range')} · {tideHeight(Math.abs(pair[1].level - pair[0].level), station, lang)}</li>}
       </ul>
+      <TideRange station={station} readings={readings} lang={lang}
+        time={drag ?? props.selected ?? now} initial={props.selected} />
       <Sky station={station} at={point.time} lang={lang} />
       {!!props.live?.length && <p className="text-sm text-sw-sunrise">● {words(lang, 'provisional')}</p>}
     </section>
@@ -111,5 +119,73 @@ function Sky({ station, at, lang }: Pick<Props, 'station' | 'at' | 'lang'>) {
       ))}
       <span>{words(lang, 'moon')} · {words(lang, moon.waxing ? 'waxing' : 'waning')} · {moon.fraction.toLocaleString(locales[lang], { style: 'percent' })}</span>
     </div>
+  )
+}
+
+type RangeProps = Pick<Props, 'station' | 'lang' | 'readings'> & { time?: number; initial?: number }
+
+export function TideRange({ station, readings, lang, time, initial }: RangeProps) {
+  const { computed, strip, fortnight } = useRanking(station, readings, time)
+  const swings = fortnight?.kind === 'tide' ? fortnight.swings : undefined
+  // Keep both the selected swing and its comparison set in native feet until after ranking.
+  const tile = rangeTile(readings.extremes, time, swings, 'feet', locales[lang])
+  const next = time === undefined ? -1 : readings.extremes.findIndex(e => +e.time > time)
+  const size = next > 0 ? Math.abs(readings.extremes[next].level - readings.extremes[next - 1].level) : undefined
+  const caption = size === undefined ? undefined : tile.marked
+    ? swings && peakRank(size, swings) === 1 ? 'largestRange' : 'exceptionalRange'
+    : readings.extremes[next - 1].low ? 'risingRange' : 'fallingRange'
+  return (
+    <section className="mt-4 rounded-xl bg-white/5 p-3">
+      <h3 className="font-semibold">{words(lang, 'range')} · {size === undefined ? '—' : tideHeight(size, station, lang)}</h3>
+      {caption && <p className={tile.marked ? 'text-sw-sunrise' : 'text-sw-steel'}>{words(lang, caption)}</p>}
+      {computed && <DailyRanges station={computed} strip={strip} time={time} start={initial ?? time} lang={lang} />}
+    </section>
+  )
+}
+
+function DailyRanges({ station, strip, time, start, lang }: {
+  station: BundledStation; strip?: StripTurns; time?: number; start?: number; lang: Lang
+}) {
+  const outlook = useRangeWeek(station, strip, time, start)
+  const { week, extremes, timezone } = outlook
+  // RangeOutlook localizes its bars but has an English-only accessible name.
+  // Give assistive technology the same daily peaks, in the page's language and units.
+  const days = useMemo(() => {
+    if (!extremes) return []
+    const key = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, dateStyle: 'short' })
+    const peaks = new Map<string, number>()
+    for (const swing of swingRanges(extremes)) {
+      const day = key.format(swing.time)
+      peaks.set(day, Math.max(peaks.get(day) ?? 0, swing.range))
+    }
+    const label = new Intl.DateTimeFormat(locales[lang], { timeZone: timezone, weekday: 'long', month: 'short', day: 'numeric' })
+    return Array.from({ length: 7 }, (_, i) => {
+      // Sample near midday so an offset change at midnight cannot repeat the previous date.
+      const middle = week + (12 + 24 * i) * 3600000
+      const size = peaks.get(key.format(middle))
+      return { date: label.format(middle), value: size === undefined ? words(lang, 'missingRange') : tideHeight(size, station, lang) }
+    })
+  }, [week, extremes, timezone, station, lang])
+  const feet = inFeet(station)
+  const bars = useMemo(() => feet ? extremes : extremes?.map(e => ({ ...e, level: e.level / FEET_PER_METRE })), [feet, extremes])
+  if (time === undefined || !days.length) return null
+  const selected = new Intl.DateTimeFormat(locales[lang], { timeZone: timezone, weekday: 'long', month: 'short', day: 'numeric' }).format(time)
+  return (
+    <figure aria-label={words(lang, 'dailyRanges')} className="mt-2">
+      <div aria-hidden="true" className="[&>div]:w-full">
+        <RangeOutlook {...outlook} extremes={bars} units={feet ? 'feet' : 'meters'} locale={locales[lang]} />
+      </div>
+      <details className="mt-2 text-sm">
+        <summary className="cursor-pointer">{words(lang, 'dailyRanges')}</summary>
+        <ol>
+          {days.map(({ date, value }) => (
+            <li key={date} aria-current={date === selected ? 'date' : undefined} className="aria-[current=date]:font-bold">
+              {date} · {value}
+            </li>
+          ))}
+        </ol>
+      </details>
+      <figcaption className="text-sm text-sw-steel">{words(lang, 'bars')}</figcaption>
+    </figure>
   )
 }

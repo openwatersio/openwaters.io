@@ -67,12 +67,15 @@ it.each(['de', 'fr', 'es'] as const)('checks %s station copy, units and preview 
     const head = directoryHead('tide', { ...page, lang })
     const metadata = JSON.stringify(head)
     if (!metadata.includes('&lang=' + lang) || !metadata.includes('/tides/' + lang + '/')) throw Error(station.path)
-    const html = renderToStaticMarkup(<StationPage {...page} lang={lang} now={at} />)
+    const html = renderToStaticMarkup(<StationPage {...page} lang={lang} now={at} selectedAt={at} />)
     const card = translatedCard(station, at, lang)
     const units = words(lang, station.path.startsWith('/tides/us/') ? 'feet' : 'metres')
     if (!html.includes(units) || !html.includes(words(lang, 'facts'))) throw Error(station.path)
     if (/Not for navigation|Station facts|Browse <a|Search stations|Download on the App Store|Time zone|All tide stations|High tide|Low tide|NaN|Infinity/.test(html)) throw Error(station.path)
     if (station.source === 'bundled') {
+      const outlook = html.match(/<figure[^>]*>([\s\S]*?)<\/figure>/)?.[1]
+      if (!outlook?.includes(words(lang, 'bars')) || outlook.match(/<li[ >]/g)?.length !== 7 ||
+          outlook.match(/aria-current="date"/g)?.length !== 1) throw Error('Invalid range outlook at ' + station.path)
       if (!html.includes('<polyline') || !card.includes(units) || !card.includes('<polyline')) throw Error(station.path)
       if (!station.path.startsWith('/tides/us/') && /\d ft\b/.test(html + card)) throw Error(station.path)
     } else if (html.includes('<polyline') || !card.includes(words(lang, 'based'))) throw Error(station.path)
@@ -99,6 +102,7 @@ it('shows French Canadian observations and predictions in metres after the brows
   expect(html).toContain('Service hydrographique du Canada')
   expect(html).toContain('Zéro des cartes')
   expect(html).toContain('Mesures provisoires')
+  expect(html).not.toContain('<figure')
   expect(html).not.toContain(' ft')
 })
 

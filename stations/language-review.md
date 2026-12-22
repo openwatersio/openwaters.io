@@ -1,16 +1,22 @@
 # Station language review
 
-English is the only published edition. Bryan, please check the site wording in each column, especially the chart labels, measurement references and Canadian data notices. The English column gives the intended meaning. Proper names and provider attribution stay as supplied.
+English is the only published edition. Bryan, please check the new wording for the largest range, a missing range and the daily ranges. The other four range labels match the app. The English column gives the intended meaning. Proper names and provider attribution stay as supplied.
 
-| Edition | Tide stations | Current stations |
-|---|---:|---:|
-| de | 130 | 0 |
-| fr | 365 | 0 |
-| es | 266 | 0 |
+| Edition | Tide stations | With ranking and outlook | Canadian service only | Current stations |
+|---|---:|---:|---:|---:|
+| de | 130 | 130 | 0 | 0 |
+| fr | 365 | 182 | 183 | 0 |
+| es | 266 | 266 | 0 | 0 |
 
 Coverage follows the station path. French includes Québec and New Brunswick in Canada. Spanish includes Puerto Rico under both country and US subdivision paths. The chart and table use feet for US paths and metres elsewhere. Station times use the station’s time zone.
 
 The current finders offer the English directory when no stations qualify. A Canadian station without bundled predictions shows its identity until the browser receives data from the Canadian Hydrographic Service.
+
+## Range and seven-day outlook
+
+The range is the difference between the turns on either side of the selected time. After a one-second pause, the chart compares it with swings in a 30-day window. An ordinary swing shows its direction. A swing in the top tenth gets a highlight, and the largest gets its own label. The English component says “the fortnight’s biggest.” Please review the explicit 30-day wording below against the calculation.
+
+Each bar shows the largest swing ending on that station-local day. The selected date is highlighted. Expand the daily ranges to read the values. A missing value means no swing was available for that day. Stations with only Canadian service predictions show the range between available turns without a monthly ranking or week of bars.
 
 ## Website drafts for review
 
@@ -31,6 +37,9 @@ The current finders offer the English directory when no stations qualify. A Cana
 | Slack water and maximums for the next 7 days | Stauwasser und maximale Strömung in den nächsten 7 Tagen | Étales et courants maximaux des 7 prochains jours | Estoas y corrientes máximas de los próximos 7 días |
 | Predictions are not observations — conditions vary with weather and river flow. | Dies sind Vorhersagen, keine Messwerte. Wetter und Abfluss der Flüsse beeinflussen die tatsächlichen Bedingungen. | Il s’agit de prévisions et non d’observations. Les conditions varient selon la météo et le débit des cours d’eau. | Son predicciones, no observaciones. Las condiciones varían según el tiempo y el caudal de los ríos. |
 | Language | Sprache | Langue | Idioma |
+| Largest range in the 30-day window | Größter Tidenhub im 30-Tage-Zeitraum | Marnage maximal sur la période de 30 jours | Mayor amplitud de marea del período de 30 días |
+| Range unavailable | Tidenhub nicht verfügbar | Marnage non disponible | Amplitud de marea no disponible |
+| Daily tide ranges | Täglicher Tidenhub | Marnage quotidien | Amplitud de marea diaria |
 | All tide stations | Alle Gezeitenstationen | Toutes les stations de marée | Todas las estaciones de mareas |
 | Time zone | Zeitzone | Fuseau horaire | Zona horaria |
 | Local time | Ortszeit | Heure locale | Hora local |
@@ -103,6 +112,10 @@ The current finders offer the English directory when no stations qualify. A Cana
 | Today | Heute | Aujourd’hui | Hoy |
 | Tomorrow | Morgen | Demain | Mañana |
 | Not for navigation. | Nicht zur Navigation geeignet. | Non destiné à la navigation. | No usar para la navegación. |
+| low to high | Niedrig- zu Hochwasser | de basse mer à pleine mer | de bajamar a pleamar |
+| high to low | Hoch- zu Niedrigwasser | de pleine mer à basse mer | de pleamar a bajamar |
+| beyond normal here | größer als hier üblich | au-delà de la normale ici | fuera de lo normal aquí |
+| Each bar is one day's biggest swing. | Jeder Balken ist der größte Hub eines Tages. | Chaque barre est le plus grand marnage d’une journée. | Cada barra es la mayor oscilación de un día. |
 | Nearby | In der Nähe | À proximité | Cerca |
 | Cancel | Abbrechen | Annuler | Cancelar |
 | Retry | Erneut versuchen | Réessayer | Reintentar |
