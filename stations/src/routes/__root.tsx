@@ -1,6 +1,5 @@
 import { words } from '#/lib/words'
 import { messages } from '#/lib/messages'
-import type { Lang } from '#/lib/site'
 import { HeadContent, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { APP_STORE_ID, slackwaterUrl } from '#/lib/links'
 import { APP_BASE, DEFAULT_LANG, INDEXABLE, localPath, ORIGIN, splitLocalPath } from '#/lib/site'
@@ -55,7 +54,7 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: `${APP_BASE}apple-touch-icon.png` },
     ],
   }),
-  shellComponent: LocalDocument,
+  shellComponent: RootDocument,
   // Give an unpublished station link a way onward through the directory.
   notFoundComponent: NotFound,
 })
@@ -79,25 +78,26 @@ function NotFound() {
   )
 }
 
-function LocalDocument({ children }: { children: React.ReactNode }) {
-  const path = useLocation({ select: location => location.pathname })
-  return <RootDocument lang={splitLocalPath(path)?.lang ?? DEFAULT_LANG}>{children}</RootDocument>
-}
-
-export function RootDocument({ children, lang = DEFAULT_LANG }: { children: React.ReactNode; lang?: Lang }) {
+export function RootDocument({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation()
+  const lang = splitLocalPath(pathname)?.lang ?? DEFAULT_LANG
   return (
     <html lang={lang}>
       <head>
         <HeadContent />
       </head>
       <body className="bg-sw-page text-sw-foam font-sans antialiased">
-         {lang === 'en' ? <SiteHeader /> : (
+        {lang === 'en' ? <SiteHeader pathname={pathname} /> : (
           <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
-            <Wordmark /><a href={localPath(lang, '/tides/')}>{messages[lang].Tides}</a>
+            <Wordmark />
+            <nav className="flex gap-3">
+              <a href={localPath(lang, '/tides/')} aria-current={pathname.startsWith('/tides/') ? 'page' : undefined}>{messages[lang].Tides}</a>
+              <a href={localPath(lang, '/currents/')} aria-current={pathname.startsWith('/currents/') ? 'page' : undefined}>{messages[lang].Currents}</a>
+            </nav>
           </header>
         )}
         {children}
-         {lang === 'en' ? <SiteFooter /> : (
+        {lang === 'en' ? <SiteFooter /> : (
           <footer className="mx-auto max-w-5xl space-y-3 px-5 py-8 text-sm text-sw-steel">
             <p>{messages[lang]['Predictions are not observations — conditions vary with weather and river flow.']} <strong>{messages[lang]['Not for navigation.']}</strong></p>
             <a href={ORIGIN + '/privacy/'}>{words(lang, 'privacy')}</a> · © Open Water Software, LLC
