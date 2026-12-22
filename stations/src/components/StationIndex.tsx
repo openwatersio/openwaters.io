@@ -8,6 +8,7 @@ import { DEFAULT_LANG, languagesFor, localPath, type Lang } from '#/lib/site'
 import type { Kind } from '#/lib/station'
 import { Breadcrumb } from './Breadcrumb'
 import { LanguageMenu } from './LanguageMenu'
+import { CurrentShortcuts } from './CurrentShortcuts'
 import { SearchBar } from './SearchBar'
 import { SlackwaterCta } from './SlackwaterCta'
 
@@ -115,6 +116,7 @@ export function StationIndex({
       </Breadcrumb>
       <h1 className="mt-8 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
       {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
+      {kind === 'current' && path && lang === 'en' && <CurrentShortcuts path={path} rows={rows} />}
       {places.length > 0 && <Places places={places} lang={lang} />}
       {rows.some((r) => r.live) && (
         <p data-live-key className="mt-10 -mb-6 text-sm text-sw-steel">
