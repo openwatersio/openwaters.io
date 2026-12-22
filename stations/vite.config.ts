@@ -12,6 +12,7 @@ import { loadCatalogue, stationAttribution } from './src/lib/catalogue'
 import { prerenderPath } from './src/lib/prerender'
 import { kindRoot, placeTree } from './src/lib/places'
 import { APP_BASE, localPath } from './src/lib/site'
+import { placeSources, validateShortcuts } from './src/lib/current-shortcuts'
 import { buildSitemaps } from './src/lib/sitemap'
 import { buildRedirects } from './src/lib/redirects'
 import { buildHeaders } from './src/lib/robots'
@@ -37,13 +38,13 @@ const placePages = PLACE_PATHS.map((path) => ({ path }))
 // dated by the last commit to touch that source. The deploy checkout fetches
 // full history for this; a shallow clone would date every page to HEAD.
 const BUILD_DATE = BUILD_NOW.slice(0, 10)
-const PLACE_SOURCES = ['./src/routes/-directory.tsx', './package.json']
 const STATION_PATHS = new Set(catalogue.map((s) => s.path))
+validateShortcuts(STATION_PATHS)
 const commitDate = (files: string[]) =>
   execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files], { encoding: 'utf8' }).trim() || BUILD_DATE
 const lastmod = (path: string) => {
   if (STATION_PATHS.has(path)) return BUILD_DATE
-  return commitDate(PLACE_SOURCES)
+  return commitDate(placeSources(path))
 }
 
 // Written straight into public/ so Vite's static copy ships them under

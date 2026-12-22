@@ -41,6 +41,8 @@ export interface StationIndex {
   attributions: string[]
   /** English directory paths and their display names, shared by all stations in the same place. */
   directories: Record<string, string>
+  /** Credits for directories, as listed in website/src/pages/license.astro. */
+  directoryAttribution: string
   stations: IndexedStation[]
 }
 
@@ -86,9 +88,10 @@ export function buildStationIndex(stations: Station[], attributionOf: (id: strin
   const directories: Record<string, string> = {}
   for (const kind of ['tide', 'current'] as const) {
     for (const place of placeTree(stations.filter((s) => s.kind === kind)).values()) {
-      directories[localPath('en', place.path)] = place.name
+      directories[localPath('en', place.path)] = place.title
     }
   }
-  const index: StationIndex = { origin: ORIGIN, license: LICENSE, attributions, directories, stations: listed }
+  const directoryAttribution = 'Station locations derived from GeoNames and Marine Regions (Flanders Marine Institute), CC BY 4.0, and OpenStreetMap contributors, ODbL 1.0. https://github.com/openwatersio/slackwater-database/blob/main/packages/database/NOTICE'
+  const index: StationIndex = { origin: ORIGIN, license: LICENSE, attributions, directories, directoryAttribution, stations: listed }
   return `${JSON.stringify(index)}\n`
 }

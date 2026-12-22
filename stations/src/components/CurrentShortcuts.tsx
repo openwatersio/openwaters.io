@@ -1,25 +1,6 @@
+import { SHORTCUTS } from '#/lib/current-shortcuts'
 import type { StationRow } from '#/lib/catalogue-server'
 import { localPath } from '#/lib/site'
-
-// Choose recognizable waterways, keeping the catalogue's exact station names and directions.
-export const SHORTCUTS: Record<string, string[]> = {
-  '/currents/us/ca/': [
-    'humboldt-bay-entrance-channel',
-    'san-francisco-bay-entrance-outside',
-    'golden-gate-bridge-0-88-nm-ne-of',
-    'carquinez-strait',
-    'carquinez-bridge',
-    'san-diego-bay-entrance',
-  ],
-  '/currents/us/wa/': [
-    'strait-of-juan-de-fuca-entrance',
-    'san-juan-channel',
-    'rosario-strait',
-    'deception-pass-narrows',
-    'admiralty-inlet-off-bush-point',
-    'rich-passage-east-end',
-  ],
-}
 
 export function CurrentShortcuts({ path, rows }: { path: string; rows: StationRow[] }) {
   const picks = SHORTCUTS[path]?.flatMap(slug => rows.find(r => r.path === path + slug + '/') ?? [])
