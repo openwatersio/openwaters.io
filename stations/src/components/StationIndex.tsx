@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { createIndexLoader } from '#/lib/finder'
+import { useState, type ReactNode } from 'react'
 import { kindLabel, stationsLabel } from '#/lib/copy'
 import type { Crumb, PlaceLink, StationRow } from '#/lib/catalogue-server'
 import { UNPLACED } from '#/lib/places'
@@ -7,6 +8,7 @@ import type { Kind } from '#/lib/station'
 import { Breadcrumb } from './Breadcrumb'
 import { LanguageMenu } from './LanguageMenu'
 import { CurrentShortcuts } from './CurrentShortcuts'
+import { StationFinder } from './StationFinder'
 import { SearchBar } from './SearchBar'
 import { SlackwaterCta } from './SlackwaterCta'
 
@@ -101,6 +103,7 @@ export function StationIndex({
   /** Who published the predictions, shown after the call to action. */
   sources?: string[]
 }) {
+  const [loadIndex] = useState(createIndexLoader)
   const placed = rows.filter((r) => r.region && isPlace(r.region)).length
   const grouped = rows.length > 0 && placed / rows.length >= PLACED_SHARE_TO_GROUP
   const label = name ?? stationsLabel(kind)
@@ -108,12 +111,13 @@ export function StationIndex({
   return (
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-4 sm:px-6">
       <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: kindLabel(kind) }]}>
-        <SearchBar lang={lang} initial={name ?? ''} />
+        <SearchBar lang={lang} loadIndex={loadIndex} initial={name ?? ''} />
         <LanguageMenu lang={lang} path={path ?? (kind === 'tide' ? '/tides/' : '/currents/')} available={LANGS} />
       </Breadcrumb>
       <h1 className="mt-8 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
       {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
       {kind === 'current' && path && lang === 'en' && <CurrentShortcuts path={path} rows={rows} />}
+      {isKindRoot && lang === 'en' && <StationFinder lang={lang} loadIndex={loadIndex} />}
       {places.length > 0 && <Places places={places} lang={lang} />}
       {rows.some((r) => r.live) && (
         <p data-live-key className="mt-10 -mb-6 text-sm text-sw-steel">

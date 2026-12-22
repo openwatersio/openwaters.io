@@ -11,6 +11,12 @@ const index = {
   origin: 'https://openwaters.io',
   license: '',
   attributions: ['Source notice'],
+  directories: {
+    '/tides/en/ge/': 'Georgia',
+    '/tides/en/us/ga/': 'Georgia, United States',
+    '/currents/en/us/ga/': 'Georgia, United States',
+  },
+  directoryAttribution: 'GeoNames',
   stations: [
     station('a', 'tide', 'Victoria', '/tides/en/ca/bc/victoria/', 48.42, -123.37),
     station('b', 'current', 'Victoria Harbour', '/currents/en/ca/bc/victoria-harbour/', 48.43, -123.38),
@@ -72,6 +78,17 @@ describe('SearchBar', () => {
     expect(hrefs).toContain('/tides/en/ca/bc/victoria/')
     expect(hrefs).toContain('/currents/en/ca/bc/victoria-harbour/')
     expect(hrefs).not.toContain('/tides/en/us/wa/seattle/')
+  })
+
+  it('keeps same-name places and both station kinds distinct', async () => {
+    const input = await mount('')
+    await type(input, ' Georgia ')
+    expect([...container.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Georgia · Tides', '/tides/en/ge/'],
+      ['Georgia, United States · Tides', '/tides/en/us/ga/'],
+      ['Georgia, United States · Currents', '/currents/en/us/ga/'],
+    ])
+    expect(container.textContent).toContain('GeoNames')
   })
 
   it('does not search for the initial value itself', async () => {

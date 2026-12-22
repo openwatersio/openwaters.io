@@ -29,6 +29,9 @@ export function validateShortcuts(paths: Set<string>) {
 
 export function placeSources(path: string) {
   const sources = ['./src/routes/-directory.tsx', './package.json']
+  if (path === '/tides/' || path === '/currents/') {
+    sources.push('./src/components/StationFinder.tsx', './src/components/SearchBar.tsx', './src/lib/finder.ts')
+  }
   if (SHORTCUTS[path]) sources.push('./src/components/StationIndex.tsx', './src/components/CurrentShortcuts.tsx', './src/lib/current-shortcuts.ts')
   return sources
 }

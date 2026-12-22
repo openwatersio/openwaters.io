@@ -27,6 +27,12 @@ Only `wrangler deploy` decides whether the deploy fails, so check the build log 
 
 Station paths come from `@slackwater/database`, the same package slackwater.xyz reads. `db.stationRoutes(kind)` gives each station's slug and path, so a station has one address everywhere (see `src/lib/routes.ts`). The database paths look like `/tides/ca/bc/victoria/`. `localPath(lang, path)` in `src/lib/site.ts` turns one into its public path, `/tides/en/ca/bc/victoria/`, and `splitLocalPath` reverses it. English is the only published language.
 
+## Finding stations
+
+The English tide and current indexes offer a map alongside the server-rendered browse links. Opening the map loads Leaflet and requests tiles from OpenStreetMap. Search and the map share one request for `/tides/_app/stations.json` per directory page. Search also uses the directory titles and shows both kinds when a place has both.
+
+The map uses the published paths in the index. Selecting a dense group zooms in. Overlapping stations remain separate links even at the same coordinates. The build output test checks each station and directory destination against the generated files. When adding another language, use its published paths and limit results to the pages available in that language.
+
 ## Development
 
 `stations/` is not a root npm workspace. It has its own `package-lock.json`, its own dependency set (TanStack Start, Nitro, Vite, and the `@slackwater` packages), and its own Node version in `mise.toml`, so install and run everything from this directory:
