@@ -13,8 +13,9 @@ describe('site header', () => {
     }
   })
 
-  it.each(['tides', 'currents'])('marks only %s in both menus', section => {
-    const markup = renderToStaticMarkup(<SiteHeader pathname={`/${section}/en/us/wa/`} />)
+  it.each(['tides/en', 'currents/en', 'currents/fr'])('marks the section for %s in both menus', prefix => {
+    const section = prefix.split('/')[0]
+    const markup = renderToStaticMarkup(<SiteHeader pathname={`/${prefix}/us/wa/`} />)
     const active = [...markup.matchAll(/href="([^"]+)" aria-current="page"/g)].map(match => match[1])
     const url = `https://openwaters.io/${section}/en/`
     expect(active).toEqual([url, url])

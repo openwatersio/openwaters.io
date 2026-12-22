@@ -6,14 +6,12 @@ import { ORIGIN } from '#/lib/site'
  * this Worker serves only the station pages, so a root-relative link would
  * name a page it does not have.
  *
- * Two departures from the website's: it scrolls away with the page rather than
- * staying fixed, so the station pages keep their own top spacing, and the phone
- * menu is a `<details>` so it opens without the website's script.
+ * The station header scrolls away so station pages keep their own top spacing.
  */
 const SECTIONS = [
   ['Apps', '/apps/'],
-  ['Tides', '/tides/en/'],
-  ['Currents', '/currents/en/'],
+  ['Tides', '/tides/en/', '/tides/'],
+  ['Currents', '/currents/en/', '/currents/'],
   ['Charts', '/charts/'],
   ['AIS', '/ais/'],
   ['Sky', '/sky/'],
@@ -81,12 +79,12 @@ export function SiteHeader({ pathname }: { pathname: string }) {
         <Wordmark />
 
         <ul className="hidden items-center gap-7 text-sm lg:flex">
-          {SECTIONS.map(([name, path]) => (
+          {SECTIONS.map(([name, path, section = path]) => (
             <li key={path}>
               <a
                 href={`${ORIGIN}${path}`}
-                aria-current={pathname.startsWith(path) ? 'page' : undefined}
-                className={`font-medium transition-colors hover:text-ow-fg-strong ${pathname.startsWith(path) ? 'text-ow-fg-strong' : 'text-ow-fg-muted'}`}
+                aria-current={pathname.startsWith(section) ? 'page' : undefined}
+                className={`font-medium transition-colors hover:text-ow-fg-strong ${pathname.startsWith(section) ? 'text-ow-fg-strong' : 'text-ow-fg-muted'}`}
               >
                 {name}
               </a>
@@ -108,12 +106,12 @@ export function SiteHeader({ pathname }: { pathname: string }) {
             <Icon name="menu" className="size-6" />
           </summary>
           <ul className="absolute inset-x-0 top-full space-y-1 border-b border-ow-line bg-ow-canvas/75 px-4 pb-3 backdrop-blur-lg sm:px-6">
-            {SECTIONS.map(([name, path]) => (
+            {SECTIONS.map(([name, path, section = path]) => (
               <li key={path}>
                 <a
                   href={`${ORIGIN}${path}`}
-                  aria-current={pathname.startsWith(path) ? 'page' : undefined}
-                  className={`block rounded-lg px-3 py-2 font-medium ${pathname.startsWith(path) ? 'bg-ow-surface text-ow-fg-strong' : 'text-ow-fg-muted hover:bg-ow-surface hover:text-ow-fg-strong'}`}
+                  aria-current={pathname.startsWith(section) ? 'page' : undefined}
+                  className={`block rounded-lg px-3 py-2 font-medium ${pathname.startsWith(section) ? 'bg-ow-surface text-ow-fg-strong' : 'text-ow-fg-muted hover:bg-ow-surface hover:text-ow-fg-strong'}`}
                 >
                   {name}
                 </a>
