@@ -17,6 +17,7 @@
     "og:deploy": "npm run og:build && wrangler deploy -c og-worker/dist/openwaters_og/wrangler.json",
     "og:ais": "node scripts/og-ais.mjs",
     "check:station-redirects": "node scripts/check-station-redirects.mjs",
+    "check:navigation": "node scripts/check-navigation.mjs",
     "check:codeblock": "node scripts/check-codeblock-token.mjs"
   },
   "dependencies": {

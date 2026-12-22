@@ -3,18 +3,22 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { SiteHeader } from './SiteHeader'
 
 describe('site header', () => {
-  const html = renderToStaticMarkup(<SiteHeader />)
+  const html = renderToStaticMarkup(<SiteHeader pathname="/tides/en/" />)
 
   it('links the wordmark and sections to openwaters.io', () => {
     expect(html).toContain('href="https://openwaters.io/"')
     expect(html).toContain('Open Waters')
-    for (const path of ['apps', 'tides', 'charts', 'ais', 'sky', 'bathymetry', 'api', 'about']) {
+    for (const path of ['apps', 'tides/en', 'currents/en', 'charts', 'ais', 'sky', 'bathymetry', 'api', 'about']) {
       expect(html).toContain(`href="https://openwaters.io/${path}/"`)
     }
   })
 
-  it('marks Tides as the current section', () => {
-    expect(html).toMatch(/href="https:\/\/openwaters\.io\/tides\/" aria-current="page"/)
+  it.each(['tides/en', 'currents/en', 'currents/fr'])('marks the section for %s in both menus', prefix => {
+    const section = prefix.split('/')[0]
+    const markup = renderToStaticMarkup(<SiteHeader pathname={`/${prefix}/us/wa/`} />)
+    const active = [...markup.matchAll(/href="([^"]+)" aria-current="page"/g)].map(match => match[1])
+    const url = `https://openwaters.io/${section}/en/`
+    expect(active).toEqual([url, url])
   })
 
   it('links Discord and GitHub as the website does', () => {

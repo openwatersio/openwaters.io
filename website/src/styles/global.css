@@ -147,7 +147,7 @@
   }
 
   header.scrolled,
-  header:has([aria-expanded="true"]),
+  header:has(details[open]),
   .fullscreen header {
     background-color: color-mix(in srgb, var(--color-canvas) 75%, transparent);
     border-color: var(--color-line);
