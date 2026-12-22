@@ -1,3 +1,5 @@
+import type { Lang } from '#/lib/site'
+import { words } from '#/lib/words'
 import { requiresBeta, WEB_ONLY_TIDE_SLUGS } from '#/lib/copy'
 import { APP_STORE, slackwaterUrl, TESTFLIGHT_BETA } from '#/lib/links'
 import { APP_BASE } from '#/lib/site'
@@ -9,7 +11,7 @@ import type { Station } from '#/lib/station'
  * separately in that site's analytics. Every station share needs a link home,
  * including web-only gauges.
  */
-export function SlackwaterCta({ station, placement }: { station?: Station; placement: string }) {
+export function SlackwaterCta({ station, placement, lang = 'en' }: { lang?: Lang; station?: Station; placement: string }) {
   const webOnly = station?.kind === 'tide' && WEB_ONLY_TIDE_SLUGS.includes(station.slug)
   const beta = station ? requiresBeta(station.legacyId ?? station.id) : false
   // A computed page that carries a CHS identity pitches as a CHS page does:
@@ -34,14 +36,14 @@ export function SlackwaterCta({ station, placement }: { station?: Station; place
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       />
       <div className="relative px-6 pb-32 pt-12 sm:px-10 sm:pb-36 sm:pt-14">
-        {!webOnly && <p className="max-w-md text-xl font-medium leading-snug text-white sm:text-2xl">{pitch}</p>}
+        {!webOnly && <p className="max-w-md text-xl font-medium leading-snug text-white sm:text-2xl">{lang === 'en' ? pitch : words(lang, 'pitch')}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           {!webOnly && (
             <a
               href={beta ? TESTFLIGHT_BETA : APP_STORE}
               className="rounded-md bg-sw-leaf px-5 py-3 font-medium text-sw-navy-deep transition hover:bg-sw-leaf/90"
             >
-              {beta ? 'Join the TestFlight beta' : 'Download on the App Store'}
+              {beta ? 'Join the TestFlight beta' : words(lang, 'store')}
             </a>
           )}
           <a

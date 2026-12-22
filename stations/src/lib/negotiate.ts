@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, LANG_COOKIE, LANGS, isLang, localPath, type Lang } from './site'
+import { DEFAULT_LANG, LANG_COOKIE, languagesFor as publishedFor, isLang, localPath, type Lang } from './site'
 
 /** Accept-Language tags by descending q, primary subtags only. Malformed entries are dropped. */
 function acceptedLanguages(header: string | null): string[] {
@@ -51,7 +51,7 @@ const HEADERS = { vary: 'Accept-Language, Cookie', 'cache-control': 'private, no
  */
 export async function languageRedirect(
   request: Request,
-  languagesFor: (path: string) => readonly Lang[] = () => LANGS,
+  languagesFor: (path: string) => readonly Lang[] = publishedFor,
 ): Promise<Response | undefined> {
   const url = new URL(request.url)
   const kindMatch = KIND_PATH.exec(url.pathname)

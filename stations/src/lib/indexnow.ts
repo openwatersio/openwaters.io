@@ -2,7 +2,7 @@
 // which URLs exist, instead of leaving it to their next sitemap crawl. One
 // submission to api.indexnow.org is shared with all of them.
 // https://www.indexnow.org/documentation
-import { ORIGIN } from './site.ts'
+import { ORIGIN, LANGS } from './site.ts'
 
 /** Public by design: engines verify it by fetching `/<key>.txt` from the site. A key belongs to one host. */
 export const INDEXNOW_KEY = '896f2030dec6576f2100a6c738c8f87f'
@@ -12,7 +12,7 @@ export const ENDPOINT = 'https://api.indexnow.org/indexnow'
 export const BATCH = 10_000
 
 /** The live station sitemaps, whose URLs `all` submits. */
-export const SITEMAPS = [`${ORIGIN}/tides/en/sitemap.xml`, `${ORIGIN}/currents/en/sitemap.xml`]
+export const SITEMAPS = LANGS.flatMap(lang => [`${ORIGIN}/tides/${lang}/sitemap.xml`, `${ORIGIN}/currents/${lang}/sitemap.xml`])
 /** Where the build writes each of SITEMAPS, relative to `stations/`. */
 export const BUILT_SITEMAPS = SITEMAPS.map((url) => `.output/public${new URL(url).pathname}`)
 

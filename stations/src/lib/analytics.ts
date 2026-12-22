@@ -1,6 +1,6 @@
 // Ported from website/src/utils/analytics.ts (see website/ANALYTICS.md). Stations have no custom
 // events, so the handoff map, contact events and click handlers are not carried over.
-import { APP_BASE } from "./site";
+import { APP_BASE, LANGS } from "./site";
 
 export const ANALYTICS_DOMAIN = "openwaters.io";
 export const ANALYTICS_SCRIPT_PATH = `${APP_BASE}js/script`;
@@ -57,7 +57,7 @@ const referrers = [
 
 type Payload = Record<string, unknown>;
 
-const KIND_ROOT = /^\/(tides|currents)\/en\//;
+const KIND_ROOT = new RegExp(`^/(tides|currents)/(${LANGS.join("|")})/`);
 
 /**
  * Station pages are grouped by kind, as the website groups `/tides/stations/`:
@@ -81,7 +81,7 @@ function pageUrl(
     if (!path.endsWith("/")) path += "/";
     if (!pages.includes(path)) {
       const kind = KIND_ROOT.exec(path);
-      path = kind ? `/${kind[1]}/en/_redacted/` : "/404/";
+      path = kind ? `/${kind[1]}/${kind[2]}/_redacted/` : "/404/";
     }
     const clean = new URL(path, ORIGIN);
     if (acquisition)

@@ -1,3 +1,7 @@
+import { TidePlot, inFeet } from '#/components/TideChart'
+import { languagesFor, isLang, type Lang } from './site'
+import { words } from './words'
+import { locales } from './messages'
 import { Buffer } from 'node:buffer'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -135,8 +139,23 @@ async function rasterize(svg: string): Promise<Uint8Array<ArrayBuffer>> {
 type OgBinding = { fetch(url: string, init: RequestInit): Promise<Response> }
 type OgRequest = Request & { runtime?: { cloudflare?: { env?: { OG?: OgBinding } } } }
 
+export function translatedCard(station: Station, at: Date, lang: Lang) {
+  if (station.source === 'chs') return cardSvg(station.name, words(lang, 'based'), '')
+  const readings = computedReadings(station, new Date(+at - 43200000), 24)
+  if (readings.kind !== 'tide') throw Error('No translated current charts')
+  const plot = renderToStaticMarkup(createElement(TidePlot, { station, readings, at, lang }))
+  const when = at.toLocaleString(locales[lang], { timeZone: station.timezone, dateStyle: 'medium', timeStyle: 'short' })
+  const units = words(lang, inFeet(station) ? 'feet' : 'metres')
+  return cardSvg(station.name, `${when} · ${units}`, plot.replace('<svg ', '<svg x="50" y="130" height="460" ').replace('width="100%"', 'width="1100"'))
+}
+
 export async function serveStationCard(request: OgRequest, station: Station, now: Date, live = false): Promise<Response> {
   const headers = { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' }
+  const lang = new URL(request.url).searchParams.get('lang')
+  if (lang && lang !== 'en') {
+    if (!isLang(lang) || !languagesFor(station.path).includes(lang)) return new Response(null, { status: 404 })
+    return new Response(await rasterize(translatedCard(station, now, lang)), { headers })
+  }
   const og = request.runtime?.cloudflare?.env?.OG
   if (station.source === 'bundled' && og) {
     const artwork = await renderChartArtwork(station, now, live)

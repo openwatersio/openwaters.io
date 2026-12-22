@@ -11,8 +11,8 @@ import { nitro } from 'nitro/vite'
 import { loadCatalogue, stationAttribution } from './src/lib/catalogue'
 import { prerenderPath } from './src/lib/prerender'
 import { kindRoot, placeTree } from './src/lib/places'
-import { APP_BASE, localPath } from './src/lib/site'
-import { buildSitemaps } from './src/lib/sitemap'
+import { APP_BASE, LANGS, languagesFor, localPath } from './src/lib/site'
+import { buildSitemaps, sitemapIndex } from './src/lib/sitemap'
 import { buildRedirects } from './src/lib/redirects'
 import { buildHeaders } from './src/lib/robots'
 import { buildStationIndex } from './src/lib/station-index'
@@ -56,9 +56,9 @@ const writePublic = (name: string, contents: string) => {
   mkdirSync(dirname(`./public/${name}`), { recursive: true })
   writeFileSync(`./public/${name}`, contents)
 }
-for (const [name, xml] of Object.entries(buildSitemaps('en', catalogue, PLACE_PATHS, lastmod))) {
-  writePublic(name, xml)
-}
+const maps = LANGS.flatMap(lang => Object.entries(buildSitemaps(lang, catalogue, PLACE_PATHS, lastmod)))
+for (const [name, xml] of maps) writePublic(name, xml)
+writePublic('sitemap-index.xml', sitemapIndex(maps.map(([name]) => name)))
 // The same station pages with their IDs, positions and whether Slackwater
 // predicts them, so another site (Open Waters AIS's vessel pages) can link a
 // place to the stations near it and draw the nearest tide.
@@ -104,7 +104,7 @@ export default defineConfig({
   define: {
     __BUILD_NOW__: JSON.stringify(BUILD_NOW),
     // The pages whose paths are reported to analytics as they are; see src/lib/analytics.ts.
-    __ANALYTICS_PAGES__: JSON.stringify(PLACE_PATHS.map((path) => localPath('en', path))),
+    __ANALYTICS_PAGES__: JSON.stringify(PLACE_PATHS.flatMap(path => languagesFor(path).map(lang => localPath(lang, path)))),
     __DATABASE_VERSION__: JSON.stringify(createRequire(import.meta.url)('@slackwater/database/package.json').version),
   },
   plugins: [
@@ -116,7 +116,7 @@ export default defineConfig({
       // with no `pages` field, so nesting it there is silently dropped and the
       // build still reports success while emitting zero station pages.
       // Public paths, language folder included: the routes serve nothing else.
-      pages: [...stationPages, ...placePages].map(({ path }) => ({ path: localPath('en', path) })),
+      pages: [...stationPages, ...placePages].flatMap(({ path }) => languagesFor(path).map(lang => ({ path: localPath(lang, path) }))),
       // A page's server calls go under /tides/_app/ too. At Start's default, /_serverFn/, they
       // reached the website Worker, which refused them with a 406, and a page whose URL followed
       // the strip to a moment showed an error.

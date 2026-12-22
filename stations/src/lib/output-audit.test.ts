@@ -1,10 +1,11 @@
+import { LANGS, ORIGIN } from './site'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DEVELOPER_LINKS } from '#/components/StationIndex'
 
 // Reads the build output, so vitest.config.ts skips it until `npm run build`
 // has run. On openwaters.io this Worker owns only /tides/en/*, /currents/en/*
-// and /tides/_app/*; a URL outside them reaches the website's Worker instead.
+// /tides/_app/* and /sitemap-index.xml; a URL outside them reaches the website's Worker instead.
 
 const OUT = '.output/public'
 
@@ -55,14 +56,21 @@ describe('rootRelativeRefs', () => {
 })
 
 describe('build output', () => {
-  it('emits nothing outside the three prefixes', () => {
+  it('emits only station files and the root sitemap index', () => {
+    const xml = readFileSync(`${OUT}/sitemap-index.xml`, 'utf8')
+    const files = LANGS.flatMap(lang => ['tides', 'currents'].map(kind => `/${kind}/${lang}/sitemap.xml`))
+    expect([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1])).toEqual(
+      ['/sitemap.xml', ...files].map(path => ORIGIN + path),
+    )
+    for (const file of files) expect(readFileSync(OUT + file, 'utf8')).toContain('<urlset ')
     const top = readdirSync(OUT).sort()
     expect(top.filter((name) => !ASSET_CONFIG.includes(name))).toEqual([
       'currents',
+      'sitemap-index.xml',
       'tides',
     ])
-    expect(readdirSync(`${OUT}/currents`)).toEqual(['en'])
-    expect(readdirSync(`${OUT}/tides`).sort()).toEqual(['_app', 'en'])
+    expect(readdirSync(`${OUT}/currents`).sort()).toEqual([...LANGS].sort())
+    expect(readdirSync(`${OUT}/tides`).sort()).toEqual(['_app', ...LANGS].sort())
   })
 
   it('refers to nothing outside the three prefixes', () => {

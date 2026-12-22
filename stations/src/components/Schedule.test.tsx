@@ -150,3 +150,13 @@ describe('Schedule', () => {
     expect(render(boston, TIDE)).toMatch(/<caption[^>]*>Caption text\.<\/caption>/)
   })
 })
+
+it.each([
+  ['de', 'de', 'Hochwasser', 'Niedrigwasser', 'Heute'],
+  ['fr', 'ca/qc', 'Marée haute', 'Marée basse', 'Aujourd’hui'],
+  ['es', 'mx', 'Pleamar', 'Bajamar', 'Hoy'],
+] as const)('renders the %s draft using app terminology and metric heights', (lang, region, high, low, today) => {
+  const html = render({ ...boston, path: `/tides/${region}/test/` }, TIDE, { lang })
+  for (const term of [high, low, today, '1,9 m']) expect(html).toContain(term)
+  expect(html).not.toContain(' ft')
+})

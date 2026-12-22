@@ -1,9 +1,12 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { words } from '#/lib/words'
+import { messages } from '#/lib/messages'
+import type { Lang } from '#/lib/site'
+import { HeadContent, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { APP_STORE_ID, slackwaterUrl } from '#/lib/links'
-import { APP_BASE, DEFAULT_LANG, INDEXABLE, localPath, ORIGIN } from '#/lib/site'
+import { APP_BASE, DEFAULT_LANG, INDEXABLE, localPath, ORIGIN, splitLocalPath } from '#/lib/site'
 import { Analytics } from '#/components/Analytics'
 import { SiteFooter } from '#/components/SiteFooter'
-import { SiteHeader } from '#/components/SiteHeader'
+import { SiteHeader, Wordmark } from '#/components/SiteHeader'
 import appCss from '../styles.css?url'
 
 export const SITE_TITLE = 'Tide and current predictions — Open Waters'
@@ -52,7 +55,7 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: `${APP_BASE}apple-touch-icon.png` },
     ],
   }),
-  shellComponent: RootDocument,
+  shellComponent: LocalDocument,
   // Give an unpublished station link a way onward through the directory.
   notFoundComponent: NotFound,
 })
@@ -76,16 +79,30 @@ function NotFound() {
   )
 }
 
-export function RootDocument({ children }: { children: React.ReactNode }) {
+function LocalDocument({ children }: { children: React.ReactNode }) {
+  const path = useLocation({ select: location => location.pathname })
+  return <RootDocument lang={splitLocalPath(path)?.lang ?? DEFAULT_LANG}>{children}</RootDocument>
+}
+
+export function RootDocument({ children, lang = DEFAULT_LANG }: { children: React.ReactNode; lang?: Lang }) {
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>
       <body className="bg-sw-page text-sw-foam font-sans antialiased">
-        <SiteHeader />
+         {lang === 'en' ? <SiteHeader /> : (
+          <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+            <Wordmark /><a href={localPath(lang, '/tides/')}>{messages[lang].Tides}</a>
+          </header>
+        )}
         {children}
-        <SiteFooter />
+         {lang === 'en' ? <SiteFooter /> : (
+          <footer className="mx-auto max-w-5xl space-y-3 px-5 py-8 text-sm text-sw-steel">
+            <p>{messages[lang]['Predictions are not observations — conditions vary with weather and river flow.']} <strong>{messages[lang]['Not for navigation.']}</strong></p>
+            <a href={ORIGIN + '/privacy/'}>{words(lang, 'privacy')}</a> · © Open Water Software, LLC
+          </footer>
+        )}
         <Analytics />
         <Scripts />
       </body>

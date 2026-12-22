@@ -3,13 +3,33 @@ export const ORIGIN = 'https://openwaters.io'
 export const SHARE_ORIGIN = 'https://slackwater.xyz'
 /** The marketing site, for links to pricing, support and the explainers. */
 export const SLACKWATER_SITE = 'https://slackwater.xyz'
-export const LANGS = ['en'] as const
-export type Lang = (typeof LANGS)[number]
+export type Lang = 'en' | 'de' | 'fr' | 'es'
+// Add a language here only after Bryan reviews its site copy.
+export const LANGS: readonly Lang[] = ['en']
+
+const regions = {
+  de: ['de'],
+  fr: ['fr', 'pm', 'gp', 'mq', 'gf', 're', 'yt', 'nc', 'pf', 'wf', 'bl', 'mf', 'tf'],
+  es: ['mx', 'pr', 'es', 'ar', 'bo', 'cl', 'co', 'cr', 'cu', 'do', 'ec', 'gt', 'hn', 'ni', 'pa', 'pe', 'py', 'sv', 'uy', 've'],
+}
+
+/** Canonical database paths only. Country directories include eligible subdivisions. */
+export function languagesFor(path: string, published = LANGS): Lang[] {
+  const [, kind, country, region] = path.split('/')
+  return published.filter(lang => {
+    if (lang === 'en' || !country) return true
+    // No current stations in QC, NB or US/PR in this catalogue. Never link an empty parent.
+    if (kind === 'currents' && !region && (country === 'ca' || country === 'us')) return false
+    if (country === 'ca') return lang === 'fr' && (!region || region === 'qc' || region === 'nb')
+    if (country === 'us') return lang === 'es' && (!region || region === 'pr')
+    return regions[lang].includes(country)
+  })
+}
 export const DEFAULT_LANG: Lang = 'en'
 /** The cookie that remembers the reader's chosen language; the redirect for addresses without one reads it. */
 export const LANG_COOKIE = 'ow-lang'
 /** Each language's own name, as the language menu lists it. */
-export const LANG_NAMES: Record<Lang, string> = { en: 'English' }
+export const LANG_NAMES: Record<Lang, string> = { en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español' }
 /** Prefix for every URL that is not a page: built assets, preview images, the station index. */
 export const APP_BASE = '/tides/_app/'
 /** Whether search engines may index the pages. False adds the `X-Robots-Tag: noindex` header and the `noindex` meta tag. */

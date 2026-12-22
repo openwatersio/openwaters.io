@@ -22,6 +22,7 @@
   // Custom Domain, so these paths reach this Worker and everything else stays with the
   // website. /tides/_app/ holds this build's own scripts and styles.
   "routes": [
+    { "pattern": "openwaters.io/sitemap-index.xml", "zone_name": "openwaters.io" },
     { "pattern": "openwaters.io/tides/en/*", "zone_name": "openwaters.io" },
     { "pattern": "openwaters.io/currents/en/*", "zone_name": "openwaters.io" },
     { "pattern": "openwaters.io/tides/_app/*", "zone_name": "openwaters.io" },
