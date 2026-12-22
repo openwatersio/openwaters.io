@@ -1,6 +1,6 @@
 # Station language review
 
-English is the only published edition. Bryan, please check the new wording for the largest range, a missing range and the daily ranges. The other four range labels match the app. The English column gives the intended meaning. Proper names and provider attribution stay as supplied.
+English is available everywhere. The switcher offers German, French and Spanish on eligible pages. Bryan, please check the new wording for the largest range, a missing range and the daily ranges. The other four range labels match the app. The English column gives the intended meaning. Proper names and provider attribution stay as supplied.
 
 | Edition | Tide stations | With ranking and outlook | Canadian service only | Current stations |
 |---|---:|---:|---:|---:|
@@ -18,7 +18,7 @@ The range is the difference between the turns on either side of the selected tim
 
 Each bar shows the largest swing ending on that station-local day. The selected date is highlighted. Expand the daily ranges to read the values. A missing value means no swing was available for that day. Stations with only Canadian service predictions show the range between available turns without a monthly ranking or week of bars.
 
-## Website drafts for review
+## Website wording
 
 | English | Deutsch | Français | Español |
 |---|---|---|---|

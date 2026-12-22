@@ -61,3 +61,21 @@ export function payloads(urls: string[]) {
   }
   return out
 }
+
+/** Compare against the live editions, including when a deploy adds or retires a language. */
+export function stationSitemaps(xml: string): string[] {
+  if (!xml.includes('<sitemapindex') || !xml.trimEnd().endsWith('</sitemapindex>')) throw Error('Incomplete sitemap index')
+  const maps = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim()).filter(url => url !== ORIGIN + '/sitemap.xml')
+  const languages = new Set(['en'])
+  for (const url of maps) {
+    const match = /^\/(tides|currents)\/([a-z]{2})\/sitemap\.xml$/.exec(url.slice(ORIGIN.length))
+    if (!url.startsWith(ORIGIN) || !match) throw Error('Unexpected sitemap: ' + url)
+    languages.add(match[2])
+  }
+  for (const lang of languages) {
+    for (const kind of ['tides', 'currents']) {
+      if (!maps.includes(`${ORIGIN}/${kind}/${lang}/sitemap.xml`)) throw Error('Missing sitemap for ' + lang)
+    }
+  }
+  return maps
+}

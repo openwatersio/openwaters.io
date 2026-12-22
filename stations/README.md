@@ -3,8 +3,8 @@
 The tide and current station pages for openwaters.io, built with TanStack Start and deployed as the `openwaters-stations` Cloudflare Worker. It serves these routes on `openwaters.io`:
 
 - `/sitemap-index.xml` for the website and published station sitemaps. AIS has a separate index.
-- `/tides/en/*` for tide stations.
-- `/currents/en/*` for current stations.
+- `/tides/<lang>/*` for tide stations.
+- `/currents/<lang>/*` for current stations.
 - `/tides/_app/*` for this build's own scripts, styles, preview images, and station index.
 
 Every other path on `openwaters.io` stays with the website Worker. The pages are open to search engines, and `robots.txt` on the website Worker lists both indexes. `INDEXABLE` in `src/lib/site.ts` is `true`; setting it to `false` sends `X-Robots-Tag: noindex` on every response and adds the `noindex` meta tag.
@@ -26,11 +26,11 @@ Only `wrangler deploy` decides whether the deploy fails, so check the build log 
 
 ## Where paths come from
 
-Station paths come from `@slackwater/database`, the same package slackwater.xyz reads. `db.stationRoutes(kind)` gives each station's slug and path, so a station has one address everywhere (see `src/lib/routes.ts`). The database paths look like `/tides/ca/bc/victoria/`. `localPath(lang, path)` in `src/lib/site.ts` turns one into its public path, `/tides/en/ca/bc/victoria/`, and `splitLocalPath` reverses it. English is the only published language.
+Station paths come from `@slackwater/database`, the same package slackwater.xyz reads. `db.stationRoutes(kind)` gives each station's slug and path, so a station has one address everywhere (see `src/lib/routes.ts`). The database paths look like `/tides/ca/bc/victoria/`. `localPath(lang, path)` in `src/lib/site.ts` turns one into its public path, `/tides/en/ca/bc/victoria/`, and `splitLocalPath` reverses it. English is available everywhere. German, French and Spanish appear where the station path matches the language coverage in `src/lib/site.ts`.
 
 The station build writes `/sitemap-index.xml` from the same files it emits for `LANGS` plus the website's `/sitemap.xml`. The individual sitemaps carry reciprocal language links. The two finder defaults use the language-neutral URLs. Other defaults use English. After deployment verify the index and its children before replacing the individual submissions in Search Console and Bing. Leave the AIS index submitted separately.
 
-German, French and Spanish are drafts. The catalogue uses both `pr` and `us/pr` for Puerto Rico. Canadian coverage requires a `qc` or `nb` subdivision. The current catalogue has no current stations under these eligible paths. The language tests exercise the drafts without adding them to `LANGS`. Before publication, review the site and chart strings with Bryan and verify the Worker routes for each new folder.
+The catalogue uses both `pr` and `us/pr` for Puerto Rico. Canadian coverage requires a `qc` or `nb` subdivision. The current catalogue has no current stations under these eligible paths. The language tests exercise the published list directly.
 
 ## Development
 

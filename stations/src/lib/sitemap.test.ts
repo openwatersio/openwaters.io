@@ -58,15 +58,13 @@ it('indexes the website and each shipped station sitemap, never the AIS index', 
     ['tides', 'currents'].map(kind => ORIGIN + '/' + kind + '/' + lang + '/sitemap.xml'))])
 })
 
-const preview = ['en', 'de', 'fr', 'es'] as const
-
-it('limits the draft editions to their launch regions', () => {
+it('limits station languages to their launch regions', () => {
   for (const [path, expected] of Object.entries({
     'de/': 'de', 'ca/qc/': 'fr', 'ca/nb/': 'fr', 'fr/': 'fr', 'pm/': 'fr', 'gp/': 'fr',
     'pr/': 'es', 'us/pr/': 'es', 'mx/': 'es', 'es/': 'es', 'cl/': 'es',
     'us/fl/': '', 'us/de/': '', 'ca/bc/': '', 'br/': '', 'ca/ns/': '',
   })) {
-    expect(languagesFor('/tides/' + path + 'station/', preview)).toEqual(expected ? ['en', expected] : ['en'])
+    expect(languagesFor('/tides/' + path + 'station/')).toEqual(expected ? ['en', expected] : ['en'])
   }
 })
 
@@ -75,8 +73,8 @@ it('returns every alternate link across the full catalogue and place tree', () =
   const places = (['tide', 'current'] as const).flatMap(kind =>
     [kindRoot(kind), ...placeTree(stations.filter(s => s.kind === kind)).keys()])
   const pages = new Map<string, Record<string, string>>()
-  for (const lang of preview) {
-    for (const xml of Object.values(buildSitemaps(lang, stations, places, () => '2026-12-22', preview))) {
+  for (const lang of LANGS) {
+    for (const xml of Object.values(buildSitemaps(lang, stations, places, () => '2026-12-22'))) {
       for (const [, url, body] of xml.matchAll(/<url><loc>(.*?)<\/loc>(.*?)<\/url>/g)) {
         const links = Object.fromEntries([...body.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m => [m[1], m[2]]))
         if (links[lang] !== url || !links.en || pages.has(url)) throw Error(url)

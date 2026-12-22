@@ -64,7 +64,7 @@ writePublic('sitemap-index.xml', sitemapIndex(maps.map(([name]) => name)))
 // place to the stations near it and draw the nearest tide.
 writePublic(`${APP_BASE.slice(1)}stations.json`, buildStationIndex(catalogue, stationAttribution))
 writePublic('_headers', buildHeaders())
-writePublic('_redirects', buildRedirects('en', catalogue.map((s) => s.path), PLACE_PATHS))
+writePublic('_redirects', buildRedirects(LANGS, catalogue.map((s) => s.path), PLACE_PATHS))
 
 // The prerender crawl runs against `wrangler dev`, and wrangler dev watches its
 // assets directory — which is .output/public, the directory the crawl is writing

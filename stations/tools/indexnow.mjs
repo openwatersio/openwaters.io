@@ -15,8 +15,8 @@
 //
 // --dry-run posts nothing: `submit` prints the URLs and `all` their count.
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { BUILT_SITEMAPS, changedUrls, ENDPOINT, payloads, SITEMAPS, sitemapUrls } from '../src/lib/indexnow.ts'
-import { INDEXABLE } from '../src/lib/site.ts'
+import { BUILT_SITEMAPS, changedUrls, ENDPOINT, payloads, SITEMAPS, sitemapUrls, stationSitemaps } from '../src/lib/indexnow.ts'
+import { INDEXABLE, ORIGIN } from '../src/lib/site.ts'
 
 const args = process.argv.slice(2)
 const flags = args.filter((a) => a.startsWith('--'))
@@ -79,13 +79,19 @@ if (command === 'changed' && file) {
   if (INDEXABLE) {
     const live = []
     const built = []
+    const index = await fetch(ORIGIN + '/sitemap-index.xml', { signal: AbortSignal.timeout(30_000) })
+    // The English-only deployment predates the index. Its two sitemaps must both validate.
+    if (!index.ok && index.status !== 404) throw Error('indexnow: sitemap index HTTP ' + index.status)
+    const previous = index.status === 404
+      ? ['tides', 'currents'].map(kind => `${ORIGIN}/${kind}/en/sitemap.xml`)
+      : stationSitemaps(await index.text())
+    for (const sitemap of previous) live.push(...(await liveUrls(sitemap)))
     for (const [i, sitemap] of SITEMAPS.entries()) {
       try {
         built.push(...sitemapUrls(readFileSync(BUILT_SITEMAPS[i], 'utf8'), sitemap))
       } catch (error) {
         throw new Error(`indexnow: ${BUILT_SITEMAPS[i]}: ${error.message}`)
       }
-      live.push(...(await liveUrls(sitemap)))
     }
     changed = changedUrls(live, built)
   } else {

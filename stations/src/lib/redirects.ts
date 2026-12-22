@@ -1,4 +1,4 @@
-import { localPath, type Lang } from './site'
+import { languagesFor, localPath, type Lang } from './site'
 
 /**
  * Cloudflare allows 100 dynamic and 2,000 static rules in `_redirects`.
@@ -7,9 +7,12 @@ import { localPath, type Lang } from './site'
  * public path in `lang`, so the file never redirects into a page that is not
  * served.
  */
-export function buildRedirects(lang: Lang, stationPaths: string[], pagePaths: string[] = []): string {
-  const stations = stationPaths.map((path) => localPath(lang, path))
-  const pages = pagePaths.map((path) => localPath(lang, path))
+export function buildRedirects(lang: Lang | readonly Lang[], stationPaths: string[], pagePaths: string[] = []): string {
+  const pathsFor = (path: string) => typeof lang === 'string'
+    ? [localPath(lang, path)]
+    : languagesFor(path, lang).map(code => localPath(code, path))
+  const stations = stationPaths.flatMap(pathsFor)
+  const pages = pagePaths.flatMap(pathsFor)
   const groups = new Map<string, string[]>()
   for (const path of stations) {
     const parent = path.slice(0, path.lastIndexOf('/', path.length - 2))

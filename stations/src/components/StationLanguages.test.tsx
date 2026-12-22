@@ -5,18 +5,6 @@ import { resolvePath } from '#/lib/catalogue-server'
 import { StationPage } from './StationPage'
 import { StationIndex } from './StationIndex'
 
-// Exercise the draft editions without publishing any of their routes.
-vi.mock('#/lib/site', async importOriginal => {
-  const site = await importOriginal<typeof import('#/lib/site')>()
-  const editions = ['en', 'de', 'fr', 'es'] as const
-  return {
-    ...site,
-    LANGS: editions,
-    isLang: (code: string) => editions.some(lang => lang === code),
-    languagesFor: (path: string) => site.languagesFor(path, editions),
-  }
-})
-
 vi.mock('@tanstack/react-start', () => {
   const builder = { validator: () => builder, handler: (fn: unknown) => fn }
   return { createServerFn: () => builder }

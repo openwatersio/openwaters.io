@@ -1,5 +1,5 @@
 import { parseInstant } from '../routes/instant-url'
-import { splitLocalPath } from './site'
+import { languagesFor, splitLocalPath } from './site'
 
 /**
  * Whether the build writes this path out as a file. Only the station and place
@@ -8,7 +8,8 @@ import { splitLocalPath } from './site'
  * followed them would fail the build.
  */
 export function prerenderPath(path: string): boolean {
-  if (!splitLocalPath(path)) return false
+  const page = splitLocalPath(path)
+  if (!page || !languagesFor(page.path).includes(page.lang)) return false
   try {
     const segment = path.split('/').filter(Boolean).at(-1) ?? ''
     return !parseInstant(decodeURIComponent(segment))

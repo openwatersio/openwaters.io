@@ -4,8 +4,7 @@ export const SHARE_ORIGIN = 'https://slackwater.xyz'
 /** The marketing site, for links to pricing, support and the explainers. */
 export const SLACKWATER_SITE = 'https://slackwater.xyz'
 export type Lang = 'en' | 'de' | 'fr' | 'es'
-// Add a language here only after Bryan reviews its site copy.
-export const LANGS: readonly Lang[] = ['en']
+export const LANGS: readonly Lang[] = ['en', 'de', 'fr', 'es']
 
 const regions = {
   de: ['de'],
