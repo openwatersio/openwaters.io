@@ -15,7 +15,7 @@ describe('shared site footer', () => {
 
   it('groups the website footer links under its headings, as absolute links', () => {
     const groups = {
-      Projects: ['https://openwaters.io/apps/', attr(slackwaterUrl('/', 'station-footer')), 'https://openwaters.io/tides/', 'https://openwaters.io/ais/'],
+      Projects: ['https://openwaters.io/apps/', attr(slackwaterUrl('/', 'station-footer')), 'https://openwaters.io/tides/en/', 'https://openwaters.io/currents/en/', 'https://openwaters.io/ais/'],
       Developers: ['https://openwaters.io/api/', 'https://openwaters.io/tides/database/', 'https://github.com/openwatersio'],
       'Compare AIS': ['https://openwaters.io/ais/compare/'],
       'Open Waters': ['https://openwaters.io/about/', 'https://openwaters.io/contact/', 'https://openwaters.io/privacy/'],

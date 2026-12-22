@@ -5,6 +5,7 @@ import { RootDocument as Shell } from './__root'
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...await importOriginal<typeof import('@tanstack/react-router')>(),
   HeadContent: () => null,
+  useLocation: () => ({ pathname: '/currents/en/' }),
   Scripts: () => null,
 }))
 

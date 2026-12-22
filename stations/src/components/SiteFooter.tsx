@@ -19,7 +19,8 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     links: [
       ['Apps', site('/apps/')],
       ['Slackwater', slackwaterUrl('/', PLACEMENT)],
-      ['Tides', site('/tides/')],
+      ['Tides', site('/tides/en/')],
+      ['Currents', site('/currents/en/')],
       ['Charts', site('/charts/')],
       ['AIS', site('/ais/')],
       ['AIS vessels', site('/ais/vessels')],

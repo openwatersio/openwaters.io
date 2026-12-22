@@ -128,6 +128,34 @@ const charts = [
           </a>
         </Card>
 
+        <!-- Currents -->
+        <Card href="/currents/en/" class="space-y-3">
+          <div class="text-accent">
+            <Icon name="mdi:waves-arrow-right" class="size-12" />
+          </div>
+          <h3 class="text-3xl md:text-4xl lg:text-5xl">Currents</h3>
+          <p class="text-fg-muted">
+            Find slack water times and peak flood and ebb speeds at stations
+            across the United States and Canada.
+          </p>
+          <span class="text-accent hover:text-accent-hover inline-flex items-center gap-1 font-medium">
+            Explore Currents
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              ></path>
+            </svg>
+          </span>
+        </Card>
+
         <!-- AIS -->
         <Card href="/ais/" class="space-y-3">
           <div class="text-accent">
@@ -185,7 +213,7 @@ const charts = [
         </Card>
 
         <!-- Bathymetry -->
-        <Card href="/bathymetry/" class="space-y-3">
+        <Card href="/bathymetry/" class="space-y-3 md:col-span-2">
           <div class="text-accent">
             <svg
               class="h-12 w-12"

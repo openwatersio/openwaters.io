@@ -1,4 +1,4 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { APP_STORE_ID, slackwaterUrl } from '#/lib/links'
 import { APP_BASE, DEFAULT_LANG, INDEXABLE, localPath, ORIGIN } from '#/lib/site'
 import { Analytics } from '#/components/Analytics'
@@ -77,13 +77,14 @@ function NotFound() {
 }
 
 export function RootDocument({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation()
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body className="bg-sw-page text-sw-foam font-sans antialiased">
-        <SiteHeader />
+        <SiteHeader pathname={pathname} />
         {children}
         <SiteFooter />
         <Analytics />

@@ -12,7 +12,8 @@ import { ORIGIN } from '#/lib/site'
  */
 const SECTIONS = [
   ['Apps', '/apps/'],
-  ['Tides', '/tides/'],
+  ['Tides', '/tides/en/'],
+  ['Currents', '/currents/en/'],
   ['Charts', '/charts/'],
   ['AIS', '/ais/'],
   ['Sky', '/sky/'],
@@ -20,9 +21,6 @@ const SECTIONS = [
   ['API', '/api/'],
   ['About', '/about/'],
 ] as const
-
-/** Station pages are the website's Tides section. */
-const CURRENT = '/tides/'
 
 const DISCORD = 'https://discord.gg/HTdZ4s9unG'
 const GITHUB = 'https://github.com/openwatersio'
@@ -76,19 +74,19 @@ export function Wordmark() {
 const iconLink =
   '-m-2 rounded-lg p-2 text-ow-fg-muted transition-colors hover:text-ow-fg-strong focus-visible:outline-2 focus-visible:outline-ow-accent'
 
-export function SiteHeader() {
+export function SiteHeader({ pathname }: { pathname: string }) {
   return (
     <header className="relative z-50 px-4 py-3 font-ow sm:px-6 lg:px-8 print:hidden">
       <nav aria-label="Open Waters" className="mx-auto flex max-w-7xl items-center justify-between gap-6">
         <Wordmark />
 
-        <ul className="hidden items-center gap-7 text-sm md:flex">
+        <ul className="hidden items-center gap-7 text-sm lg:flex">
           {SECTIONS.map(([name, path]) => (
             <li key={path}>
               <a
                 href={`${ORIGIN}${path}`}
-                aria-current={path === CURRENT ? 'page' : undefined}
-                className={`font-medium transition-colors hover:text-ow-fg-strong ${path === CURRENT ? 'text-ow-fg-strong' : 'text-ow-fg-muted'}`}
+                aria-current={pathname.startsWith(path) ? 'page' : undefined}
+                className={`font-medium transition-colors hover:text-ow-fg-strong ${pathname.startsWith(path) ? 'text-ow-fg-strong' : 'text-ow-fg-muted'}`}
               >
                 {name}
               </a>
@@ -96,7 +94,7 @@ export function SiteHeader() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           <a href={DISCORD} target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Join us on Discord" className={iconLink}>
             <Icon name="discord" className="size-5" />
           </a>
@@ -105,7 +103,7 @@ export function SiteHeader() {
           </a>
         </div>
 
-        <details className="group md:hidden">
+        <details className="group lg:hidden">
           <summary aria-label="Menu" className={`block cursor-pointer list-none [&::-webkit-details-marker]:hidden ${iconLink}`}>
             <Icon name="menu" className="size-6" />
           </summary>
@@ -114,8 +112,8 @@ export function SiteHeader() {
               <li key={path}>
                 <a
                   href={`${ORIGIN}${path}`}
-                  aria-current={path === CURRENT ? 'page' : undefined}
-                  className={`block rounded-lg px-3 py-2 font-medium ${path === CURRENT ? 'bg-ow-surface text-ow-fg-strong' : 'text-ow-fg-muted hover:bg-ow-surface hover:text-ow-fg-strong'}`}
+                  aria-current={pathname.startsWith(path) ? 'page' : undefined}
+                  className={`block rounded-lg px-3 py-2 font-medium ${pathname.startsWith(path) ? 'bg-ow-surface text-ow-fg-strong' : 'text-ow-fg-muted hover:bg-ow-surface hover:text-ow-fg-strong'}`}
                 >
                   {name}
                 </a>
