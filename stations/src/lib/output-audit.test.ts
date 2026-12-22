@@ -96,6 +96,10 @@ describe('build output', () => {
     expect(readFileSync(`${OUT}/currents/en/sitemap.xml`, 'utf8')).toContain('<loc>https://openwaters.io/currents/en/')
     const index = JSON.parse(readFileSync(`${OUT}/tides/_app/stations.json`, 'utf8'))
     expect(index.origin).toBe('https://openwaters.io')
+    expect(index.directories['/currents/en/us/wa/']).toBe('Washington, United States')
+    for (const source of ['GeoNames', 'Marine Regions', 'OpenStreetMap contributors']) {
+      expect(index.directoryAttribution).toContain(source)
+    }
   })
 
   it('serves static files without a robots header and keeps the immutable cache rule for built assets', () => {
