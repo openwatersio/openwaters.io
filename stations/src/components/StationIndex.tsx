@@ -112,41 +112,45 @@ export function StationIndex({
   const label = name ?? messages[lang][stationsLabel(kind)]
   const isKindRoot = !name && (path === undefined || path === kindRootPath(kind))
   return (
-    <main className="mx-auto max-w-5xl px-5 pb-24 pt-4 sm:px-6">
-      <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: messages[lang][kindLabel(kind)] }]}>
-        <SearchBar loadIndex={loadIndex} lang={lang} initial={name ?? ''} />
-        <LanguageMenu lang={lang} path={directoryPath} available={languagesFor(directoryPath)} />
-      </Breadcrumb>
-      <h1 className="mt-8 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl">{label}</h1>
-      {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
-      {kind === 'current' && path && lang === 'en' && <CurrentShortcuts path={path} rows={rows} />}
-      {isKindRoot && lang === 'en' && <StationFinder lang={lang} loadIndex={loadIndex} />}
-      {places.length > 0 && <Places places={places} lang={lang} />}
-      {rows.some((r) => r.live) && (
-        <p data-live-key className="mt-10 -mb-6 text-sm text-sw-steel">
-          <span aria-hidden="true" className="sw-live" /> {words(lang, 'gauge')}
-        </p>
-      )}
-      {/* Water labels a list rather than heading a section: Washington's
-          page names dozens of waters, and dozens of headings say nothing
-          about the page's structure. */}
-      {grouped ? (
-        <ul className="mt-10 space-y-10">
-          {group(rows).map(([region, list]) => (
-            <li key={region}>
-              <p className="text-sm font-medium uppercase tracking-wider text-sw-leaf">{region === UNPLACED ? words(lang, 'elsewhere') : region}</p>
-              <List rows={list} lang={lang} />
-            </li>
-          ))}
-        </ul>
-      ) : rows.length > 0 ? (
-        <div className="mt-10">
-          <List rows={rows} lang={lang} />
-        </div>
-      ) : null}
-      <SlackwaterCta lang={lang} placement="directory-cta" />
-      {isKindRoot && <ForDevelopers lang={lang} kind={kind} />}
-      {sources.length > 0 && <p className="mt-6 text-sm text-sw-steel">{`${words(lang, 'sources')}: ${sources.join(', ')}.`}</p>}
+    <main className="pb-24 pt-4">
+      <div className="mx-auto max-w-5xl px-5 sm:px-6">
+        <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ href: kind === 'tide' ? '/tides/' : '/currents/', label: messages[lang][kindLabel(kind)] }]}>
+          <SearchBar loadIndex={loadIndex} lang={lang} initial={name ?? ''} />
+          <LanguageMenu lang={lang} path={directoryPath} available={languagesFor(directoryPath)} />
+        </Breadcrumb>
+        <h1 className={isKindRoot && lang === 'en' ? 'mt-4 text-2xl font-semibold tracking-tight text-sw-paper sm:text-3xl' : 'mt-8 text-4xl font-semibold tracking-tight text-sw-paper sm:text-5xl'}>{label}</h1>
+      </div>
+      {isKindRoot && lang === 'en' && <StationFinder kind={kind} lang={lang} loadIndex={loadIndex} />}
+      <div className="mx-auto max-w-5xl px-5 sm:px-6">
+        {subtitle && <div className="mt-3 max-w-3xl text-sw-steel">{subtitle}</div>}
+        {kind === 'current' && path && lang === 'en' && <CurrentShortcuts path={path} rows={rows} />}
+        {places.length > 0 && <Places places={places} lang={lang} />}
+        {rows.some((r) => r.live) && (
+          <p data-live-key className="mt-10 -mb-6 text-sm text-sw-steel">
+            <span aria-hidden="true" className="sw-live" /> {words(lang, 'gauge')}
+          </p>
+        )}
+        {/* Water labels a list rather than heading a section: Washington's
+            page names dozens of waters, and dozens of headings say nothing
+            about the page's structure. */}
+        {grouped ? (
+          <ul className="mt-10 space-y-10">
+            {group(rows).map(([region, list]) => (
+              <li key={region}>
+                <p className="text-sm font-medium uppercase tracking-wider text-sw-leaf">{region === UNPLACED ? words(lang, 'elsewhere') : region}</p>
+                <List rows={list} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        ) : rows.length > 0 ? (
+          <div className="mt-10">
+            <List rows={rows} lang={lang} />
+          </div>
+        ) : null}
+        <SlackwaterCta lang={lang} placement="directory-cta" />
+        {isKindRoot && <ForDevelopers lang={lang} kind={kind} />}
+        {sources.length > 0 && <p className="mt-6 text-sm text-sw-steel">{`${words(lang, 'sources')}: ${sources.join(', ')}.`}</p>}
+      </div>
     </main>
   )
 }

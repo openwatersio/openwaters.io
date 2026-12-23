@@ -34,7 +34,7 @@ The catalogue uses both `pr` and `us/pr` for Puerto Rico. Canadian coverage requ
 
 ## Finding stations
 
-The English tide and current indexes offer a map alongside the server-rendered browse links. Opening the map loads Leaflet and requests tiles from OpenStreetMap. Search and the map retry failed loads and share one successful request for `/tides/_app/stations.json` per directory page. Search also uses the directory titles and shows both kinds when a place has both.
+The English tide and current indexes show a full-width map above the server-rendered browse links. Visiting either hub loads Leaflet and requests tiles from OpenStreetMap automatically. Search and the map retry failed loads and share one successful request for `/tides/_app/stations.json` per directory page. Search also uses the directory titles and shows both kinds when a place has both.
 
 The map uses the published paths in the index. Selecting a dense group zooms in. Overlapping stations remain separate links even at the same coordinates. The build output test checks each station and directory destination against the generated files. When adding another language, use its published paths and limit results to the pages available in that language.
 

@@ -3,25 +3,21 @@ import { type loadStationIndex, mapStations, placeOf } from '#/lib/finder'
 import type { Lang } from '#/lib/site'
 import type { IndexedStation, StationIndex } from '#/lib/station-index'
 
-type FinderProps = { lang: Lang; loadIndex: typeof loadStationIndex }
+type FinderProps = { kind: IndexedStation['kind']; lang: Lang; loadIndex: typeof loadStationIndex }
 
-export function StationFinder({ lang, loadIndex }: FinderProps) {
+export function StationFinder({ kind, lang, loadIndex }: FinderProps) {
   const [ready, setReady] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => setReady(true), [])
   if (!ready) return null
   return (
-    <section className="mt-6 print:hidden" aria-label="Station map">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="rounded-full border border-sw-steel/50 px-4 py-2 text-sm font-semibold text-sw-paper hover:border-sw-leaf">
-        {open ? 'Hide map' : 'Explore tides and currents on a map'}
-      </button>
-      {open && <FinderMap lang={lang} loadIndex={loadIndex} />}
+    <section className="mt-4 print:hidden" aria-label="Station map">
+      <FinderMap kind={kind} key={attempt} lang={lang} loadIndex={loadIndex} retry={() => setAttempt(attempt + 1)} />
     </section>
   )
 }
 
-function FinderMap({ lang, loadIndex }: FinderProps) {
+function FinderMap({ kind, lang, loadIndex, retry }: FinderProps & { retry: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState<StationIndex>()
   const listVisible = useRef<() => void>(undefined)
@@ -51,12 +47,13 @@ function FinderMap({ lang, loadIndex }: FinderProps) {
       tiles.on('tileload', clearTile)
       tiles.addTo(chart)
       chart.setMaxBounds([[-86, -180], [86, 180]])
-      chart.setView([22, 0], Math.min(1.25, Math.log2(el.clientWidth / 256)))
+      chart.setView([22, 0], Math.max(0, Math.ceil(Math.log2(Math.max(el.clientWidth, el.clientHeight) / 256) * 4) / 4))
       const style = getComputedStyle(el)
       const token = (name: string) => style.getPropertyValue('--color-sw-' + name).trim() || 'currentColor'
       const colors = { tide: token('leaf'), current: token('flood') }
       const ink = token('chart-ink')
-      const rows = mapStations(data, lang)
+      // Paint the hub's own stations last so they remain visible where dots overlap.
+      const rows = mapStations(data, lang).sort((a, b) => Number(a.kind === kind) - Number(b.kind === kind))
       listVisible.current = () => {
         const bounds = chart.getBounds()
         setShown(20)
@@ -64,7 +61,7 @@ function FinderMap({ lang, loadIndex }: FinderProps) {
       }
       for (const row of rows) {
         L.circleMarker([row.latitude, row.longitude], {
-          interactive: false, radius: 5, weight: 1, color: ink, fillColor: colors[row.kind], fillOpacity: 0.95,
+          interactive: false, radius: 4, weight: 1, color: ink, fillColor: colors[row.kind], fillOpacity: 0.95,
         }).addTo(chart)
       }
       // A single pixel can represent several stations, even at maximum zoom.
@@ -92,49 +89,59 @@ function FinderMap({ lang, loadIndex }: FinderProps) {
       observer?.disconnect()
       map?.remove()
     }
-  }, [lang, loadIndex])
+  }, [kind, lang, loadIndex])
 
-  if (error) return <p role="status" className="mt-3 text-sw-steel">Map unavailable. Browse by place below or reopen the map to retry.</p>
-  return (
-    <div className="mt-4">
-      <div className="mb-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-sw-steel">
-        <span><span className="inline-block size-3 rounded-full bg-sw-leaf" /> Tides</span>
-        <span><span className="inline-block size-3 rounded-full bg-sw-flood" /> Currents</span>
-        <span role="status">{index ? 'Select a dot to zoom in or see station links.' : 'Loading stations…'}</span>
-      </div>
-      {missingTiles && <p role="status">Some map tiles are unavailable. Search or browse by place below.</p>}
-      <div role="region" ref={box} className="isolate h-96 w-full overflow-hidden rounded-xl bg-sw-card-fill" aria-label="Tide and current stations" />
-      {index && <button type="button" className="mt-2 text-sm text-sw-paper underline" onClick={() => listVisible.current?.()}>
-        List stations in this view
-      </button>}
-      <div aria-live="polite" className="mt-3 text-sm text-sw-paper">
-        {selected?.length === 0 && <p>No stations here. Select a colored dot.</p>}
-        {selected && selected.length > 0 && (
-          <ul className="max-h-56 overflow-auto">
-            {selected.slice(0, shown).map(row => (
-              <li key={row.path}>
-                <a className="inline-block py-2 underline underline-offset-4" href={row.path}>
-                  {row.name} · {row.kind === 'tide' ? 'Tides' : 'Currents'} · {placeOf(row)}
-                </a>
-                {!row.predictions && ' · predictions may not be available'}
-              </li>
-            ))}
-          </ul>
-        )}
-        {selected && shown < selected.length && (
-          <button type="button" className="py-2 underline" onClick={() => setShown(shown + 20)}>Show more stations</button>
-        )}
-        {index && [...new Set(selected?.slice(0, shown).map(row => index.attributions[row.attribution]))].map(text => (
-          <p key={text} className="text-xs wrap-anywhere text-sw-steel">{text}</p>
-        ))}
-      </div>
-      {index && (
-        <details className="mt-2 text-xs text-sw-steel">
-          <summary className="cursor-pointer">Station sources</summary>
-          {index.attributions.map(text => <p className="mt-2 wrap-anywhere" key={text}>{text}</p>)}
-          <p className="mt-2 wrap-anywhere">{index.directoryAttribution}</p>
-        </details>
-      )}
+  if (error) return (
+    <div role="status" className="mx-auto max-w-5xl px-5 py-6 text-sw-steel">
+      Map unavailable. <button type="button" onClick={retry} className="underline">Retry</button> or browse by place below.
     </div>
+  )
+  return (
+    <>
+      <div className="relative isolate">
+        <div role="region" ref={box} className="isolate h-[clamp(22rem,60svh,48rem)] w-full overflow-hidden bg-sw-card-fill" aria-label="Tide and current stations" />
+        <div className="pointer-events-none absolute right-3 top-3 flex gap-4 rounded-lg bg-sw-navy-deep px-3 py-2 text-sm font-semibold text-sw-paper shadow-md">
+          <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-sw-leaf" /> Tides</span>
+          <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-sw-flood" /> Currents</span>
+        </div>
+      </div>
+      <div className="mx-auto max-w-5xl px-5 sm:px-6">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span role="status" className="text-sw-steel">{index ? 'Select a dot to zoom in or see stations.' : 'Loading stations…'}</span>
+          {index && <button type="button" className="text-sw-paper underline underline-offset-4" onClick={() => listVisible.current?.()}>
+            List stations in this view
+          </button>}
+        </div>
+        {missingTiles && <p role="status">Some map tiles are unavailable. Search or browse by place below.</p>}
+        <div aria-live="polite" className="mt-3 text-sm text-sw-paper">
+          {selected?.length === 0 && <p>No stations here. Select a colored dot.</p>}
+          {selected && selected.length > 0 && (
+            <ul className="max-h-56 overflow-auto">
+              {selected.slice(0, shown).map(row => (
+                <li key={row.path}>
+                  <a className="inline-block py-2 underline underline-offset-4" href={row.path}>
+                    {row.name} · {row.kind === 'tide' ? 'Tides' : 'Currents'} · {placeOf(row)}
+                  </a>
+                  {!row.predictions && ' · predictions may not be available'}
+                </li>
+              ))}
+            </ul>
+          )}
+          {selected && shown < selected.length && (
+            <button type="button" className="py-2 underline" onClick={() => setShown(shown + 20)}>Show more stations</button>
+          )}
+          {index && [...new Set(selected?.slice(0, shown).map(row => index.attributions[row.attribution]))].map(text => (
+            <p key={text} className="text-xs wrap-anywhere text-sw-steel">{text}</p>
+          ))}
+        </div>
+        {index && (
+          <details className="mt-2 text-xs text-sw-steel">
+            <summary className="cursor-pointer">Station sources</summary>
+            {index.attributions.map(text => <p className="mt-2 wrap-anywhere" key={text}>{text}</p>)}
+            <p className="mt-2 wrap-anywhere">{index.directoryAttribution}</p>
+          </details>
+        )}
+      </div>
+    </>
   )
 }

@@ -19,7 +19,7 @@ vi.mock('leaflet', () => ({
   tileLayer: () => ({ addTo: vi.fn(), on: chart.on }),
 }))
 
-it('loads on demand and keeps both links when pins overlap', async () => {
+it('loads on mount and keeps both links when pins overlap', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const stations = [
     { name: 'Port', kind: 'tide', path: '/tides/en/us/wa/port/' },
@@ -31,12 +31,8 @@ it('loads on demand and keeps both links when pins overlap', async () => {
   const box = document.createElement('div')
   const root = createRoot(box)
   try {
-    await act(async () => root.render(<StationFinder lang="en" loadIndex={createIndexLoader()} />))
-    expect(fetch).not.toHaveBeenCalled()
-    const button = box.querySelector('button')!
-    await act(async () => {
-      button.click()
-    })
+    await act(async () => root.render(<StationFinder kind="current" lang="en" loadIndex={createIndexLoader()} />))
+    expect(box.querySelector('[aria-expanded]')).toBeNull()
     await act(async () => { await vi.dynamicImportSettled() })
     expect(fetch).toHaveBeenCalledTimes(1)
     await act(async () => { handlers.get('click')!({}) })
@@ -44,7 +40,7 @@ it('loads on demand and keeps both links when pins overlap', async () => {
     expect(box.textContent).toContain('Source')
     expect(box.textContent).toContain('predictions may not be available')
     await act(async () => { handlers.get('movestart')!({}) })
-    await act(async () => { box.querySelectorAll('button')[1].click() })
+    await act(async () => { box.querySelectorAll('button')[0].click() })
     expect(box.querySelectorAll('li a')).toHaveLength(2)
     const tile = document.createElement('img')
     await act(async () => { handlers.get('tileerror')!({ tile }) })
@@ -57,10 +53,9 @@ it('loads on demand and keeps both links when pins overlap', async () => {
     chart.getZoom.mockReturnValue(17)
     await act(async () => { handlers.get('click')!({}) })
     expect(box.querySelectorAll('li a')).toHaveLength(13)
-    await act(async () => { button.click() })
-    expect(chart.remove).toHaveBeenCalledOnce()
   } finally {
     await act(async () => root.unmount())
+    expect(chart.remove).toHaveBeenCalledOnce()
     vi.unstubAllGlobals()
   }
 })
