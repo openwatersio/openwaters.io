@@ -1,3 +1,7 @@
+import { inFeet } from './tide-display'
+import { languagesFor, isLang, type Lang } from './site'
+import { words } from './words'
+import { locales } from './messages'
 import { Buffer } from 'node:buffer'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -62,10 +66,10 @@ function cardSvg(title: string, subtitle: string, artwork: string): string {
   </svg>`
 }
 
-function chartSvg(station: BundledStation, now: Date, live: boolean): string {
+function chartSvg(station: BundledStation, now: Date, live: boolean, lang: Lang = 'en'): string {
   const start = new Date(now.getTime() - 12 * 3600_000)
   const markup = renderToStaticMarkup(createElement(StationStrip, {
-    station, readings: computedReadings(station, start, 24), now: now.getTime(),
+    station, lang, readings: computedReadings(station, start, 24), now: now.getTime(),
   }))
   const strip = markup.match(/<svg width="([\d.]+)" height="(\d+)"[^>]*>([\s\S]*?)<\/svg>/)
   if (!strip) throw new Error('station strip did not render its chart')
@@ -135,8 +139,21 @@ async function rasterize(svg: string): Promise<Uint8Array<ArrayBuffer>> {
 type OgBinding = { fetch(url: string, init: RequestInit): Promise<Response> }
 type OgRequest = Request & { runtime?: { cloudflare?: { env?: { OG?: OgBinding } } } }
 
+export function translatedCard(station: Station, at: Date, lang: Lang) {
+  if (station.source === 'chs') return cardSvg(station.name, words(lang, 'based'), '')
+  const plot = chartSvg(station, at, false, lang).replace('<svg ', '<svg x="64" y="112" ')
+  const when = at.toLocaleString(locales[lang], { timeZone: station.timezone, dateStyle: 'medium', timeStyle: 'short' })
+  const units = words(lang, inFeet(station) ? 'feet' : 'metres')
+  return cardSvg(station.name, `${when} · ${units}`, plot)
+}
+
 export async function serveStationCard(request: OgRequest, station: Station, now: Date, live = false): Promise<Response> {
   const headers = { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' }
+  const lang = new URL(request.url).searchParams.get('lang')
+  if (lang && lang !== 'en') {
+    if (!isLang(lang) || !languagesFor(station.path).includes(lang)) return new Response(null, { status: 404 })
+    return new Response(await rasterize(translatedCard(station, now, lang)), { headers })
+  }
   const og = request.runtime?.cloudflare?.env?.OG
   if (station.source === 'bundled' && og) {
     const artwork = await renderChartArtwork(station, now, live)

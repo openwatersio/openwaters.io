@@ -1,3 +1,5 @@
+import { words } from './words'
+import { messages } from './messages'
 import { kindLabel, stationsLabel } from './copy'
 import type { PlaceIndex } from './catalogue-server'
 import { placeJsonLd } from './json-ld'
@@ -23,7 +25,9 @@ const WHAT: Record<Kind, string> = {
  * carries the country too, because "Georgia" alone is two places.
  */
 export function placeHead(kind: Kind, lang: Lang, page: PlaceIndex, path: string) {
-  const title = page.name
+  const draft = lang === 'en' ? undefined : messages[lang]
+  const subject = draft && (kind === 'tide' ? draft.tideTitle : draft.currentTitle)
+  const title = subject ? [subject, page.title].filter(Boolean).join(' – ') : page.name
     ? `${page.name} ${WHAT[kind]} — ${stations(page.count)}`
     : kind === 'tide'
       ? `Tide tables and tide charts worldwide — ${stations(page.count)}`
@@ -31,7 +35,7 @@ export function placeHead(kind: Kind, lang: Lang, page: PlaceIndex, path: string
   const other = page.other
     ? ` ${kind === 'tide' ? 'Tidal currents' : 'Tide tables'} too, at ${stations(page.other.count)}.`
     : ''
-  const description = page.name
+  const description = draft ? [page.title, draft[stationsLabel(kind)], page.count.toLocaleString(lang)].filter(Boolean).join(' · ') : page.name
     ? `${page.title}: ${kind === 'tide' ? 'tide times and charts' : 'tidal current predictions and slack water times'} for ${stations(page.count)}.${other}`
     : kind === 'tide'
       ? 'Browse tide tables and tide charts worldwide. Find a station by country to see high and low tide times, tide heights, and 7-day predictions with Slackwater.'
@@ -42,17 +46,18 @@ export function placeHead(kind: Kind, lang: Lang, page: PlaceIndex, path: string
     ...page.places.map((p) => ({ href: p.href, name: p.name })),
     ...page.rows.map((r) => ({ href: r.path, name: r.name })),
   ]
-  const root = stationsLabel(kind)
+  const root = messages[lang][stationsLabel(kind)]
   return {
     links: [{ rel: 'canonical', href: canonical }],
     meta: [
       { title },
       { name: 'description', content: description },
       { property: 'og:title', content: title },
+      ...(draft ? [{ property: 'og:image:alt', content: words(lang, 'name') }] : []),
       { property: 'og:description', content: description },
       { property: 'og:url', content: canonical },
     ],
-    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? kindLabel(kind), crumbs: page.crumbs, links }, lang, path).map((json) => ({
+    scripts: placeJsonLd({ title: page.title ?? root, name: page.name ?? messages[lang][kindLabel(kind)], crumbs: page.crumbs, links }, lang, path).map((json) => ({
       type: 'application/ld+json',
       children: JSON.stringify(json),
     })),

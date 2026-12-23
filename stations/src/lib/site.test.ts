@@ -24,7 +24,8 @@ describe('splitLocalPath', () => {
     expect(splitLocalPath('/currents/en/')).toEqual({ lang: 'en', path: '/currents/' })
   })
   it('refuses unpublished languages, other cases and other sections', () => {
-    expect(splitLocalPath('/tides/fr/ca/qc/rimouski/')).toBeUndefined()
+    expect(splitLocalPath('/tides/fr/ca/qc/rimouski/')).toEqual({ lang: 'fr', path: '/tides/ca/qc/rimouski/' })
+    expect(splitLocalPath('/tides/it/ca/qc/rimouski/')).toBeUndefined()
     expect(splitLocalPath('/tides/EN/ca/bc/victoria/')).toBeUndefined()
     expect(splitLocalPath('/tides/harmonics/')).toBeUndefined()
     expect(splitLocalPath('/tides/ca/bc/victoria/')).toBeUndefined()

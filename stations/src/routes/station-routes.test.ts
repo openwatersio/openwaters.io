@@ -281,7 +281,9 @@ describe('loadDirectory', () => {
   })
 
   it('does not serve an unpublished or mis-cased language', async () => {
-    await expect(loadDirectory('tide', 'fr', 'ca/qc/rimouski')).rejects.toMatchObject({ isNotFound: true })
+    await expect(loadDirectory('tide', 'fr', 'ca/qc/rimouski')).resolves.toMatchObject({ page: 'station', lang: 'fr' })
+    await expect(loadDirectory('tide', 'fr', 'ca/bc/victoria')).rejects.toMatchObject({ isNotFound: true })
+    await expect(loadDirectory('tide', 'it', 'ca/qc/rimouski')).rejects.toMatchObject({ isNotFound: true })
     await expect(loadDirectory('tide', 'EN', 'ca/bc/victoria')).rejects.toMatchObject({ isNotFound: true })
   })
 

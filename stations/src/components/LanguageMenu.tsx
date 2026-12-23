@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { words } from '#/lib/words'
+import { messages } from '#/lib/messages'
+import { useEffect, useRef, useState } from 'react'
 import { LANG_COOKIE, LANG_NAMES, localPath, type Lang } from '#/lib/site'
 
 /** A year, so the choice outlasts the session. */
@@ -17,6 +19,16 @@ const YEAR_SECONDS = 31536000
  * their station's path, so every link goes to the station page itself.
  */
 export function LanguageMenu({ lang, path, available }: { lang: Lang; path: string; available: readonly Lang[] }) {
+  const [offer, setOffer] = useState<Lang>()
+  useEffect(() => {
+    if (available.length < 2 || document.cookie.split(';').some(c => c.trim().startsWith(LANG_COOKIE + '='))) return
+    const choice = navigator.languages.map(tag => tag.split('-')[0].toLowerCase()).find(code => available.some(l => l === code))
+    if (choice && choice !== lang) setOffer(available.find(l => l === choice))
+  }, [lang, path, available.join(',')])
+  const remember = (code: Lang) => {
+    document.cookie = `${LANG_COOKIE}=${code}; Path=/; Max-Age=${YEAR_SECONDS}; SameSite=Lax; Secure`
+    setOffer(undefined)
+  }
   const details = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     const close = () => { if (details.current) details.current.open = false }
@@ -37,9 +49,14 @@ export function LanguageMenu({ lang, path, available }: { lang: Lang; path: stri
   }, [])
 
   return (
+    <>
+    {offer && <span className="order-last basis-full text-sm" lang={offer}>
+      <a className="underline" href={localPath(offer, path)} onClick={() => remember(offer)}>{words(offer, 'switchTo')} {LANG_NAMES[offer]}</a>
+      <button type="button" className="ml-4" onClick={() => remember(lang)}>{words(offer, 'dismiss')}</button>
+    </span>}
     <details ref={details} className="relative order-2 ml-auto shrink-0 sm:order-none sm:ml-0 print:hidden">
       <summary
-        aria-label={`Language: ${LANG_NAMES[lang]}`}
+        aria-label={`${messages[lang].Language}: ${LANG_NAMES[lang]}`}
         className="flex h-9 sm:h-8 cursor-pointer list-none items-center gap-1.5 rounded-full border border-sw-steel/40 bg-sw-navy-deep px-3 text-sm text-sw-paper hover:border-sw-foam focus-visible:border-sw-foam focus-visible:outline-none [&::-webkit-details-marker]:hidden"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
@@ -57,9 +74,7 @@ export function LanguageMenu({ lang, path, available }: { lang: Lang; path: stri
               hrefLang={l}
               lang={l}
               aria-current={l === lang ? 'true' : undefined}
-              onClick={() => {
-                document.cookie = `${LANG_COOKIE}=${l}; Path=/; Max-Age=${YEAR_SECONDS}; SameSite=Lax; Secure`
-              }}
+              onClick={() => remember(l)}
               className="flex items-center justify-between gap-4 rounded-lg px-3 py-1.5 text-sm text-sw-paper hover:bg-sw-steel/20"
             >
               {LANG_NAMES[l]}
@@ -69,5 +84,6 @@ export function LanguageMenu({ lang, path, available }: { lang: Lang; path: stri
         ))}
       </ul>
     </details>
+    </>
   )
 }

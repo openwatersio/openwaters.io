@@ -1,4 +1,4 @@
-import { SLACKWATER_SITE } from './site'
+import { SLACKWATER_SITE, type Lang } from './site'
 
 export const APP_STORE_ID = '6813654837'
 
@@ -13,6 +13,18 @@ export function slackwaterUrl(path: string, placement: string): string {
   url.searchParams.set('utm_medium', 'referral')
   url.searchParams.set('utm_content', placement)
   return url.toString()
+}
+
+// Pin English too, since the bare home page follows Slackwater's saved or browser language.
+const landingPaths: Record<Lang, string> = {
+  en: '/?lang=en',
+  de: '/lang/de/',
+  fr: '/lang/fr-CA/',
+  es: '/lang/es-ES/',
+}
+
+export function slackwaterHome(lang: Lang, placement: string): string {
+  return slackwaterUrl(landingPaths[lang], placement)
 }
 
 /** Joining this Google Group is how Android testers get Play test builds. */

@@ -1,3 +1,4 @@
+import { languagesFor, splitLocalPath } from './site'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -21,11 +22,11 @@ function internalHrefs(html: string): string[] {
 /** The kind roots' "For developers" links go to the website's own pages, on purpose. */
 const WEBSITE_LINKS: string[] = Object.values(DEVELOPER_LINKS).flatMap((links) => links.map((l) => l.href))
 
-const insideFolder = (href: string) =>
-  href.startsWith('/tides/en/') ||
-  href.startsWith('/currents/en/') ||
-  href.startsWith('/tides/_app/') ||
-  WEBSITE_LINKS.includes(href)
+const insideFolder = (href: string) => {
+  if (href.startsWith('/tides/_app/') || WEBSITE_LINKS.includes(href)) return true
+  const page = splitLocalPath(href)
+  return page && languagesFor(page.path).includes(page.lang)
+}
 
 const render = async (kind: 'tide' | 'current', splat: string | undefined) =>
   renderToStaticMarkup(createElement(Directory, { kind, page: await loadDirectory(kind, 'en', splat) }))

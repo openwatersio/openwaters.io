@@ -23,7 +23,7 @@ export interface Place {
   continent?: string
 }
 
-const countries = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'code' })
+
 
 /** The worldwide index a kind's places and stations hang off. */
 export const kindRoot = (kind: Kind) => `/${kind === 'tide' ? 'tides' : 'currents'}/`
@@ -59,7 +59,8 @@ export function nearestPlace(tree: Map<string, Place>, kind: Kind, path: string)
  * (`/tides/us/pa/`), and a station the database places in no subdivision sits
  * on its country page. Country titles use the catalogue label when stations agree.
  */
-export function placeTree(stations: Station[]): Map<string, Place> {
+export function placeTree(stations: Station[], lang = 'en'): Map<string, Place> {
+  const countries = new Intl.DisplayNames([lang], { type: 'region', fallback: 'code' })
   const tree = new Map<string, Place>()
   const labels = new Map<string, string | null>()
   for (const s of stations) {
@@ -75,8 +76,10 @@ export function placeTree(stations: Station[]): Map<string, Place> {
       let place = tree.get(path)
       if (!place) {
         const [, country, sub] = path.split('/').filter(Boolean)
-        const countryName = labels.get(country) ?? countries.of(country.toUpperCase()) ?? country.toUpperCase()
-        const subName = sub && (subdivisionName(country, sub) ?? sub.toUpperCase())
+        const countryName = (lang === 'en' ? labels.get(country) : undefined) ?? countries.of(country.toUpperCase()) ?? country.toUpperCase()
+        const subName = lang === 'fr' && country === 'ca' && sub === 'qc' ? 'Québec'
+          : lang === 'fr' && country === 'ca' && sub === 'nb' ? 'Nouveau-Brunswick'
+          : sub && (subdivisionName(country, sub) ?? sub.toUpperCase())
         place = subName
           ? { path, up: parentPath(path), name: subName, title: `${subName}, ${countryName}`, count: 0 }
           : { path, up: parentPath(path), name: countryName, title: countryName, count: 0 }

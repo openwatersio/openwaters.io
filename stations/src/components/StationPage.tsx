@@ -1,3 +1,6 @@
+import { inFeet } from '#/lib/tide-display'
+import { words } from '#/lib/words'
+import { locales, messages } from '#/lib/messages'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedCallback } from '@slackwater/react'
 import { NearbyMap } from './NearbyMap'
@@ -16,7 +19,7 @@ import { slackwaterUrl } from '#/lib/links'
 import { Breadcrumb } from './Breadcrumb'
 import { Schedule, scheduleRows, type ScheduleRow, type Turns } from './Schedule'
 import { SlackwaterCta } from './SlackwaterCta'
-import { DEFAULT_LANG, LANGS, localPath, pageUrl, type Lang } from '#/lib/site'
+import { DEFAULT_LANG, languagesFor, localPath, pageUrl, type Lang } from '#/lib/site'
 import type { Crumb, NearbyRow } from '#/lib/catalogue-server'
 import type { PassGuide } from '#/lib/passes'
 import { findEvents, tideExtremes, type Sample } from '#/lib/predict'
@@ -167,83 +170,87 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
   }
   const strip = useComputedStrip(station, { now, live, refined: layer.refined, gauge, liveBy, anchor, clock: moment.now })
   const week = useWeek(station, at, layer.refined)
+  const observed = curveReadings ? gauge : strip?.live
   const note = seasonalNote(station)
   const lead = note?.place === 'lead' ? note : undefined
   return (
     <main className="mx-auto max-w-3xl px-5 pb-24 pt-4 sm:px-6 print:max-w-none print:p-0">
       <StationCrumbs station={station} lang={lang} crumbs={crumbs} />
       <h1 className="mt-8 text-3xl font-semibold tracking-tight text-sw-paper sm:text-5xl print:mt-0 print:text-2xl">
-        {stationHeading(station)}
+        {lang === 'en' ? stationHeading(station) : [station.name, crumbs.at(-1)?.label].filter(Boolean).join(' — ')}
       </h1>
       <p className="mt-3 text-sw-steel print:mt-1 print:text-sm">
-        {station.kind === 'tide' ? 'Tide times & tide chart' : (
+        {station.kind === 'tide' ? messages[lang]['Tide times & tide chart'] : (
           <>Tidal currents &amp; <a href={slackGuide('heading')} className="underline decoration-sw-steel/60 underline-offset-4 hover:text-sw-foam">slack water</a></>
         )}
       </p>
       {/* Above the curve rather than below it: at these stations the annual
           cycle IS the signal, so a reader needs it before reading a high and a
           low, not after. The quieter band renders in `Facts` instead. */}
-      {lead && <p className="mt-3 text-sw-foam">{lead.text}</p>}
+      {lang !== 'en' && note && <p className="mt-3 text-sw-foam">{words(lang, note.place === 'lead' ? 'major' : 'season')}</p>}
+      {lang === 'en' && lead && <p className="mt-3 text-sw-foam">{lead.text}</p>}
       {station.source === 'chs' ? (
         !curveReadings ? (
-          <ChsGate station={station} at={at} settled={settled} hours={24} onCurve={setCurve} onStopped={setStopped} />
+          <ChsGate lang={lang} station={station} at={at} settled={settled} hours={24} onCurve={setCurve} onStopped={setStopped} />
         ) : (
           // Printed, as the fetched day always was: a CHS-only page has no
           // 7-day table to carry the numbers onto paper instead. Exact colour,
           // because the strip's ink is white on its own dark ground, and a
           // printer that drops backgrounds would leave white on white.
           <div className="mt-8 [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
-            <StationStrip station={station} readings={curveReadings} live={gauge} bounded {...moment} />
+            <StationStrip lang={lang} station={station} readings={curveReadings} live={gauge} bounded {...moment} />
             {/* Visible, not only in the strip's spoken reading: these are
                 DFO's own published numbers, and once the identity panel has
                 given way to the strip it offered, this is the one place on the
                 page that says so. A port's line names its datum too, which a
                 Canadian page may only do once the curve is on screen. */}
             <p className="mt-3 text-sm text-sw-steel">
-              {station.kind === 'tide'
+              {lang !== 'en' ? words(lang, 'based') : station.kind === 'tide'
                 ? datumLine(station)
                 : `Predictions ${provenance(station)}, fetched from DFO by your browser.`}
             </p>
-            {more.loading && <p role="status" className="mt-3 text-sm text-sw-steel">Downloading more predictions from the Canadian Hydrographic Service… <button type="button" onClick={() => { setStopped(true); more.cancel() }} className="underline">Cancel</button></p>}
-            {more.error && <p role="status" className="mt-3 text-sm text-sw-steel">{more.error} <button type="button" onClick={more.retry} className="underline">Retry</button></p>}
+            {more.loading && <p role="status" className="mt-3 text-sm text-sw-steel">{lang === 'en' ? 'Downloading more predictions from the Canadian Hydrographic Service…' : words(lang, 'loading')} <button type="button" onClick={() => { setStopped(true); more.cancel() }} className="underline">{words(lang, 'cancel')}</button></p>}
+            {more.error && <p role="status" className="mt-3 text-sm text-sw-steel">{lang === 'en' ? more.error : words(lang, 'error')} <button type="button" onClick={more.retry} className="underline">{words(lang, 'retry')}</button></p>}
             <div className="print:hidden">
-              <StationTiles station={station} readings={curveReadings} moment={reading} initial={selectedAt?.getTime()} />
+              <StationTiles lang={lang} station={station} readings={curveReadings} moment={reading} initial={selectedAt?.getTime()} />
             </div>
           </div>
         )
       ) : (
         <div className="mt-8 print:hidden">
-          {strip && <ComputedStrip station={station} anchor={anchor} strip={strip} moment={moment} reading={reading} initial={selectedAt?.getTime()} />}
+          {strip && <ComputedStrip lang={lang} station={station} anchor={anchor} strip={strip} moment={moment} reading={reading} initial={selectedAt?.getTime()} />}
           {/* Only while the request is actually in flight, so the page we
               serve says nothing about a fetch that has not started. The words
               are the privacy policy's. A failure says nothing at all: the
               computed curve is still a real prediction, and stays. */}
           {layer.inFlight && (
             <p className="mt-3 text-sm text-sw-steel">
-              Your browser is fetching today&rsquo;s predictions directly from the Canadian
-              Hydrographic Service. Nothing is sent to us.{' '}
+              {lang !== 'en' ? words(lang, 'fetch') : <>Your browser is fetching today&rsquo;s predictions directly from the Canadian
+              Hydrographic Service. Nothing is sent to us.</>}{' '}
               <button type="button" onClick={() => { setStopped(true); layer.cancel() }} className="underline underline-offset-4 hover:text-sw-foam">
-                Cancel
+                {words(lang, 'cancel')}
               </button>
             </p>
           )}
         </div>
       )}
+      {lang !== 'en' && layer.refined && <p>{words(lang, 'merged')}</p>}
+      {lang !== 'en' && drawsLive(observed, moment.now) && <p>{liveBy.by === 'dfo' ? [words(lang, 'provisional'), words(lang, 'chs')].join(' · ') : [words(lang, 'stillwell'), ...liveBy.attribution].join(' · ')}</p>}
       <p className="mt-6 text-sm leading-relaxed text-sw-steel print:mt-2">
-        Predictions are not observations — conditions vary with weather and river flow.{' '}
-        <strong className="font-semibold text-sw-foam">Not for navigation.</strong>
+        {messages[lang]['Predictions are not observations — conditions vary with weather and river flow.']}{' '}
+        <strong className="font-semibold text-sw-foam">{messages[lang]['Not for navigation.']}</strong>
       </p>
       {guide && <Guide guide={guide} />}
-      <SlackwaterCta station={station} placement="station-app" />
-      {station.source === 'bundled' && week && <WeekTable station={station} week={week.days} rows={week.rows} now={live ? now : undefined} highlightAt={about ?? (live ? now : undefined)} />}
-      <Facts station={station} markedRows={Boolean(week?.rows.some((r) => r.chs))} credit={strip ? strip.credit : drawsLive(gauge, moment.now) ? liveCredit(liveBy) : undefined} />
+      <SlackwaterCta lang={lang} station={station} placement="station-app" />
+      {station.source === 'bundled' && week && <WeekTable lang={lang} station={station} week={week.days} rows={week.rows} now={live ? now : undefined} highlightAt={about ?? (live ? now : undefined)} />}
+      {lang !== 'en' ? <LocalFacts station={station} lang={lang} marked={!!week?.rows.some(r => r.chs)} loaded={!!curveReadings} /> : <Facts station={station} markedRows={Boolean(week?.rows.some((r) => r.chs))} credit={strip ? strip.credit : drawsLive(gauge, moment.now) ? liveCredit(liveBy) : undefined} />}
       <Nearby station={station} lang={lang} rows={nearby} />
       {/* Paper loses the address bar, so the sheet carries the link back. The
           date waits for the reader's own clock: a served page would otherwise
           print the day the site was built. */}
       <p className="mt-4 hidden text-sm text-sw-steel print:block">
         {pageUrl(lang, station.path)}
-        {live && <> · Printed {dayLabel(now, station.timezone)}</>}
+        {live && <> · {words(lang, 'printed')} {lang === 'en' ? dayLabel(now, station.timezone) : now.toLocaleDateString(locales[lang], { timeZone: station.timezone })}</>}
       </p>
     </main>
   )
@@ -256,9 +263,10 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
  * out, since the header links home and the heading names the station.
  */
 function StationCrumbs({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
-  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [kindIndex(station)]}>
+  const root = kindIndex(station)
+  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ ...root, label: messages[lang][kindLabel(station.kind)] }]}>
       <SearchBar lang={lang} initial={station.name} />
-      <LanguageMenu lang={lang} path={station.path} available={LANGS} />
+      <LanguageMenu lang={lang} path={station.path} available={languagesFor(station.path)} />
     </Breadcrumb>
 }
 
@@ -371,7 +379,8 @@ function useComputedStrip(
 }
 
 /** A computed station's strip and tiles, drawn from what `useComputedStrip` worked out. */
-function ComputedStrip({ station, anchor, strip, moment, reading, initial }: {
+function ComputedStrip({ lang, station, anchor, strip, moment, reading, initial }: {
+  lang: Lang
   station: BundledStation
   anchor: number
   strip: { readings: Readings; live?: Sample[]; liveReach?: number }
@@ -382,8 +391,8 @@ function ComputedStrip({ station, anchor, strip, moment, reading, initial }: {
 }) {
   return (
     <>
-      <StationStrip key={anchor} station={station} readings={strip.readings} live={strip.live} liveReach={strip.liveReach} {...moment} />
-      <StationTiles station={station} readings={strip.readings} moment={reading} initial={initial} />
+      <StationStrip lang={lang} key={anchor} station={station} readings={strip.readings} live={strip.live} liveReach={strip.liveReach} {...moment} />
+      <StationTiles lang={lang} station={station} readings={strip.readings} moment={reading} initial={initial} />
     </>
   )
 }
@@ -542,21 +551,23 @@ function useWeek(station: Station, at: Date, refined?: Refined) {
  * long-tail content, and text a crawler has to toggle for carries less weight.
  * The caption is the dates; what the numbers mean is under Station facts.
  */
-function WeekTable({ station, week, rows, now, highlightAt }: { station: BundledStation; week: Date[]; rows: ScheduleRow[]; now?: Date; highlightAt?: Date }) {
+function WeekTable({ lang, station, week, rows, now, highlightAt }: { lang: Lang; station: BundledStation; week: Date[]; rows: ScheduleRow[]; now?: Date; highlightAt?: Date }) {
   const tz = station.timezone
   const tide = station.kind === 'tide'
   return (
     <section className="mt-14 print:mt-4">
       <h2 className="text-xl font-semibold text-sw-paper print:text-base">
-        {tide ? 'Tide times for the next 7 days' : 'Slack water and maximums for the next 7 days'}
+        {tide ? messages[lang]['Tide times for the next 7 days'] : messages[lang]['Slack water and maximums for the next 7 days']}
       </h2>
       <Schedule
+        lang={lang}
         station={station}
         rows={rows}
         days={week}
         now={now}
         highlightAt={highlightAt}
-        caption={<>{dayLabel(week[0], tz)} through {dayLabel(week[6], tz)}</>}
+        caption={lang === 'en' ? <>{dayLabel(week[0], tz)} through {dayLabel(week[6], tz)}</>
+          : new Intl.DateTimeFormat(locales[lang], { timeZone: tz, dateStyle: 'medium' }).formatRange(week[0], week[6])}
       />
     </section>
   )
@@ -741,6 +752,7 @@ function useChsWindows(station: Station, curve: Curve | undefined, setCurve: (cu
 }
 
 function ChsGate({
+  lang,
   station,
   at: page,
   settled,
@@ -748,6 +760,7 @@ function ChsGate({
   onCurve,
   onStopped,
 }: {
+  lang: Lang
   station: ChsStation
   /** The page's moment: the shared one, or the reader's clock. */
   at: Date
@@ -817,11 +830,11 @@ function ChsGate({
   return (
     <section className="mt-10 rounded-lg border border-sw-steel/20 p-6">
       <p className="text-sw-foam">
-        Predictions for {station.name} are based on Canadian Hydrographic Service data,
+        {lang !== 'en' ? words(lang, 'based') : <>Predictions for {station.name} are based on Canadian Hydrographic Service data,
         fetched under DFO&rsquo;s own terms.{' '}
         {requiresBeta(station.legacyId ?? station.id)
           ? `${station.name} is available in the Slackwater beta on TestFlight.`
-          : 'Slackwater covers this water in the app.'}
+          : 'Slackwater covers this water in the app.'}</>}
       </p>
       {(inFlight || stopped) && (
         <div className="mt-5 print:hidden">
@@ -835,18 +848,18 @@ function ChsGate({
             }}
             className="rounded-md border border-sw-leaf/40 px-5 py-3 font-medium text-sw-foam transition hover:border-sw-leaf hover:text-sw-leaf"
           >
-            {inFlight ? 'Cancel' : `Show today's ${station.kind === 'tide' ? 'tides' : 'currents'}`}
+            {lang !== 'en' ? words(lang, inFlight ? 'cancel' : 'show') : inFlight ? 'Cancel' : `Show today's ${station.kind === 'tide' ? 'tides' : 'currents'}`}
           </button>
           {/* Present tense only while it is actually in flight. This is the
               reader's browser contacting a third party, and the privacy policy
               says the same thing in the same words. */}
           <p className="mt-3 text-sm text-sw-steel">
-            Your browser {inFlight ? 'is fetching' : 'fetches'} these directly from the
-            Canadian Hydrographic Service. Nothing is sent to us.
+            {lang !== 'en' ? words(lang, 'fetch') : <>Your browser {inFlight ? 'is fetching' : 'fetches'} these directly from the
+            Canadian Hydrographic Service. Nothing is sent to us.</>}
           </p>
           {error && (
             <p role="alert" className="mt-3 text-sm text-sw-foam">
-              {error}
+              {lang === 'en' ? error : words(lang, 'error')}
             </p>
           )}
         </div>
@@ -947,7 +960,7 @@ function Nearby({ station, lang, rows }: { station: Station; lang: Lang; rows: N
   const all = localPath(lang, kindIndex(station).href)
   return (
     <section className="mt-14 print:hidden">
-      <h2 className="text-xl font-semibold text-sw-paper">Nearby</h2>
+      <h2 className="text-xl font-semibold text-sw-paper">{words(lang, 'near')}</h2>
       <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {rows.map((r) => (
           <li key={r.slug} className="flex items-baseline justify-between gap-3">
@@ -958,7 +971,7 @@ function Nearby({ station, lang, rows }: { station: Station; lang: Lang; rows: N
               {r.region && <span className="ml-2 text-sm text-sw-steel">{r.region}</span>}
             </span>
             <span className="whitespace-nowrap text-sm tabular-nums text-sw-steel">
-              {r.nm.toFixed(1)} nm {compass16(r.bearing)}
+              {r.nm.toLocaleString(locales[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 })} nm {compass16(r.bearing)}
             </span>
           </li>
         ))}
@@ -969,9 +982,38 @@ function Nearby({ station, lang, rows }: { station: Station; lang: Lang; rows: N
       />
       <p className="mt-4">
         <a href={all} className="text-sw-steel underline underline-offset-4 hover:text-sw-paper">
-          All {station.kind === 'tide' ? 'tide' : 'current'} stations
+          {lang === 'en' ? <>All {station.kind === 'tide' ? 'tide' : 'current'} stations</> : words(lang, 'all')}
         </a>
       </p>
+    </section>
+  )
+}
+
+function LocalFacts({ station, lang, marked, loaded }: { station: Station; lang: Lang; marked: boolean; loaded: boolean }) {
+  const bundled = station.source === 'bundled'
+  const source = !bundled ? words(lang, 'chs') : station.tideReduction
+    ? words(lang, 'offsets') + ' ' + station.tideReduction.referenceId
+    : [words(lang, 'harmonics'), station.publisher].filter(Boolean).join(' · ')
+  const format = new Intl.NumberFormat(locales[lang], { minimumFractionDigits: 4, maximumFractionDigits: 4 })
+  const rows = [
+    [words(lang, 'position'), [station.latitude, station.longitude].map(n => format.format(n) + '°').join(' / ')],
+    [words(lang, 'time'), station.timezone],
+    [words(lang, 'units'), words(lang, inFeet(station) ? 'feet' : 'metres')],
+    [words(lang, 'datum'), bundled ? station.chartDatum : loaded ? words(lang, 'datum') : undefined],
+    [words(lang, 'source'), source],
+  ]
+  return (
+    <section className="mt-12 space-y-3 text-sm">
+      <h2 className="text-xl font-semibold">{words(lang, 'facts')}</h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-3">
+        {rows.map(([label, value]) => value && <div className="contents" key={label}>
+          <dt className="text-sw-steel">{label}</dt><dd>{value}</dd>
+        </div>)}
+      </dl>
+      {(loaded || (bundled && station.chartDatum)) && <p>{words(lang, 'datumNote')}</p>}
+      {marked && <p>{words(lang, 'marked')}</p>}
+      {bundled && station.attribution && <p>{station.attribution}</p>}
+      <a className="underline" href={slackwaterUrl('/accuracy/', 'station-accuracy')}>{words(lang, 'accuracy')}</a>
     </section>
   )
 }

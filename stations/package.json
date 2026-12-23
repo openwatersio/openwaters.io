@@ -22,7 +22,7 @@
     "@openwaters/almanac": "^0.15.0",
     "@slackwater/database": "1.0.5-beta.20261213",
     "@slackwater/engine": "1.0.0-beta.16",
-    "@slackwater/react": "1.0.0-beta.15",
+    "@slackwater/react": "2.0.0-beta.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",

@@ -2,7 +2,7 @@
 // which URLs exist, instead of leaving it to their next sitemap crawl. One
 // submission to api.indexnow.org is shared with all of them.
 // https://www.indexnow.org/documentation
-import { ORIGIN } from './site.ts'
+import { ORIGIN, LANGS } from './site.ts'
 
 /** Public by design: engines verify it by fetching `/<key>.txt` from the site. A key belongs to one host. */
 export const INDEXNOW_KEY = '896f2030dec6576f2100a6c738c8f87f'
@@ -12,7 +12,7 @@ export const ENDPOINT = 'https://api.indexnow.org/indexnow'
 export const BATCH = 10_000
 
 /** The live station sitemaps, whose URLs `all` submits. */
-export const SITEMAPS = [`${ORIGIN}/tides/en/sitemap.xml`, `${ORIGIN}/currents/en/sitemap.xml`]
+export const SITEMAPS = LANGS.flatMap(lang => [`${ORIGIN}/tides/${lang}/sitemap.xml`, `${ORIGIN}/currents/${lang}/sitemap.xml`])
 /** Where the build writes each of SITEMAPS, relative to `stations/`. */
 export const BUILT_SITEMAPS = SITEMAPS.map((url) => `.output/public${new URL(url).pathname}`)
 
@@ -60,4 +60,22 @@ export function payloads(urls: string[]) {
     })
   }
   return out
+}
+
+/** Compare against the live editions, including when a deploy adds or retires a language. */
+export function stationSitemaps(xml: string): string[] {
+  if (!xml.includes('<sitemapindex') || !xml.trimEnd().endsWith('</sitemapindex>')) throw Error('Incomplete sitemap index')
+  const maps = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim()).filter(url => url !== ORIGIN + '/sitemap.xml')
+  const languages = new Set(['en'])
+  for (const url of maps) {
+    const match = /^\/(tides|currents)\/([a-z]{2})\/sitemap\.xml$/.exec(url.slice(ORIGIN.length))
+    if (!url.startsWith(ORIGIN) || !match) throw Error('Unexpected sitemap: ' + url)
+    languages.add(match[2])
+  }
+  for (const lang of languages) {
+    for (const kind of ['tides', 'currents']) {
+      if (!maps.includes(`${ORIGIN}/${kind}/${lang}/sitemap.xml`)) throw Error('Missing sitemap for ' + lang)
+    }
+  }
+  return maps
 }

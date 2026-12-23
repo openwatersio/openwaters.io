@@ -1,5 +1,8 @@
+import { locales, messages } from '#/lib/messages'
+import type { Lang } from '#/lib/site'
 import { useMemo, type ReactNode } from 'react'
 import { sunEvents } from '@openwaters/almanac'
+import { tideHeight } from '#/lib/tide-display'
 import { compass16, height, hhmm } from '#/lib/format'
 import type { StationEvent, TideExtreme } from '#/lib/predict'
 import type { BundledStation } from '#/lib/station'
@@ -15,6 +18,7 @@ export interface ScheduleRow {
   turn: Turn
   /** Feet for a tide, knots for a current, absent at slack. */
   value?: string
+  level?: number
   /** Flood and ebb only: the station's set bearing, and its sixteen-point name. */
   bearing?: number
   direction?: string
@@ -32,11 +36,13 @@ export function scheduleRows(station: BundledStation, from: Turns): ScheduleRow[
   return (from.kind === 'tide'
     ? from.turns.map((e) => ({
         time: e.time,
+        level: e.level,
         turn: (e.high ? 'high' : 'low') as Turn,
         value: `${height(e.level)} ft` as string | undefined,
       }))
     : from.events.map((e) => ({
         time: e.time,
+        level: e.level,
         turn: e.kind as Turn,
         value: e.kind === 'slack' ? undefined : `${Math.abs(e.level).toFixed(1)} kn`,
         ...(e.kind === 'slack' ? {} : set(e.kind)),
@@ -52,7 +58,15 @@ const PILLS: Record<Turn, { word: string; fill: string; glyph?: string }> = {
   ebb: { word: 'EBB', fill: 'bg-[#E8A33D]' },
 }
 
-function Pill({ row }: { row: ScheduleRow }) {
+const terms = { high: 'High tide', low: 'Low tide', slack: 'Slack', flood: 'Flood', ebb: 'Ebb' } as const
+
+function localizedValue(row: ScheduleRow, lang: Lang, station: BundledStation) {
+  if (lang === 'en' || row.level === undefined || !row.value) return row.value
+  if (station.kind === 'tide') return tideHeight(row.level, station, lang)
+  return Math.abs(row.level).toLocaleString(locales[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' kn'
+}
+
+function Pill({ row, lang }: { row: ScheduleRow; lang: Lang }) {
   const { word, fill, glyph } = PILLS[row.turn]
   const set = row.bearing !== undefined
   return (
@@ -61,7 +75,7 @@ function Pill({ row }: { row: ScheduleRow }) {
       {set && (
         <span aria-hidden="true" className="inline-block" style={{ transform: `rotate(${row.bearing}deg)` }}>↑</span>
       )}
-      {row.direction && <>{' '}{row.direction}</>}{' '}{word}
+      {row.direction && <>{' '}{row.direction}</>}{' '}{lang === 'en' ? word : messages[lang][terms[row.turn]]}
     </span>
   )
 }
@@ -75,10 +89,10 @@ function SunGlyph({ rising }: { rising: boolean }) {
   )
 }
 
-const monthDay = (d: Date, tz: string) =>
-  new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(d)
-const weekday = (d: Date, tz: string) =>
-  new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(d)
+const monthDay = (d: Date, tz: string, lang: Lang) =>
+  new Intl.DateTimeFormat(locales[lang], { timeZone: tz, month: 'short', day: 'numeric' }).format(d)
+const weekday = (d: Date, tz: string, lang: Lang) =>
+  new Intl.DateTimeFormat(locales[lang], { timeZone: tz, weekday: 'short' }).format(d)
 
 /**
  * Where the day's first sunrise and sunset fall. Either may be missing: a
@@ -103,7 +117,8 @@ const ROW_LINE = 'border-t border-white/[0.055] print:border-sw-steel/30'
  * a day is named by its weekday, never "Today", so a served page claims no
  * present. `highlightAt` is the moment the highlighted row is nearest.
  */
-export function Schedule({ station, rows, days, now, highlightAt, caption }: {
+export function Schedule({ lang = 'en', station, rows, days, now, highlightAt, caption }: {
+  lang?: Lang
   station: BundledStation
   rows: ScheduleRow[]
   /** The starts of the week's local days, plus the end of the last. */
@@ -135,7 +150,7 @@ export function Schedule({ station, rows, days, now, highlightAt, caption }: {
       {days.slice(0, -1).map((d, i) => {
         const [from, to] = [d.getTime(), days[i + 1].getTime()]
         const today = rows.filter((r) => r.time.getTime() >= from && r.time.getTime() < to)
-        const label = nowStart === i ? 'Today' : nowStart !== undefined && nowStart >= 0 && nowStart + 1 === i ? 'Tomorrow' : weekday(d, tz)
+        const label = nowStart === i ? messages[lang].Today : nowStart !== undefined && nowStart >= 0 && nowStart + 1 === i ? messages[lang].Tomorrow : weekday(d, tz, lang)
         const { rise, set } = sun[i]
         return (
           <tbody key={from} className={`${i > 0 ? 'border-t border-white/[0.08]' : ''} print:block print:break-inside-avoid`}>
@@ -144,11 +159,11 @@ export function Schedule({ station, rows, days, now, highlightAt, caption }: {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold text-sw-foam/90">{label}</div>
-                    <div className="text-[11px] text-sw-foam/55 print:text-sw-steel">{monthDay(d, tz)}</div>
+                    <div className="text-[11px] text-sw-foam/55 print:text-sw-steel">{monthDay(d, tz, lang)}</div>
                   </div>
                   <div className="flex items-center gap-3 text-[11px] text-[#F0D890] print:text-sw-foam">
-                    {rise && <span className="inline-flex items-center gap-1"><SunGlyph rising /><span className="sr-only">Sunrise </span>{hhmm(rise, tz)}</span>}
-                    {set && <span className="inline-flex items-center gap-1"><SunGlyph rising={false} /><span className="sr-only">Sunset </span>{hhmm(set, tz)}</span>}
+                    {rise && <span className="inline-flex items-center gap-1"><SunGlyph rising /><span className="sr-only">{messages[lang].Sunrise} </span>{hhmm(rise, tz)}</span>}
+                    {set && <span className="inline-flex items-center gap-1"><SunGlyph rising={false} /><span className="sr-only">{messages[lang].Sunset} </span>{hhmm(set, tz)}</span>}
                   </div>
                 </div>
               </th>
@@ -166,11 +181,11 @@ export function Schedule({ station, rows, days, now, highlightAt, caption }: {
                     <time dateTime={t.time.toISOString()}>{t.hhmm}</time>
                   </td>
                   <td className="py-2 pr-3 text-right font-semibold text-sw-paper print:py-px print:text-left">
-                    {t.value ?? <span className="font-normal text-sw-paper/50">—</span>}
+                    {localizedValue(t, lang, station) ?? <span className="font-normal text-sw-paper/50">—</span>}
                     {t.chs && <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-sw-steel">CHS</span>}
                   </td>
                   <td className="w-[120px] py-2 pr-4 text-right print:py-px print:pr-0 print:text-left">
-                    <Pill row={t} />
+                    <Pill lang={lang} row={t} />
                   </td>
                 </tr>
               )

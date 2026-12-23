@@ -15,7 +15,7 @@ describe('SlackwaterCta', () => {
     const html = render()
     expect(html).toContain('Slackwater predicts tides and currents offline, on your phone — tides worldwide, currents across the US and Canada.')
     expect(html).toContain(`href="${APP_STORE}"`)
-    expect(html).toContain(`href="${slackwaterUrl('/', 'directory-cta').replace(/&/g, '&amp;')}"`)
+    expect(html).toContain(`href="${slackwaterUrl('/?lang=en', 'directory-cta').replace(/&/g, '&amp;')}"`)
     expect(html).toMatch(/<img[^>]*alt=""[^>]*aria-hidden="true"/)
     expect(html).not.toMatch(/Requires iOS/)
   })
