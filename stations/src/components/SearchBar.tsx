@@ -4,12 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { stationsLabel } from '#/lib/copy'
 import { findStations } from '#/lib/discovery'
 import type { Positioned } from '#/lib/nearby'
-import { findPlaces, loadStationIndex } from '#/lib/finder'
+import { findPlaces, loadStationIndex, placeOf } from '#/lib/finder'
 import { DEFAULT_LANG, languagesFor, localPath, splitLocalPath, type Lang } from '#/lib/site'
 import type { IndexedStation, StationIndex } from '#/lib/station-index'
-
-/** Where a station is, as the short label its path gives: `/tides/en/ca/bc/victoria/` is "CA / BC". */
-const placeOf = (station: IndexedStation) => station.path.split('/').slice(3, -2).join(' / ').toUpperCase()
 
 /**
  * The station search in the breadcrumb row: one bar, prefilled with where the
@@ -28,6 +25,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial, loadIndex = loadStatio
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const [index, setIndex] = useState<StationIndex>()
+  const [edited, setEdited] = useState(false)
   const [value, setValue] = useState(initial)
   const [location, setLocation] = useState<Positioned>()
   const [open, setOpen] = useState(false)
@@ -97,7 +95,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial, loadIndex = loadStatio
     )
   }
 
-  const searching = Boolean(location) || (value.trim() !== '' && value !== initial)
+  const searching = Boolean(location) || (value.trim() !== '' && edited)
   const results = index && searching ? findStations(index.stations, location, location ? '' : value) : undefined
 
   const places = results && index && !location ? findPlaces(index, lang, value) : []
@@ -156,6 +154,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial, loadIndex = loadStatio
                 locationRequest.current++
                 setLocation(undefined)
                 setLocationError('')
+                setEdited(true)
                 setValue(event.target.value)
                 setOpen(true)
                 void load()

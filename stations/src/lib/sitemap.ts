@@ -2,7 +2,7 @@ import type { Station } from './station'
 import { ORIGIN, LANGS, languagesFor, pageUrl, type Lang } from './site'
 
 /** A W3C date (YYYY-MM-DD) for a database path such as `/tides/us/wa/`. */
-export type Lastmod = (path: string) => string
+export type Lastmod = (path: string, lang: Lang) => string
 
 export function sitemapIndex(files: string[]) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -20,7 +20,7 @@ function alternates(path: string, available: Lang[]) {
 const urlset = (paths: string[], lang: Lang, lastmod: Lastmod, published: readonly Lang[]) =>
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  paths.filter(p => languagesFor(p, published).includes(lang)).map((p) => `  <url><loc>${pageUrl(lang, p)}</loc><lastmod>${lastmod(p)}</lastmod>${alternates(p, languagesFor(p, published))}</url>\n`).join('') +
+  paths.filter(p => languagesFor(p, published).includes(lang)).map((p) => `  <url><loc>${pageUrl(lang, p)}</loc><lastmod>${lastmod(p, lang)}</lastmod>${alternates(p, languagesFor(p, published))}</url>\n`).join('') +
   '</urlset>\n'
 
 // No /currents/<slug>/<instant> URLs here on purpose: that path is unbounded

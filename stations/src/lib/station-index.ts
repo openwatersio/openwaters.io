@@ -1,3 +1,4 @@
+import { validPosition } from './position'
 import { placeTree } from './places'
 import { localPath, ORIGIN } from './site'
 import { hasPredictions, type Kind, type Station } from './station'
@@ -85,6 +86,9 @@ export function buildStationIndex(stations: Station[], attributionOf: (id: strin
     longitude: round(s.longitude),
     attribution: noticeOf(s),
   }))
+  for (const station of stations) {
+    if (!validPosition(station)) throw new Error(`Invalid station position for ${station.id}`)
+  }
   const directories: Record<string, string> = {}
   for (const kind of ['tide', 'current'] as const) {
     for (const place of placeTree(stations.filter((s) => s.kind === kind)).values()) {

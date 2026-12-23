@@ -1,7 +1,7 @@
 import { LANGS, ORIGIN } from './site'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { mapStations } from './finder'
+import { mapStations, validateStationIndex } from './finder'
 import type { StationIndex } from './station-index'
 import { DEVELOPER_LINKS } from '#/components/StationIndex'
 
@@ -116,11 +116,18 @@ describe('build output', () => {
 
   it('links every map pin and place result to a generated page', () => {
     const index: StationIndex = JSON.parse(readFileSync(`${OUT}/tides/_app/stations.json`, 'utf8'))
+    validateStationIndex(index)
     const pins = mapStations(index, 'en')
     expect(pins.length).toBeGreaterThan(0)
     expect(pins).toHaveLength(index.stations.length)
     expect(new Set(pins.map(pin => pin.kind))).toEqual(new Set(['tide', 'current']))
     const paths = [...pins.map(pin => pin.path), ...Object.keys(index.directories)]
+    const published = ['tides', 'currents'].flatMap(kind => {
+      const xml = readFileSync(`${OUT}/${kind}/en/sitemap.xml`, 'utf8')
+      return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname)
+        .filter(path => path !== `/${kind}/en/`)
+    })
+    expect(paths.sort()).toEqual(published.sort())
     expect(paths.filter(path => !existsSync(`${OUT}${path}index.html`))).toEqual([])
   })
 

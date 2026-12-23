@@ -29,3 +29,12 @@ it('rejects a missing shortcut before publishing and dates only the pages that u
   expect(placeSources('/tides/us/wa/')).not.toContain(source)
   expect(placeSources('/currents/us/fl/')).not.toContain(source)
 })
+
+it('tracks the English map only on hubs and shared search on all directories', () => {
+  const map = './src/components/StationFinder.tsx'
+  expect(placeSources('/tides/', 'en')).toContain(map)
+  expect(placeSources('/currents/', 'en')).toContain(map)
+  expect(placeSources('/tides/', 'fr')).not.toContain(map)
+  expect(placeSources('/tides/us/wa/', 'en')).not.toContain(map)
+  expect(placeSources('/tides/us/wa/', 'en')).toContain('./src/components/SearchBar.tsx')
+})

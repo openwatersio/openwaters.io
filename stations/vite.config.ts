@@ -16,6 +16,7 @@ import { buildSitemaps, sitemapIndex } from './src/lib/sitemap'
 import { placeSources, validateShortcuts } from './src/lib/current-shortcuts'
 import { buildRedirects } from './src/lib/redirects'
 import { buildHeaders } from './src/lib/robots'
+import { validateStationIndex } from './src/lib/finder'
 import { buildStationIndex } from './src/lib/station-index'
 import type { Kind } from './src/lib/station'
 
@@ -42,9 +43,9 @@ const STATION_PATHS = new Set(catalogue.map((s) => s.path))
 validateShortcuts(STATION_PATHS)
 const commitDate = (files: string[]) =>
   execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files], { encoding: 'utf8' }).trim() || BUILD_DATE
-const lastmod = (path: string) => {
+const lastmod = (path: string, lang: string) => {
   if (STATION_PATHS.has(path)) return BUILD_DATE
-  return commitDate(placeSources(path))
+  return commitDate(placeSources(path, lang))
 }
 
 // Written straight into public/ so Vite's static copy ships them under
@@ -63,7 +64,9 @@ writePublic('sitemap-index.xml', sitemapIndex(maps.map(([name]) => name)))
 // The same station pages with their IDs, positions and whether Slackwater
 // predicts them, so another site (Open Waters AIS's vessel pages) can link a
 // place to the stations near it and draw the nearest tide.
-writePublic(`${APP_BASE.slice(1)}stations.json`, buildStationIndex(catalogue, stationAttribution))
+const stationIndex = buildStationIndex(catalogue, stationAttribution)
+validateStationIndex(JSON.parse(stationIndex))
+writePublic(`${APP_BASE.slice(1)}stations.json`, stationIndex)
 writePublic('_headers', buildHeaders())
 writePublic('_redirects', buildRedirects(LANGS, catalogue.map((s) => s.path), PLACE_PATHS))
 

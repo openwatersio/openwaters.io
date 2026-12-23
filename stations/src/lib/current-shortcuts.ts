@@ -27,14 +27,15 @@ export function validateShortcuts(paths: Set<string>) {
   }
 }
 
-export function placeSources(path: string) {
+export function placeSources(path: string, lang: string = 'en') {
   const sources = [
     './src/routes/-directory.tsx', './src/components/SlackwaterCta.tsx',
     './src/components/SiteFooter.tsx', './src/lib/links.ts', './package.json',
   ]
-  if (path === '/tides/' || path === '/currents/') {
-    sources.push('./src/components/StationFinder.tsx', './src/components/SearchBar.tsx', './src/lib/finder.ts')
+  sources.push('./src/components/StationIndex.tsx', './src/components/SearchBar.tsx', './src/lib/finder.ts')
+  if (lang === 'en' && (path === '/tides/' || path === '/currents/')) {
+    sources.push('./src/components/StationFinder.tsx')
   }
-  if (SHORTCUTS[path]) sources.push('./src/components/StationIndex.tsx', './src/components/CurrentShortcuts.tsx', './src/lib/current-shortcuts.ts')
+  if (SHORTCUTS[path]) sources.push('./src/components/CurrentShortcuts.tsx', './src/lib/current-shortcuts.ts')
   return sources
 }

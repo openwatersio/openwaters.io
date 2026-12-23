@@ -8,6 +8,11 @@ describe('buildStationIndex', () => {
   const catalogue = loadCatalogue()
   const index: StationIndex = JSON.parse(buildStationIndex(catalogue, stationAttribution))
 
+  it('rejects a broken position before it can become a null coordinate', () => {
+    const bad = { ...catalogue[0], longitude: NaN }
+    expect(() => buildStationIndex([bad], stationAttribution)).toThrow(bad.id)
+  })
+
   it('lists exactly the stations the sitemaps list', () => {
     const maps = buildSitemaps('en', catalogue, [], () => '2026-11-06')
     const sitemapPaths = [maps['tides/en/sitemap.xml'], maps['currents/en/sitemap.xml']]
