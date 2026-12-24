@@ -60,7 +60,7 @@ it('indexes the website and each shipped station sitemap, never the AIS index', 
 
 it('limits station languages to their launch regions', () => {
   for (const [path, expected] of Object.entries({
-    'de/': 'de', 'ca/qc/': 'fr', 'ca/nb/': 'fr', 'fr/': 'fr', 'pm/': 'fr', 'gp/': 'fr',
+    'de/': 'de', 'ca/qc/': 'fr', 'ca/nb/': 'fr', 'fr/': 'fr', 'mc/': 'fr', 'pm/': 'fr', 'gp/': 'fr',
     'pr/': 'es', 'us/pr/': 'es', 'mx/': 'es', 'es/': 'es', 'cl/': 'es',
     'us/fl/': '', 'us/de/': '', 'ca/bc/': '', 'br/': '', 'ca/ns/': '',
   })) {

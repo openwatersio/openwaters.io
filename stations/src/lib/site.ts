@@ -8,7 +8,7 @@ export const LANGS: readonly Lang[] = ['en', 'de', 'fr', 'es']
 
 const regions = {
   de: ['de'],
-  fr: ['fr', 'pm', 'gp', 'mq', 'gf', 're', 'yt', 'nc', 'pf', 'wf', 'bl', 'mf', 'tf'],
+  fr: ['fr', 'mc', 'pm', 'gp', 'mq', 'gf', 're', 'yt', 'nc', 'pf', 'wf', 'bl', 'mf', 'tf'],
   es: ['mx', 'pr', 'es', 'ar', 'bo', 'cl', 'co', 'cr', 'cu', 'do', 'ec', 'gt', 'hn', 'ni', 'pa', 'pe', 'py', 'sv', 'uy', 've'],
 }
 

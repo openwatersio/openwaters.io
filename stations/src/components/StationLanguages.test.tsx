@@ -37,7 +37,7 @@ const catalogue = loadCatalogue().filter(s => s.kind === 'tide')
 
 it.each([
   ['de', 'de', 'Gezeitenstationen', 'Nicht zur Navigation geeignet.', /^\/tides\/de\//],
-  ['fr', 'fr', 'Stations de marée', 'Non destiné à la navigation.', /^\/tides\/(ca\/(qc|nb)|fr|pm|pf|bl|gp)\//],
+  ['fr', 'fr', 'Stations de marée', 'Non destiné à la navigation.', /^\/tides\/(ca\/(qc|nb)|fr|mc|pm|pf|bl|gp)\//],
   ['es', 'mx', 'Estaciones de mareas', 'No usar para la navegación.', /^\/tides\/(us\/pr|mx|pr|es|ar|cl|co|cr|cu|do|ec|gt|hn|ni|pa|pe|sv|ve)\//],
 ] as const)('renders the %s finder and a station with only eligible neighbours', async (lang, country, heading, warning, eligible) => {
   const root = await resolvePath({ data: { kind: 'tide', path: '/tides/', lang } })
@@ -124,4 +124,21 @@ it.each(['de', 'fr', 'es'] as const)('does not offer mainland US or out-of-scope
   expect(page.index.count).toBe(0)
   expect(page.index.rows).toEqual([])
   expect(page.index.places).toEqual([])
+})
+
+it.each([
+  ['fr', 'fr', 'Bretagne', 'roscoff'],
+  ['de', 'de', 'Niedersachsen', 'stadersand'],
+  ['es', 'es', 'Andalucía', 'cadiz'],
+] as const)('shows the %s administrative area outside the heading and keeps its route', async (lang, country, local, slug) => {
+  const station = catalogue.find(s => s.path === '/tides/' + country + '/' + slug + '/')!
+  const page = await resolvePath({ data: { kind: 'tide', path: station.path, lang } })
+  if (page?.page !== 'station') throw Error(station.path)
+  const html = renderToStaticMarkup(<StationPage {...page} lang={lang} now={new Date('2026-12-22T12:00Z')} />)
+  expect(html.match(/<nav[^>]*>.*?<\/nav>/)?.[0]).toContain('>' + local + '<')
+  expect(html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1]).toBe(station.name.replaceAll('&', '&amp;').replaceAll("'", '&#x27;'))
+  expect(station.path.split('/')).toHaveLength(5)
+  const directory = await resolvePath({ data: { kind: 'tide', path: '/tides/' + country + '/', lang } })
+  if (directory?.page !== 'place') throw Error(country)
+  expect(directory.index.rows.some(row => row.region === local)).toBe(true)
 })

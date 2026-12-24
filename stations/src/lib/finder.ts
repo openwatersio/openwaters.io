@@ -1,3 +1,4 @@
+import { administrativeName } from '#/lib/administrative'
 import { APP_BASE, type Lang, splitLocalPath } from './site'
 import { validPosition } from './position'
 import type { IndexedStation, StationIndex } from './station-index'
@@ -8,7 +9,7 @@ export async function loadStationIndex(): Promise<StationIndex> {
   const data: StationIndex = await response.json()
   validateStationIndex(data)
   // Names can coincide even at exactly the same coordinates, as at Sawyer Key.
-  const label = (s: IndexedStation) => [s.kind, placeOf(s), s.name].join(':')
+  const label = (s: IndexedStation) => [s.kind, s.path.split('/').slice(3, -2).join('/'), s.name].join(':')
   const seen = new Set<string>()
   const repeated = new Set<string>()
   for (const s of data.stations) {
@@ -45,7 +46,10 @@ export function findPlaces(index: StationIndex, lang: Lang, query: string) {
 }
 
 /** Where a station is, as the short label its path gives: `/tides/en/ca/bc/victoria/` is "CA / BC". */
-export const placeOf = (station: IndexedStation) => station.path.split('/').slice(3, -2).join(' / ').toUpperCase()
+export function placeOf(station: IndexedStation, lang: Lang = 'en') {
+  const place = station.path.split('/').slice(3, -2).join(' / ').toUpperCase()
+  return [administrativeName(station, lang), place].filter(Boolean).join(', ')
+}
 
 export function validateStationIndex(data: StationIndex) {
   if (!Array.isArray(data?.stations) || !Array.isArray(data.attributions)) throw new Error('Invalid station index')

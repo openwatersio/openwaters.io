@@ -5,7 +5,7 @@ import { stationsLabel } from '#/lib/copy'
 import { findStations } from '#/lib/discovery'
 import type { Positioned } from '#/lib/nearby'
 import { findPlaces, loadStationIndex, placeOf } from '#/lib/finder'
-import { DEFAULT_LANG, languagesFor, localPath, splitLocalPath, type Lang } from '#/lib/site'
+import { DEFAULT_LANG, ORIGIN, languagesFor, localPath, splitLocalPath, type Lang } from '#/lib/site'
 import type { IndexedStation, StationIndex } from '#/lib/station-index'
 
 /**
@@ -96,7 +96,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial, loadIndex = loadStatio
   }
 
   const searching = Boolean(location) || (value.trim() !== '' && edited)
-  const results = index && searching ? findStations(index.stations, location, location ? '' : value) : undefined
+  const results = index && searching ? findStations(index.stations, location, location ? '' : value, lang) : undefined
 
   const places = results && index && !location ? findPlaces(index, lang, value) : []
 
@@ -105,7 +105,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial, loadIndex = loadStatio
     if (!location || !results || labelled.current === location) return
     labelled.current = location
     const nearest = [...results.tide, ...results.current].sort((a, b) => a.distance! - b.distance!)[0]
-    setValue(nearest ? placeOf(nearest.station) : '')
+    setValue(nearest ? placeOf(nearest.station, lang) : '')
   })
 
   const href = (station: IndexedStation) => localPath(lang, splitLocalPath(station.path)?.path ?? station.path)
@@ -188,7 +188,8 @@ export function SearchBar({ lang = DEFAULT_LANG, initial, loadIndex = loadStatio
                       href={href}
                     />
                   ))}
-                  {places.length > 0 && <p className="text-xs text-sw-steel">{index.directoryAttribution}</p>}
+                  {(places.length > 0 || results.tide.length > 0 || results.current.length > 0) &&
+                    <p className="text-xs text-sw-steel">{index.directoryAttribution} <a className="underline" href={ORIGIN + '/license/#attribution'}>{words(lang, 'credits')}</a></p>}
                   {[...new Set([...results.tide, ...results.current].map((r) => index.attributions[r.station.attribution]))].map((notice) => (
                     <p key={notice} className="text-xs text-sw-steel">{notice}</p>
                   ))}
@@ -242,7 +243,7 @@ function StationResults({ lang, kind, title, rows, location, href }: {
             {rows.slice(0, shown).map(({ station, distance }) => (
               <li key={station.path} className="text-sm text-sw-steel">
                 <a className="text-sw-paper underline underline-offset-4" href={href(station)}>{station.name}</a>{' '}
-                <span>({placeOf(station)})</span>
+                <span>({placeOf(station, lang)})</span>
                 {distance !== undefined && <> · {distance.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} nm</>}
                 {!station.predictions && <> · {words(lang, 'unavailable')}</>}
               </li>

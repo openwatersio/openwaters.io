@@ -1,3 +1,4 @@
+import { administrativeName } from '#/lib/administrative'
 import { inFeet } from '#/lib/tide-display'
 import { words } from '#/lib/words'
 import { locales, messages } from '#/lib/messages'
@@ -264,7 +265,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
  */
 function StationCrumbs({ station, lang, crumbs }: { station: Station; lang: Lang; crumbs: Crumb[] }) {
   const root = kindIndex(station)
-  return <Breadcrumb lang={lang} trail={crumbs.length ? crumbs : [{ ...root, label: messages[lang][kindLabel(station.kind)] }]}>
+  return <Breadcrumb lang={lang} region={administrativeName(station, lang)} trail={crumbs.length ? crumbs : [{ ...root, label: messages[lang][kindLabel(station.kind)] }]}>
       <SearchBar lang={lang} initial={station.name} />
       <LanguageMenu lang={lang} path={station.path} available={languagesFor(station.path)} />
     </Breadcrumb>

@@ -1,3 +1,4 @@
+import { administrativeName } from '#/lib/administrative'
 import type { Crumb } from './catalogue-server'
 import { localPath, ORIGIN, pageUrl, SLACKWATER_SITE, type Lang } from './site'
 import type { Station } from './station'
@@ -82,8 +83,9 @@ export function articleJsonLd(a: {
  */
 export function stationJsonLd(station: Station, lang: Lang, crumbs: Crumb[]): JsonLd[] {
   const url = pageUrl(lang, station.path)
+  const region = station.state ?? administrativeName(station, lang)
   const address = {
-    ...(station.state ? { addressRegion: station.state } : {}),
+    ...(region ? { addressRegion: region } : {}),
     ...(station.country ? { addressCountry: station.country } : {}),
   }
 
