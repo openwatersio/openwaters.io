@@ -218,12 +218,6 @@ function searchPlace(station: Station): string | undefined {
   return station.state ?? place(station)
 }
 
-/** The concise visible heading; search phrasing stays in `pageTitle`. */
-export function stationHeading(station: Station): string {
-  const where = place(station)
-  return where ? `${station.name} — ${where}` : station.name
-}
-
 /** About what Google shows of a title before cutting it. */
 export const TITLE_LIMIT = 60
 

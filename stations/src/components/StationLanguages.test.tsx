@@ -64,7 +64,7 @@ it.each([
   const html = renderToStaticMarkup(<StationPage {...page} lang={lang} now={new Date('2026-12-22T12:00Z')} />)
   expectLanding(html, lang, 'station-app')
   expect(html).toContain(warning)
-  expect(html).toContain(sample.name.replaceAll('&', '&amp;').replaceAll("'", '&#x27;'))
+  expect(html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1]).toBe(sample.name.replaceAll('&', '&amp;').replaceAll("'", '&#x27;'))
 })
 
 it.each(['de', 'fr', 'es'] as const)('checks %s station copy, units and preview artwork across the catalogue', async lang => {
