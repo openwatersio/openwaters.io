@@ -58,7 +58,14 @@ export async function loadDirectory(kind: Kind, lang: string, splat: string | un
   if (!hit) throw notFound()
   const target = hit.page === 'station' ? hit.station.path : hit.path
   if (!languagesFor(target).includes(lang)) throw notFound()
-  if (hit.page === 'redirect') throw redirect({ href: localPath(lang, hit.path) + (at ? raw : ''), statusCode: 301 })
+  // A catalogue rollback can remove the destination while the old URL still works.
+  if (hit.page === 'redirect') {
+    throw redirect({
+      href: localPath(lang, hit.path) + (at ? raw : ''),
+      statusCode: 301,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  }
   if (hit.page === 'place' && at) throw notFound()
   const localized = hit.page === 'station' && hit.guide ? { ...hit, guide: localizeGuide(lang, hit.guide) } : hit
   return at ? { ...localized, lang, instant: { at, raw: raw! } } : { ...localized, lang }

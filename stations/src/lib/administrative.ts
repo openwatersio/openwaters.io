@@ -1,3 +1,4 @@
+import { usesReviewedRegions } from './region-scope'
 import regions from './regions.json'
 import type { Lang } from './site'
 import type { Station } from './station'
@@ -12,4 +13,11 @@ for (const group of Object.values(regions)) {
 export function administrativeName(station: Pick<Station, 'kind' | 'id'>, lang: Lang) {
   const region = byStation.get(station.kind + '/' + station.id)
   return lang === 'en' ? region?.en : region?.local
+}
+
+// Monaco's only municipality adds no information and the source spells it in English.
+export function directoryRegion(s: Station, lang: Lang) {
+  if (s.region) return s.region
+  if (s.path.startsWith('/tides/mc/')) return undefined
+  return usesReviewedRegions(s.path) ? administrativeName(s, lang) : s.area
 }

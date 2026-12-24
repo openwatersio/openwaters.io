@@ -30,6 +30,7 @@ export function validateShortcuts(paths: Set<string>) {
 export function placeSources(path: string, lang: string = 'en') {
   const sources = [
     './src/routes/-directory.tsx', './src/components/SlackwaterCta.tsx',
+    './src/lib/site.ts', './src/lib/discovery.ts',
     './src/lib/words.ts', './src/routes/__root.tsx', './src/lib/region-scope.ts',
     './src/lib/regions.json', './src/lib/administrative.ts', './src/lib/catalogue-server.ts',
     './src/components/SiteFooter.tsx', './src/lib/links.ts', './package.json',

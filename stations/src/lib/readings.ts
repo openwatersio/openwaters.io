@@ -139,7 +139,7 @@ export function turnKind(turn: { high: boolean } | { kind: string }): TurnKind {
 }
 
 /*
- * The latest seam replay ran on 6 December 2026 against DFO's
+ * The latest seam replay ran on 24 December 2026 against DFO's
  * 15-minute and high/low predictions for 7 to 21 December. It covered
  * 2,985 port-days, with no paired series for Port Saint-François.
  * It measured the height step at both ends of DFO's hours, the time

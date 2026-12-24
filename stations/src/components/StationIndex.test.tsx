@@ -3,8 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { StationIndex } from './StationIndex'
 import { loadCatalogue } from '#/lib/catalogue'
 import type { StationRow } from '#/lib/catalogue-server'
-import { usesReviewedRegions } from '#/lib/region-scope'
-import { administrativeName } from '#/lib/administrative'
+import { directoryRegion } from '#/lib/administrative'
 import type { Kind, Station } from '#/lib/station'
 
 
@@ -12,7 +11,7 @@ import type { Kind, Station } from '#/lib/station'
 // jurisdiction otherwise, which is what `toAreaRow` builds in `catalogue-server`.
 // Feeding the component `region` alone would test a row shape no page produces.
 const toRow = (s: Station): StationRow => {
-  const region = s.region ?? (usesReviewedRegions(s.path) ? administrativeName(s, 'en') : s.area)
+  const region = directoryRegion(s, 'en')
   return { slug: s.slug, name: s.name, path: s.path, ...(region ? { region } : {}) }
 }
 

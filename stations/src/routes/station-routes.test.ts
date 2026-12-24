@@ -299,6 +299,15 @@ describe('loadDirectory', () => {
     })
   })
 
+  it.each([
+    ['fr/monaco-fontvieille', 'mc/monaco-fontvieille'],
+    ['fr/tubuai-ticon-tubuai-456-fra-uhslc-fd', 'fr/tubuai'],
+  ])('redirects %s without caching the destination', async (former, current) => {
+    const result = await loadDirectory('tide', 'fr', former).catch(error => error)
+    expect(result.options).toMatchObject({ href: `/tides/fr/${current}/`, statusCode: 301 })
+    expect(result.headers.get('cache-control')).toBe('no-store')
+  })
+
   it('redirects a former path into the same language', async (ctx) => {
     const routes = (await loadStations()).stationRoutes('tide')
     const found = firstFormerPath(routes)

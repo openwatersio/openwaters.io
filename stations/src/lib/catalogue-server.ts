@@ -1,5 +1,4 @@
-import { usesReviewedRegions } from './region-scope'
-import { administrativeName } from '#/lib/administrative'
+import { directoryRegion } from '#/lib/administrative'
 import { isLang, languagesFor, type Lang } from './site'
 import { messages } from './messages'
 import { createServerFn } from '@tanstack/react-start'
@@ -58,7 +57,7 @@ function marked(row: StationRow, station: Station): StationRow {
  * see the subdivision branch below.
  */
 const toAreaRow = (s: Station, lang: Lang): StationRow =>
-  toRow({ ...s, region: s.region ?? administrativeName(s, lang) ?? (usesReviewedRegions(s.path) ? undefined : s.area) })
+  toRow({ ...s, region: directoryRegion(s, lang) })
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
 

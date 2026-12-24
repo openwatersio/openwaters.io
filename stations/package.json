@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite dev --port 5174",
-    "build": "NITRO_PRESET=cloudflare_module vite build",
+    "build": "node --experimental-strip-types tools/sync-regions.mjs --check && NITRO_PRESET=cloudflare_module vite build",
     "build:cloudflare": "if [ \"$(git rev-parse --is-shallow-repository)\" = true ]; then git fetch --unshallow; fi && npm run build",
     "deploy:cloudflare": "node --experimental-strip-types tools/indexnow.mjs changed .output/indexnow.txt; wrangler deploy -c .output/server/wrangler.json && { node --experimental-strip-types tools/indexnow.mjs submit .output/indexnow.txt || true; }",
     "preview": "wrangler dev -c .output/server/wrangler.json",
@@ -20,8 +20,8 @@
   "dependencies": {
     "@cf-wasm/resvg": "0.4.0",
     "@openwaters/almanac": "^0.15.0",
-    "@slackwater/database": "1.0.5-beta.20261213",
-    "@slackwater/engine": "1.0.0-beta.16",
+    "@slackwater/database": "1.0.5-beta.20261224",
+    "@slackwater/engine": "2.0.0-beta.1",
     "@slackwater/react": "2.0.0-beta.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.171.0",

@@ -37,3 +37,10 @@ it('finds the localized region after direct name matches', () => {
   expect(findStations([roscoff], undefined, 'Brittany').tide).toHaveLength(1)
   expect(findStations([roscoff], undefined, 'Bretagne').tide).toHaveLength(0)
 })
+
+it('accepts plain and decomposed spellings of a regional name', () => {
+  const cadiz = { ...station('Cadiz', 'tide', 0), id: 'ticon/cadiz-cadi-esp-ieo' }
+  for (const query of ['andalucia', 'Andalucía'.normalize('NFD')]) {
+    expect(findStations([cadiz], undefined, query, 'es').tide).toHaveLength(1)
+  }
+})

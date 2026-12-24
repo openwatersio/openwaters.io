@@ -34,7 +34,7 @@ export function mapStations(index: StationIndex, lang: Lang) {
   return index.stations.filter(s => splitLocalPath(s.path)?.lang === lang)
 }
 
-const fold = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+export const fold = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 export function findPlaces(index: StationIndex, lang: Lang, query: string) {
   const term = fold(query.trim())

@@ -17,8 +17,8 @@ describe('loadCatalogue', () => {
   const all = loadCatalogue()
 
   it('yields every predictable station the database routes and the quality pass accepts, plus the CHS gates and ports', () => {
-    expect(all.length).toBe(9511)
-    expect(all.filter((s) => s.kind === 'tide').length).toBe(6931)
+    expect(all.length).toBe(9510)
+    expect(all.filter((s) => s.kind === 'tide').length).toBe(6930)
     expect(all.filter((s) => s.kind === 'current').length).toBe(2580)
   })
 
@@ -577,7 +577,7 @@ describe('chart datum', () => {
         'update the SEAM_* constants and their comments in src/lib/readings.ts, the ease wording in ' +
         "src/lib/copy.ts's refinedCredit, the seam sentence in src/content/privacy.md, and the Station strips " +
         'section of CONTRIBUTING.md. Then update this fingerprint.',
-    ).toBe('6e84cbb2853e2618')
+    ).toBe('3996c184f655c4f6')
   })
 
   it('puts Seattle low water above the datum a chart would quote', () => {

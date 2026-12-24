@@ -1,15 +1,8 @@
 import { usesReviewedRegions } from '../src/lib/region-scope.ts'
-// Run from stations with Node 24. Until the database release, pass a
-// slackwater-database checkout containing the reviewed resolver.
-import { loadStations } from '@slackwater/database'
-import { writeFile, rename } from 'node:fs/promises'
+import { administrativeRegion, loadStations } from '@slackwater/database'
+import { readFile, writeFile, rename } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { runnerImport } from 'vite'
-
-const { administrativeRegion } = await import(process.argv[2]
-  ? pathToFileURL(resolve(process.argv[2], 'packages/database/src/administrative-region.ts')).href
-  : '@slackwater/database')
 
 const db = await loadStations()
 const { module: { loadCatalogue } } = await runnerImport(resolve('src/lib/catalogue.ts'), { configFile: false })
@@ -23,13 +16,7 @@ for (const station of loadCatalogue()) {
   const record = db.byId(station.id)
   if (!record?.license?.commercial_use) throw Error('Check licence for ' + key)
   const region = administrativeRegion(record)
-  if (!region) {
-    // Monaco uses a legacy French path. The pre-correction database
-    // places Tubuai 113 in the Atlantic. Neither has a verified label here.
-    if (station.id === 'ticon/monaco_fontvieille-22-fra-refmar' ||
-        (station.id === 'ticon/tubuai-113-fra-refmar' && record.latitude === record.longitude)) continue
-    throw Error('Unreviewed region for ' + key)
-  }
+  if (!region) throw Error('Unreviewed region for ' + key)
   const { code, en, local } = region
   if (!en || !local || !code.startsWith(record.country_code + '-')) throw Error('Invalid region for ' + key)
   const group = groups.get(code) ?? { en, local, stations: [] }
@@ -42,6 +29,17 @@ for (const country of ['FR', 'DE', 'ES']) {
 }
 for (const group of groups.values()) group.stations.sort()
 const file = new URL('../src/lib/regions.json', import.meta.url)
-const temp = new URL(file.href + '.' + process.pid)
-await writeFile(temp, JSON.stringify(Object.fromEntries([...groups].sort()), null, 2) + '\n')
-await rename(temp, file)
+const previous = await readFile(file, 'utf8')
+const next = JSON.stringify(Object.fromEntries([...groups].sort()), null, 2) + '\n'
+if (process.argv.includes('--check')) {
+  if (previous !== next) throw Error('Region index changed. Run node --experimental-strip-types tools/sync-regions.mjs and review the diff.')
+} else {
+  for (const { stations } of Object.values(JSON.parse(previous))) {
+    for (const key of stations) {
+      if (!seen.has(key)) throw Error('Review the removal of ' + key + ' before deleting its entry and regenerating.')
+    }
+  }
+  const temp = new URL(file.href + '.' + process.pid)
+  await writeFile(temp, next)
+  await rename(temp, file)
+}
