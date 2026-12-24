@@ -8,7 +8,7 @@ import { LanguageMenu } from './LanguageMenu'
 import { SearchBar } from './SearchBar'
 import { STRIP_AFTER_HOURS, STRIP_BEFORE_HOURS, StationStrip, drawsLive } from './StationStrip'
 import { StationTiles, useMomentStore, type MomentStore } from './StationTiles'
-import { DATUM_NOTE, kindLabel, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote, stationHeading } from '#/lib/copy'
+import { DATUM_NOTE, kindLabel, datumLine, liveCredit, provenance, type LiveBy, refinedCredit, refinedRowsNote, requiresBeta, seasonalNote } from '#/lib/copy'
 import { compass16, dayLabel, dayStart } from '#/lib/format'
 import { enqueueDfo } from '#/lib/dfo-queue'
 import { fetchGateCurrent, fetchPortTides } from '#/lib/iwls'
@@ -177,7 +177,7 @@ export function StationPage({ station, lang = DEFAULT_LANG, now, selectedAt, liv
     <main className="mx-auto max-w-3xl px-5 pb-24 pt-4 sm:px-6 print:max-w-none print:p-0">
       <StationCrumbs station={station} lang={lang} crumbs={crumbs} />
       <h1 className="mt-8 text-3xl font-semibold tracking-tight text-sw-paper sm:text-5xl print:mt-0 print:text-2xl">
-        {lang === 'en' ? stationHeading(station) : [station.name, crumbs.at(-1)?.label].filter(Boolean).join(' — ')}
+        {station.name}
       </h1>
       <p className="mt-3 text-sw-steel print:mt-1 print:text-sm">
         {station.kind === 'tide' ? messages[lang]['Tide times & tide chart'] : (
@@ -610,7 +610,7 @@ function Facts({ station, credit, markedRows = false }: {
     // The datum is named once, on its own row.
     ['Units', !bundled ? undefined : station.kind === 'tide' ? 'Heights in feet' : 'Speeds in knots'],
     ['Source', reductionSource || (bundled ? (station.kind === 'tide' ? `Harmonic constituents from ${station.publisher || 'the tide database'}` : 'NOAA harmonic constituents') : 'Canadian Hydrographic Service')],
-    [station.state ? 'Region' : 'Country', where || undefined],
+    [station.state || !station.country ? 'Region' : 'Country', where || station.region],
   ]
   const sourceUrl = bundled
     ? station.kind === 'tide'

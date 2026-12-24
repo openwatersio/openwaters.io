@@ -518,7 +518,7 @@ describe('StationPage for a bundled tide station', () => {
   const live = renderToStaticMarkup(<StationPage station={seattle} now={now} live nearby={nearby} />)
 
   it('keeps the visible heading short while the page title carries the search query', () => {
-    expect(html).toMatch(/<h1[^>]*>Seattle — WA, United States<\/h1>/)
+    expect(html).toMatch(/<h1[^>]*>Seattle<\/h1>/)
     expect(html).toContain('Tide times &amp; tide chart')
     expect(html).not.toContain('/learn/slack-water/')
     expect(html).not.toMatch(/<h1[^>]*>[^<]*tide times/i)
