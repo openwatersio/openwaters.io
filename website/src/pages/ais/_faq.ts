@@ -12,12 +12,9 @@ export const aisFaq = [
   {
     id: "material-donations",
     group: "Access",
-    link: {
-      href: "/terms/commercial-use/",
-      label: "See what counts as commercial use",
-    },
+    link: { href: "/ais/pricing/#plans", label: "See the annual plan prices" },
     q: "When do donations to a free project make it commercial?",
-    a: `Donations to a community project are not revenue until they are material. They are material when the donations in a year are greater than or equal to the yearly price of the lowest paid plan, which is ${aisStartingAnnualPriceUSD}. A single small donation does not make a project commercial. From then on, the project needs a plan.`,
+    a: `Donations to a community project are not revenue until they are material. The year is counted the way an annual plan is billed: twelve months in a row, starting on any date. Donations are material when they are greater than or equal to the annual price of the lowest paid plan over those twelve months. The pricing page lists that price, which is ${aisStartingAnnualPriceUSD}. A single small donation does not make a project commercial. Once donations are material, the project needs a plan.`,
   },
   {
     id: "aisstream-coverage",
