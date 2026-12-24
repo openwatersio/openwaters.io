@@ -100,3 +100,10 @@ describe('resolvePath', () => {
     expect(nm).toEqual([...nm].sort((a, b) => a - b))
   })
 })
+
+it('omits the English municipality heading from the French Monaco directory', async () => {
+  const directory = await resolvePath({ data: { kind: 'tide', path: '/tides/mc/', lang: 'fr' } })
+  if (directory?.page !== 'place') throw new Error('expected Monaco')
+  expect(directory.index.rows).toHaveLength(1)
+  expect(directory.index.rows[0].region).toBeUndefined()
+})

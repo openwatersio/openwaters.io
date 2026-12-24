@@ -1,3 +1,4 @@
+import { administrativeName } from '#/lib/administrative'
 import { words } from '#/lib/words'
 import { messages } from '#/lib/messages'
 // Not a route: the leading `-` keeps the router's file scan off it. The two
@@ -7,7 +8,7 @@ import { notFound, redirect } from '@tanstack/react-router'
 import { StationIndex } from '#/components/StationIndex'
 import { StationPage } from '#/components/StationPage'
 import { resolvePath, type PlaceIndex, type Resolved } from '#/lib/catalogue-server'
-import { ogImageAlt, pageDescription, pageTitle, requiresBeta, WEB_ONLY_TIDE_SLUGS } from '#/lib/copy'
+import { DESCRIPTION_LIMIT, TITLE_LIMIT, ogImageAlt, pageDescription, pageTitle, requiresBeta, WEB_ONLY_TIDE_SLUGS } from '#/lib/copy'
 import { faqJsonLd, stationJsonLd } from '#/lib/json-ld'
 import { APP_STORE_ID } from '#/lib/links'
 import type { PassGuide } from '#/lib/passes'
@@ -57,7 +58,14 @@ export async function loadDirectory(kind: Kind, lang: string, splat: string | un
   if (!hit) throw notFound()
   const target = hit.page === 'station' ? hit.station.path : hit.path
   if (!languagesFor(target).includes(lang)) throw notFound()
-  if (hit.page === 'redirect') throw redirect({ href: localPath(lang, hit.path) + (at ? raw : ''), statusCode: 301 })
+  // A catalogue rollback can remove the destination while the old URL still works.
+  if (hit.page === 'redirect') {
+    throw redirect({
+      href: localPath(lang, hit.path) + (at ? raw : ''),
+      statusCode: 301,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  }
   if (hit.page === 'place' && at) throw notFound()
   const localized = hit.page === 'station' && hit.guide ? { ...hit, guide: localizeGuide(lang, hit.guide) } : hit
   return at ? { ...localized, lang, instant: { at, raw: raw! } } : { ...localized, lang }
@@ -75,10 +83,15 @@ export function directoryHead(kind: Kind, page: Page | undefined) {
   const s = page.station
   const canonical = pageUrl(page.lang, s.path)
   const draft = page.lang === 'en' ? undefined : messages[page.lang]
-  const title = draft ? `${s.kind === 'tide' ? draft.tideTitle : draft.currentTitle} – ${s.name}` : pageTitle(s)
+  const region = administrativeName(s, page.lang)
+  const suffix = region && !s.name.includes(region) ? ', ' + region : ''
+  const baseTitle = draft ? `${s.kind === 'tide' ? draft.tideTitle : draft.currentTitle} – ${s.name}` : pageTitle(s)
+  const title = draft && baseTitle.length + suffix.length <= TITLE_LIMIT
+    ? baseTitle + suffix : baseTitle
   // A pass guide describes the water; without one a CHS page can promise only its identity.
+  const summary = draft && (s.source === 'chs' ? draft.chsSummary : s.kind === 'tide' ? draft.tideSummary : draft.currentSummary)
   const description = draft
-    ? `${s.name}. ${s.source === 'chs' ? draft.chsSummary : s.kind === 'tide' ? draft.tideSummary : draft.currentSummary}`
+    ? (`${s.name}${suffix}. ${summary}`.length <= DESCRIPTION_LIMIT ? `${s.name}${suffix}. ${summary}` : `${s.name}. ${summary}`)
     : page.guide?.description ?? pageDescription(s)
   const card = `${ORIGIN}${APP_BASE}og/${kind === 'tide' ? 'tides' : 'currents'}/${s.slug}`
   // The flat share form, not the page's own path: shipped app builds parse

@@ -90,6 +90,8 @@ describe('SearchBar', () => {
     await type(input, 'victo')
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    expect(container.textContent).toContain('GeoNames')
+    expect(hrefs).toContain('https://openwaters.io/license/#attribution')
     expect(hrefs).toContain('/tides/en/ca/bc/victoria/')
     expect(hrefs).toContain('/currents/en/ca/bc/victoria-harbour/')
     expect(hrefs).not.toContain('/tides/en/us/wa/seattle/')
@@ -102,6 +104,7 @@ describe('SearchBar', () => {
       ['Georgia · Tides', '/tides/en/ge/'],
       ['Georgia, United States · Tides', '/tides/en/us/ga/'],
       ['Georgia, United States · Currents', '/currents/en/us/ga/'],
+      ['Data credits', 'https://openwaters.io/license/#attribution'],
     ])
     expect(container.textContent).toContain('GeoNames')
   })

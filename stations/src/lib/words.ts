@@ -43,6 +43,7 @@ const copy = {
   database: ["Tide station database", "Datenbank der Gezeitenstationen", "Base de données des stations de marée", "Base de datos de estaciones de mareas"],
   how: ["How tides are predicted", "Wie Gezeiten vorhergesagt werden", "Comment prévoir les marées", "Cómo se predicen las mareas"],
   elsewhere: ["Elsewhere", "Weitere Orte", "Ailleurs", "Otros lugares"],
+  credits: ["Data credits", "Datenquellen", "Sources des données", "Fuentes de datos"],
   privacy: ["Privacy", "Datenschutz", "Confidentialité", "Privacidad"],
   printed: ["Printed", "Gedruckt am", "Imprimé le", "Impreso el"],
   accuracy: ["How we check predictions", "So prüfen wir die Vorhersagen", "Comment nous vérifions les prévisions", "Cómo comprobamos las predicciones"],

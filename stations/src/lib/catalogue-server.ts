@@ -1,3 +1,4 @@
+import { directoryRegion } from '#/lib/administrative'
 import { isLang, languagesFor, type Lang } from './site'
 import { messages } from './messages'
 import { createServerFn } from '@tanstack/react-start'
@@ -55,8 +56,8 @@ function marked(row: StationRow, station: Station): StationRow {
  * on a country page. A page already titled for one jurisdiction does not —
  * see the subdivision branch below.
  */
-const toAreaRow = (s: Pick<Station, 'slug' | 'path' | 'name' | 'region' | 'area'>): StationRow =>
-  toRow({ ...s, region: s.region ?? s.area })
+const toAreaRow = (s: Station, lang: Lang): StationRow =>
+  toRow({ ...s, region: directoryRegion(s, lang) })
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
 
@@ -199,7 +200,7 @@ function placeIndex(kind: Kind, path: string, lang: Lang): PlaceIndex | undefine
     // carry the neighbouring one, which on a page titled "BC, Canada" reads as a
     // contradiction rather than a heading. `area` is dropped there for that
     // reason; `region` is the water and stays.
-    rows: below.stations.map((s) => marked((subdivision ? toRow : toAreaRow)(s), s)).sort(byName),
+    rows: below.stations.map((s) => marked(subdivision ? toRow(s) : toAreaRow(s, lang), s)).sort(byName),
     count: root ? editionStations(kind, lang).length : place!.count,
   }
 }

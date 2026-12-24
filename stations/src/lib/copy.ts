@@ -1,3 +1,4 @@
+import { administrativeName } from '#/lib/administrative'
 import { dayLabel, hhmm } from './format'
 import type { BundledStation, Station } from './station'
 
@@ -210,11 +211,12 @@ function place(station: Station): string | undefined {
 }
 
 /**
- * The place as a search snippet spends it: the subdivision alone when there is
- * one, because "WA" already says United States and the 15 characters are worth
- * more to the station name. The visible heading keeps the country.
+ * Pair a reviewed region with its country when space allows. A state or
+ * province abbreviation already gives a short place label.
  */
 function searchPlace(station: Station): string | undefined {
+  const region = administrativeName(station, 'en')
+  if (region && !station.name.includes(region)) return [region, station.country].filter(Boolean).join(', ')
   return station.state ?? place(station)
 }
 
@@ -243,11 +245,13 @@ function firstFitting(limit: number, candidates: string[]): string {
 export function pageTitle(station: Station): string {
   const name = station.name
   const where = searchPlace(station)
+  const fallback = station.state ?? place(station)
   const [full, short, word] = station.kind === 'tide'
     ? ['tide times & tide chart', 'tide times', 'tides']
     : ['slack water & currents', 'slack water', 'currents']
   return firstFitting(TITLE_LIMIT, [
     ...(where ? [`${name} ${full} — ${where}`] : []),
+    ...(fallback && fallback !== where ? [`${name} ${full} — ${fallback}`] : []),
     `${name} ${full}`,
     `${name} ${short}`,
     `${name} ${word}`,
@@ -289,11 +293,13 @@ export function pageDescription(station: Station): string {
     ])
   }
   const where = searchPlace(station)
+  const fallback = station.state ?? place(station)
   const say = (name: string) => station.kind === 'tide'
     ? `High and low tide times for ${name}, with a 7-day tide table and chart.`
     : `Slack water and maximum flood and ebb times for ${name}, with a 7-day current table and chart.`
   return firstFitting(DESCRIPTION_LIMIT, [
     ...(where ? [say(`${station.name}, ${where}`)] : []),
+    ...(fallback && fallback !== where ? [say(`${station.name}, ${fallback}`)] : []),
     say(station.name),
   ])
 }

@@ -16,10 +16,12 @@ import { localPath, type Lang } from '#/lib/site'
 export function Breadcrumb({
   lang,
   trail,
+  region,
   children,
 }: {
   lang: Lang
   trail: Crumb[]
+  region?: string
   children?: ReactNode
 }) {
   return (
@@ -32,6 +34,7 @@ export function Breadcrumb({
               <a href={localPath(lang, c.href)} className="hover:text-sw-paper">{c.label}</a>
             </li>
           ))}
+          {region && <li className="contents"><span aria-hidden="true">›</span><span>{region}</span></li>}
         </ol>
       </nav>
       {children}

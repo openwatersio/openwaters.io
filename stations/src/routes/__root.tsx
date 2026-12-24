@@ -100,7 +100,7 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
         {lang === 'en' ? <SiteFooter /> : (
           <footer className="mx-auto max-w-5xl space-y-3 px-5 py-8 text-sm text-sw-steel">
             <p>{messages[lang]['Predictions are not observations — conditions vary with weather and river flow.']} <strong>{messages[lang]['Not for navigation.']}</strong></p>
-            <a href={ORIGIN + '/privacy/'}>{words(lang, 'privacy')}</a> · © Open Water Software, LLC
+            <a href={ORIGIN + '/license/#attribution'}>{words(lang, 'credits')}</a> · <a href={ORIGIN + '/privacy/'}>{words(lang, 'privacy')}</a> · © Open Water Software, LLC
           </footer>
         )}
         <Analytics />

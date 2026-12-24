@@ -1,0 +1,448 @@
+{
+  "DE-HB": {
+    "en": "Bremen",
+    "local": "Bremen",
+    "stations": [
+      "tide/ticon/bhvalterleuchtturm-4990010-deu-wsv",
+      "tide/ticon/farge-4950020-deu-wsv",
+      "tide/ticon/grosseweserbrcke-4910050-deu-wsv",
+      "tide/ticon/niederblockland-4940020-deu-wsv",
+      "tide/ticon/oslebshausen-4910060-deu-wsv",
+      "tide/ticon/vegesack-4950010-deu-wsv",
+      "tide/ticon/wasserhorst-4930010-deu-wsv",
+      "tide/ticon/weserwehruw-4910040-deu-wsv"
+    ]
+  },
+  "DE-HH": {
+    "en": "Hamburg",
+    "local": "Hamburg",
+    "stations": [
+      "tide/ticon/altengamme-5930070-deu-wsv",
+      "tide/ticon/bakea-9510063-deu-wsv",
+      "tide/ticon/cranz-5950070-deu-wsv",
+      "tide/ticon/esteinneressperrwerkbp-5950081-deu-wsv",
+      "tide/ticon/scharhrn-9510060-deu-wsv",
+      "tide/ticon/zollenspieker-5930090-deu-wsv"
+    ]
+  },
+  "DE-MV": {
+    "en": "Mecklenburg-Vorpommern",
+    "local": "Mecklenburg-Vorpommern",
+    "stations": [
+      "tide/ticon/barhft-9650040-deu-wsv",
+      "tide/ticon/greifswaldoie-9690078-deu-wsv",
+      "tide/ticon/greifswaldwieck-9650073-deu-wsv",
+      "tide/ticon/karlshagen-9690085-deu-wsv",
+      "tide/ticon/kloster-9670050-deu-wsv",
+      "tide/ticon/koserow-9690093-deu-wsv",
+      "tide/ticon/lauterbach-9670063-deu-wsv",
+      "tide/ticon/neuendorfhafen-9670046-deu-wsv",
+      "tide/ticon/ruden-9690077-deu-wsv",
+      "tide/ticon/sassnitz-9670065-deu-wsv",
+      "tide/ticon/stahlbrode-9650070-deu-wsv",
+      "tide/ticon/stralsund-9650043-deu-wsv",
+      "tide/ticon/thiessow-9670067-deu-wsv",
+      "tide/ticon/timmendorfpoel-9630007-deu-wsv",
+      "tide/ticon/warnemnde-9640015-deu-wsv"
+    ]
+  },
+  "DE-NI": {
+    "en": "Lower Saxony",
+    "local": "Niedersachsen",
+    "stations": [
+      "tide/ticon/belum-5980060-deu-wsv",
+      "tide/ticon/borgfeld-4940010-deu-wsv",
+      "tide/ticon/borkumfischerbalje-9340020-deu-wsv",
+      "tide/ticon/borkumsdstrand-9340030-deu-wsv",
+      "tide/ticon/brake-4970020-deu-wsv",
+      "tide/ticon/bremervrdeuw-5980010-deu-wsv",
+      "tide/ticon/buttelerhrne-4960060-deu-wsv",
+      "tide/ticon/buxtehude-5950080-deu-wsv",
+      "tide/ticon/cuxhaven-825-deu-uhslc_fd",
+      "tide/ticon/dukegat-3990020-deu-wsv",
+      "tide/ticon/dwarsgat-9460020-deu-wsv",
+      "tide/ticon/elsfleth-4970010-deu-wsv",
+      "tide/ticon/elsflethohrt-4960080-deu-wsv",
+      "tide/ticon/emdenneueseeschleuse-3970010-deu-wsv",
+      "tide/ticon/emshrn-9340010-deu-wsv",
+      "tide/ticon/fahrenholzup-5940060-deu-wsv",
+      "tide/ticon/grauerortreede-5970026-deu-wsv",
+      "tide/ticon/hechthausen-5980030-deu-wsv",
+      "tide/ticon/herbrumhafendamm-3770030-deu-wsv",
+      "tide/ticon/hollersiel-4960050-deu-wsv",
+      "tide/ticon/hooksielplate-9430020-deu-wsv",
+      "tide/ticon/horneburg-5960020-deu-wsv",
+      "tide/ticon/huntebrck-4960070-deu-wsv",
+      "tide/ticon/ilmenausperrwerkap-5940080-deu-wsv",
+      "tide/ticon/jadeweserport-9430050-deu-wsv",
+      "tide/ticon/knock-3990010-deu-wsv",
+      "tide/ticon/krautsandreede-5970031-deu-wsv",
+      "tide/ticon/langeoog-9390010-deu-wsv",
+      "tide/ticon/ledasperrwerkup-3880050-deu-wsv",
+      "tide/ticon/leerort-3910010-deu-wsv",
+      "tide/ticon/leuchtturmalteweser-9460040-deu-wsv",
+      "tide/ticon/lhort-5960010-deu-wsv",
+      "tide/ticon/mellumplate-9420010-deu-wsv",
+      "tide/ticon/mittelgrund-9510132-deu-wsv",
+      "tide/ticon/nordenham-4970040-deu-wsv",
+      "tide/ticon/norderneyriffgat-9360010-deu-wsv",
+      "tide/ticon/oldenburgdrielake-4960030-deu-wsv",
+      "tide/ticon/osteriffmpm-5970096-deu-wsv",
+      "tide/ticon/otterndorfmpm-5990011-deu-wsv",
+      "tide/ticon/over-5950010-deu-wsv",
+      "tide/ticon/papenburg-3790010-deu-wsv",
+      "tide/ticon/pogum-3950020-deu-wsv",
+      "tide/ticon/rechtenfleth-4970030-deu-wsv",
+      "tide/ticon/reithrne-4960040-deu-wsv",
+      "tide/ticon/ritterhude-4940030-deu-wsv",
+      "tide/ticon/robbensdsteert-9460010-deu-wsv",
+      "tide/ticon/schillig-9430030-deu-wsv",
+      "tide/ticon/spiekeroog-9410010-deu-wsv",
+      "tide/ticon/stadersand-5970013-deu-wsv",
+      "tide/ticon/terborg-3910020-deu-wsv",
+      "tide/ticon/wangeroogenord-9420030-deu-wsv",
+      "tide/ticon/wangeroogewest-9420040-deu-wsv",
+      "tide/ticon/weener-3790020-deu-wsv",
+      "tide/ticon/wehrgeesthachtup-5930062-deu-wsv",
+      "tide/ticon/whvaltervorhafen-9440020-deu-wsv",
+      "tide/ticon/whvneuervorhafen-9440030-deu-wsv",
+      "tide/ticon/zehnerloch-9510010-deu-wsv"
+    ]
+  },
+  "DE-SH": {
+    "en": "Schleswig-Holstein",
+    "local": "Schleswig-Holstein",
+    "stations": [
+      "tide/ticon/breitenberg-5970038-deu-wsv",
+      "tide/ticon/brokdorf-5970050-deu-wsv",
+      "tide/ticon/brunsbttelmpm-5970094-deu-wsv",
+      "tide/ticon/bsum-9510095-deu-wsv",
+      "tide/ticon/dagebll-9570040-deu-wsv",
+      "tide/ticon/eckernfrde-9610045-deu-wsv",
+      "tide/ticon/eidersperrwerkap-9530010-deu-wsv",
+      "tide/ticon/eidersperrwerkbp-9520081-deu-wsv",
+      "tide/ticon/elmshornhafen-5970022-deu-wsv",
+      "tide/ticon/flensburg-9610010-deu-wsv",
+      "tide/ticon/friedrichstadtstrassenbrcke-9520060-deu-wsv",
+      "tide/ticon/friedrichstadttreene-9520061-deu-wsv",
+      "tide/ticon/glckstadt-5970035-deu-wsv",
+      "tide/ticon/grnhude-5970037-deu-wsv",
+      "tide/ticon/heiligenhafen-9610070-deu-wsv",
+      "tide/ticon/helgolandbinnenhafen-9510070-deu-wsv",
+      "tide/ticon/helgolandsdhafen-9510075-deu-wsv",
+      "tide/ticon/hetlingen-5970010-deu-wsv",
+      "tide/ticon/hrnum-9570050-deu-wsv",
+      "tide/ticon/husum-9530020-deu-wsv",
+      "tide/ticon/itzehoehafen-5970042-deu-wsv",
+      "tide/ticon/kappeln-9610035-deu-wsv",
+      "tide/ticon/kielholtenau-9610066-deu-wsv",
+      "tide/ticon/kollmar-5970025-deu-wsv",
+      "tide/ticon/krckausperrwerkap-5970024-deu-wsv",
+      "tide/ticon/langballigau-9610015-deu-wsv",
+      "tide/ticon/lbeckbauhof-9620090-deu-wsv",
+      "tide/ticon/listaufsylt-9570070-deu-wsv",
+      "tide/ticon/ltkiel-9610050-deu-wsv",
+      "tide/ticon/marienleuchte-9610075-deu-wsv",
+      "tide/ticon/neustadt-9610080-deu-wsv",
+      "tide/ticon/nokbrunsbttel-5970091-deu-wsv",
+      "tide/ticon/nokkielaussen-5650068-deu-wsv",
+      "tide/ticon/nokkielbinnen-5979020-deu-wsv",
+      "tide/ticon/nordfeldoberwasser-9520040-deu-wsv",
+      "tide/ticon/nordfeldunterwasser-9520050-deu-wsv",
+      "tide/ticon/pellwormanleger-9550021-deu-wsv",
+      "tide/ticon/pinnausperrwerkbp-5970018-deu-wsv",
+      "tide/ticon/schleimndesp-9610025-deu-wsv",
+      "tide/ticon/schulau-5950090-deu-wsv",
+      "tide/ticon/tnning-9520070-deu-wsv",
+      "tide/ticon/travemnde-9620085-deu-wsv",
+      "tide/ticon/uetersen-5970016-deu-wsv",
+      "tide/ticon/wittdn-9570010-deu-wsv"
+    ]
+  },
+  "ES-AN": {
+    "en": "Andalusia",
+    "local": "Andalucía",
+    "stations": [
+      "tide/ticon/algeciras-alge-esp-ieo",
+      "tide/ticon/cadiz-cadi-esp-ieo",
+      "tide/ticon/malaga-mala-esp-ieo",
+      "tide/ticon/tarifa-tari-esp-ieo"
+    ]
+  },
+  "ES-CB": {
+    "en": "Cantabria",
+    "local": "Cantabria",
+    "stations": [
+      "tide/ticon/santander-sant-esp-ieo"
+    ]
+  },
+  "ES-CE": {
+    "en": "Ceuta",
+    "local": "Ceuta",
+    "stations": [
+      "tide/ticon/ceuta-207-esp-uhslc_fd",
+      "tide/ticon/ceuta-ceta-esp-ieo"
+    ]
+  },
+  "ES-CN": {
+    "en": "Canary Islands",
+    "local": "Canarias",
+    "stations": [
+      "tide/ticon/arrecife-205a-esp-uhslc_rq",
+      "tide/ticon/arrecife-arre-esp-ieo",
+      "tide/ticon/cruz-cruz-esp-ieo",
+      "tide/ticon/las_palmas-217-esp-uhslc_fd",
+      "tide/ticon/scruz_d_palma-206b-esp-uhslc_rq",
+      "tide/ticon/tenerife-228a-esp-uhslc_rq"
+    ]
+  },
+  "ES-GA": {
+    "en": "Galicia",
+    "local": "Galicia",
+    "stations": [
+      "tide/ticon/la_coruna-830-esp-uhslc_fd",
+      "tide/ticon/vigo-208a-esp-uhslc_rq",
+      "tide/ticon/vigo-vigo-esp-ieo"
+    ]
+  },
+  "ES-IB": {
+    "en": "Balearic Islands",
+    "local": "Islas Baleares",
+    "stations": [
+      "tide/ticon/palma-palm-esp-ieo"
+    ]
+  },
+  "ES-VC": {
+    "en": "Valencian Community",
+    "local": "Comunidad Valenciana",
+    "stations": [
+      "tide/ticon/alicante_i-ali-esp-da_mm"
+    ]
+  },
+  "FR-20R": {
+    "en": "Corsica",
+    "local": "Corse",
+    "stations": [
+      "tide/ticon/ajaccio_aspretto-300-fra-refmar",
+      "tide/ticon/centuri-807-fra-refmar",
+      "tide/ticon/ile_rousse-802-fra-refmar",
+      "tide/ticon/solenzara-710-fra-refmar"
+    ]
+  },
+  "FR-971": {
+    "en": "Guadeloupe",
+    "local": "Guadeloupe",
+    "stations": [
+      "tide/ticon/deshaies-673-fra-refmar",
+      "tide/ticon/la_desirade-515-fra-refmar",
+      "tide/ticon/pointe_pitre-272a-fra-uhslc_rq"
+    ]
+  },
+  "FR-972": {
+    "en": "Martinique",
+    "local": "Martinique",
+    "stations": [
+      "tide/ticon/fort_de_france-271-fra-uhslc_fd",
+      "tide/ticon/le_precheur-833-fra-refmar",
+      "tide/ticon/le_robert-224-fra-refmar",
+      "tide/ticon/le_robert-270a-fra-uhslc_rq"
+    ]
+  },
+  "FR-973": {
+    "en": "French Guiana",
+    "local": "Guyane",
+    "stations": [
+      "tide/ticon/cayenne-227-fra-uhslc_fd",
+      "tide/ticon/degrad_des_cannes-241-fra-refmar",
+      "tide/ticon/ile_royale-749-fra-refmar",
+      "tide/ticon/ilet_la_mere-535-fra-refmar"
+    ]
+  },
+  "FR-974": {
+    "en": "Réunion",
+    "local": "La Réunion",
+    "stations": [
+      "tide/ticon/reunion-164-fra-uhslc_fd",
+      "tide/ticon/sainte_marie-832-fra-refmar"
+    ]
+  },
+  "FR-976": {
+    "en": "Mayotte",
+    "local": "Mayotte",
+    "stations": [
+      "tide/ticon/dzaoudzi-155-fra-uhslc_fd"
+    ]
+  },
+  "FR-BRE": {
+    "en": "Brittany",
+    "local": "Bretagne",
+    "stations": [
+      "tide/ticon/audierne_port-6305-fra-refmar",
+      "tide/ticon/brest-822-fra-uhslc_fd",
+      "tide/ticon/concarneau-160-fra-refmar",
+      "tide/ticon/le_conquet-152-fra-refmar",
+      "tide/ticon/le_crouesty-185-fra-refmar",
+      "tide/ticon/port_tudy-71-fra-refmar",
+      "tide/ticon/roscoff-54-fra-refmar",
+      "tide/ticon/saint_malo-410-fra-refmar",
+      "tide/ticon/saint_quay_portrieux-506-fra-refmar"
+    ]
+  },
+  "FR-CP": {
+    "en": "Clipperton",
+    "local": "Clipperton",
+    "stations": [
+      "tide/ticon/clipperton-391c-fra-uhslc_rq",
+      "tide/ticon/clipperton-797-fra-refmar"
+    ]
+  },
+  "FR-HDF": {
+    "en": "Hauts-de-France",
+    "local": "Hauts-de-France",
+    "stations": [
+      "tide/ticon/boulogne_sur_mer-111-fra-refmar",
+      "tide/ticon/calais-55-fra-refmar",
+      "tide/ticon/dunkerque-2-fra-refmar"
+    ]
+  },
+  "FR-MF": {
+    "en": "Saint Martin",
+    "local": "Saint-Martin",
+    "stations": [
+      "tide/ticon/saint_martin-159-fra-refmar"
+    ]
+  },
+  "FR-NAQ": {
+    "en": "New Aquitaine",
+    "local": "Nouvelle-Aquitaine",
+    "stations": [
+      "tide/ticon/ambes-6118-fra-refmar",
+      "tide/ticon/arcachon_eyrac-190-fra-refmar",
+      "tide/ticon/bassens-6119-fra-refmar",
+      "tide/ticon/bayonne_boucau-94-fra-refmar",
+      "tide/ticon/bordeaux-196-fra-refmar",
+      "tide/ticon/bourcefranc_le_chapus-155-fra-refmar",
+      "tide/ticon/ciboure-6270-fra-refmar",
+      "tide/ticon/fort_medoc-6117-fra-refmar",
+      "tide/ticon/ile_d_aix-189-fra-refmar",
+      "tide/ticon/la_cotiniere-736-fra-refmar",
+      "tide/ticon/la_rochelle_la_pallice-34-fra-refmar",
+      "tide/ticon/lamena-191-fra-refmar",
+      "tide/ticon/le_marquis-669-fra-refmar",
+      "tide/ticon/mimizan-6144-fra-refmar",
+      "tide/ticon/pauillac-192-fra-refmar",
+      "tide/ticon/pauillac_trompeloup-779-fra-refmar",
+      "tide/ticon/pont_du_brault-6269-fra-refmar",
+      "tide/ticon/port_bloc-15-fra-refmar",
+      "tide/ticon/richard-150-fra-refmar",
+      "tide/ticon/rochefort-118-fra-refmar",
+      "tide/ticon/royan-308-fra-refmar",
+      "tide/ticon/saint_jean_de_luz_socoa-95-fra-refmar"
+    ]
+  },
+  "FR-NC": {
+    "en": "New Caledonia",
+    "local": "Nouvelle-Calédonie",
+    "stations": [
+      "tide/ticon/chaleix_noumea-16-fra-refmar",
+      "tide/ticon/hienghene-429-fra-refmar",
+      "tide/ticon/lifou-109-fra-refmar",
+      "tide/ticon/mare-418-fra-refmar",
+      "tide/ticon/noumea-019-fra-uhslc_fd",
+      "tide/ticon/ouinne-334-fra-refmar",
+      "tide/ticon/ouvea-380-fra-refmar",
+      "tide/ticon/thio-46-fra-refmar"
+    ]
+  },
+  "FR-NOR": {
+    "en": "Normandy",
+    "local": "Normandie",
+    "stations": [
+      "tide/ticon/cherbourg-13-fra-refmar",
+      "tide/ticon/dielette-628-fra-refmar",
+      "tide/ticon/dieppe-24-fra-refmar",
+      "tide/ticon/le_havre-4-fra-refmar",
+      "tide/ticon/ouistreham-311-fra-refmar"
+    ]
+  },
+  "FR-OCC": {
+    "en": "Occitanie",
+    "local": "Occitanie",
+    "stations": [
+      "tide/ticon/port_camargue-804-fra-refmar",
+      "tide/ticon/port_la_nouvelle-803-fra-refmar",
+      "tide/ticon/port_vendres-75-fra-refmar",
+      "tide/ticon/sete-250-fra-refmar"
+    ]
+  },
+  "FR-PAC": {
+    "en": "Provence-Alpes-Côte d'Azur",
+    "local": "Provence-Alpes-Côte d'Azur",
+    "stations": [
+      "tide/ticon/fos_sur_mer-719-fra-refmar",
+      "tide/ticon/la_figueirette-846-fra-refmar",
+      "tide/ticon/marseille-824-fra-uhslc_fd",
+      "tide/ticon/nice-339-fra-refmar",
+      "tide/ticon/port_ferreol-847-fra-refmar",
+      "tide/ticon/toulon-68-fra-refmar"
+    ]
+  },
+  "FR-PDL": {
+    "en": "Pays de la Loire",
+    "local": "Pays de la Loire",
+    "stations": [
+      "tide/ticon/aiguillon_sur_mer-6257-fra-refmar",
+      "tide/ticon/cordemais-397-fra-refmar",
+      "tide/ticon/donges-396-fra-refmar",
+      "tide/ticon/herbaudiere-198-fra-refmar",
+      "tide/ticon/le_pellerin-398-fra-refmar",
+      "tide/ticon/les_sables_d_olonne-62-fra-refmar",
+      "tide/ticon/montoir_de_bretagne-6106-fra-refmar",
+      "tide/ticon/nantes_salorges-6143-fra-refmar",
+      "tide/ticon/nantes_usine_brulee-399-fra-refmar",
+      "tide/ticon/paimboeuf-6095-fra-refmar",
+      "tide/ticon/saint_gildas-36-fra-refmar",
+      "tide/ticon/saint_nazaire-37-fra-refmar"
+    ]
+  },
+  "FR-PF": {
+    "en": "French Polynesia",
+    "local": "Polynésie française",
+    "stations": [
+      "tide/ticon/hiva_oa-495-fra-refmar",
+      "tide/ticon/huahine-587-fra-refmar",
+      "tide/ticon/makemo-586-fra-refmar",
+      "tide/ticon/matavai-590a-fra-uhslc_rq",
+      "tide/ticon/nuku_hiva-031-fra-uhslc_fd",
+      "tide/ticon/nuku_hiva-795-fra-refmar",
+      "tide/ticon/papeete-015-fra-uhslc_fd",
+      "tide/ticon/rangiroa-78-fra-refmar",
+      "tide/ticon/rikitea-016-fra-uhslc_fd",
+      "tide/ticon/rikitea-2969-fra-refmar",
+      "tide/ticon/rikitea_warf-43-fra-refmar",
+      "tide/ticon/tubuai-113-fra-refmar",
+      "tide/ticon/vairao-317-fra-refmar"
+    ]
+  },
+  "FR-TF": {
+    "en": "French Southern Territories",
+    "local": "Terres australes françaises",
+    "stations": [
+      "tide/ticon/crozet-178-fra-uhslc_fd",
+      "tide/ticon/ile_possession_crozet-173-fra-refmar",
+      "tide/ticon/ile_saint_paul-194-fra-refmar",
+      "tide/ticon/kerguelen-180-fra-uhslc_fd",
+      "tide/ticon/kerguelen-23-fra-refmar",
+      "tide/ticon/saint_paul-179a-fra-uhslc_rq"
+    ]
+  },
+  "FR-WF": {
+    "en": "Wallis and Futuna",
+    "local": "Wallis-et-Futuna",
+    "stations": [
+      "tide/ticon/leava-501-fra-refmar",
+      "tide/ticon/leava_futuna_island-453-fra-uhslc_fd",
+      "tide/ticon/mata_utu-276-fra-refmar"
+    ]
+  }
+}
