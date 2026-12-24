@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { stationsLabel } from '#/lib/copy'
 import { findStations } from '#/lib/discovery'
 import type { Positioned } from '#/lib/nearby'
-import { APP_BASE, DEFAULT_LANG, languagesFor, localPath, splitLocalPath, type Lang } from '#/lib/site'
+import { findPlaces, loadStationIndex, placeOf } from '#/lib/finder'
+import { DEFAULT_LANG, languagesFor, localPath, splitLocalPath, type Lang } from '#/lib/site'
 import type { IndexedStation, StationIndex } from '#/lib/station-index'
-
-/** Where a station is, as the short label its path gives: `/tides/en/ca/bc/victoria/` is "CA / BC". */
-const placeOf = (station: IndexedStation) => station.path.split('/').slice(3, -2).join(' / ').toUpperCase()
 
 /**
  * The station search in the breadcrumb row: one bar, prefilled with where the
@@ -19,10 +17,15 @@ const placeOf = (station: IndexedStation) => station.path.split('/').slice(3, -2
  * changes it, so focusing the bar does not open a list of the page they are on.
  * Location is read in the browser and never sent anywhere.
  */
-export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initial: string }) {
+export function SearchBar({ lang = DEFAULT_LANG, initial, loadIndex = loadStationIndex }: {
+  lang?: Lang
+  initial: string
+  loadIndex?: typeof loadStationIndex
+}) {
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const [index, setIndex] = useState<StationIndex>()
+  const [edited, setEdited] = useState(false)
   const [value, setValue] = useState(initial)
   const [location, setLocation] = useState<Positioned>()
   const [open, setOpen] = useState(false)
@@ -64,10 +67,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
     setLoading(true)
     setError('')
     try {
-      const response = await fetch(`${APP_BASE}stations.json`)
-      if (!response.ok) throw new Error()
-      const data: StationIndex = await response.json()
-      if (!Array.isArray(data.stations) || !Array.isArray(data.attributions)) throw new Error()
+      const data = await loadIndex()
       setIndex(lang === 'en' ? data : {
         ...data,
         stations: data.stations.filter(s => languagesFor(splitLocalPath(s.path)?.path ?? s.path).includes(lang)),
@@ -95,8 +95,10 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
     )
   }
 
-  const searching = Boolean(location) || (value.trim() !== '' && value !== initial)
+  const searching = Boolean(location) || (value.trim() !== '' && edited)
   const results = index && searching ? findStations(index.stations, location, location ? '' : value) : undefined
+
+  const places = results && index && !location ? findPlaces(index, lang, value) : []
 
   // Name the bar for where the reader is: the nearest station's place.
   useEffect(() => {
@@ -141,7 +143,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
               type="search"
               autoComplete="off"
               value={value}
-              placeholder={messages[lang]['Search stations']}
+              placeholder={lang === 'en' ? 'Station or place' : messages[lang]['Search stations']}
               onFocus={(event) => {
                 if (refocusing.current) return
                 event.target.select()
@@ -152,6 +154,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
                 locationRequest.current++
                 setLocation(undefined)
                 setLocationError('')
+                setEdited(true)
                 setValue(event.target.value)
                 setOpen(true)
                 void load()
@@ -174,6 +177,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
               {error && <p role="status" className="text-sm text-sw-foam">{error}</p>}
               {results && index && (
                 <div className="space-y-4">
+                  {places.length > 0 && <PlaceResults key={value} places={places} />}
                   {(lang === 'en' ? ['tide', 'current'] as const : ['tide'] as const).map((kind) => (
                     <StationResults lang={lang}
                       key={`${kind}:${value}:${location?.latitude ?? ''}:${location?.longitude ?? ''}`}
@@ -184,6 +188,7 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
                       href={href}
                     />
                   ))}
+                  {places.length > 0 && <p className="text-xs text-sw-steel">{index.directoryAttribution}</p>}
                   {[...new Set([...results.tide, ...results.current].map((r) => index.attributions[r.station.attribution]))].map((notice) => (
                     <p key={notice} className="text-xs text-sw-steel">{notice}</p>
                   ))}
@@ -193,6 +198,25 @@ export function SearchBar({ lang = DEFAULT_LANG, initial }: { lang?: Lang; initi
             </div>
           )}
         </>
+      )}
+    </div>
+  )
+}
+
+function PlaceResults({ places }: { places: ReturnType<typeof findPlaces> }) {
+  const [shown, setShown] = useState(5)
+  return (
+    <div>
+      <p id="place-results" className="text-sm font-semibold text-sw-paper">Places</p>
+      <ul aria-labelledby="place-results" className="mt-1 space-y-1.5 text-sm text-sw-paper">
+        {places.slice(0, shown).map(({ path, title, kind }) => (
+          <li key={path}><a className="underline underline-offset-4" href={path}>{title} · {kind}</a></li>
+        ))}
+      </ul>
+      {shown < places.length && (
+        <button type="button" onClick={() => setShown(shown + 5)} className="mt-2 text-sm text-sw-paper underline underline-offset-4">
+          Show more places
+        </button>
       )}
     </div>
   )

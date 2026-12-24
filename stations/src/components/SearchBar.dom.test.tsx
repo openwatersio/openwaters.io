@@ -11,6 +11,12 @@ const index = {
   origin: 'https://openwaters.io',
   license: '',
   attributions: ['Source notice'],
+  directories: {
+    '/tides/en/ge/': 'Georgia',
+    '/tides/en/us/ga/': 'Georgia, United States',
+    '/currents/en/us/ga/': 'Georgia, United States',
+  },
+  directoryAttribution: 'GeoNames',
   stations: [
     station('a', 'tide', 'Victoria', '/tides/en/ca/bc/victoria/', 48.42, -123.37),
     station('b', 'current', 'Victoria Harbour', '/currents/en/ca/bc/victoria-harbour/', 48.43, -123.38),
@@ -89,10 +95,36 @@ describe('SearchBar', () => {
     expect(hrefs).not.toContain('/tides/en/us/wa/seattle/')
   })
 
+  it('keeps same-name places and both station kinds distinct', async () => {
+    const input = await mount('')
+    await type(input, ' Georgia ')
+    expect([...container.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Georgia · Tides', '/tides/en/ge/'],
+      ['Georgia, United States · Tides', '/tides/en/us/ga/'],
+      ['Georgia, United States · Currents', '/currents/en/us/ga/'],
+    ])
+    expect(container.textContent).toContain('GeoNames')
+  })
+
   it('does not search for the initial value itself', async () => {
     const input = await mount('Victoria')
     await act(async () => input.focus())
     expect(container.querySelectorAll('a')).toHaveLength(0)
+  })
+
+  it('allows an intentional place query identical to the page name', async () => {
+    const input = await mount('Georgia')
+    await type(input, '')
+    await type(input, 'Georgia')
+    expect(container.querySelector('a[href="/tides/en/ge/"]')).not.toBeNull()
+  })
+
+  it('distinguishes identical Sawyer Key station names', async () => {
+    const pair = ['8724369', '8724370'].map((id, i) =>
+      station('noaa/' + id, 'tide', 'Sawyer Key', '/tides/en/us/fl/sawyer-key-' + (i ? 'outside' : 'inside') + '-cudjoe-channel/', 24.7583, -81.5617))
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ ...index, stations: [...index.stations, ...pair] }) })
+    await type(await mount(''), 'Sawyer Key')
+    for (const row of pair) expect(container.textContent).toContain(row.id)
   })
 
   it('fills the bar with the nearest place and lists nearby stations in nm', async () => {

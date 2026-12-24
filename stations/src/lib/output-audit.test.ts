@@ -1,6 +1,8 @@
 import { LANGS, ORIGIN } from './site'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { mapStations, validateStationIndex } from './finder'
+import type { StationIndex } from './station-index'
 import { DEVELOPER_LINKS } from '#/components/StationIndex'
 
 // Reads the build output, so vitest.config.ts skips it until `npm run build`
@@ -110,6 +112,23 @@ describe('build output', () => {
     expect(html).toMatch(
       /<meta property="og:image" content="https:\/\/openwaters\.io\/tides\/_app\/og\/tides\/victoria\.png\?v=[^"]+"/,
     )
+  })
+
+  it('links every map pin and place result to a generated page', () => {
+    const index: StationIndex = JSON.parse(readFileSync(`${OUT}/tides/_app/stations.json`, 'utf8'))
+    validateStationIndex(index)
+    const pins = mapStations(index, 'en')
+    expect(pins.length).toBeGreaterThan(0)
+    expect(pins).toHaveLength(index.stations.length)
+    expect(new Set(pins.map(pin => pin.kind))).toEqual(new Set(['tide', 'current']))
+    const paths = [...pins.map(pin => pin.path), ...Object.keys(index.directories)]
+    const published = ['tides', 'currents'].flatMap(kind => {
+      const xml = readFileSync(`${OUT}/${kind}/en/sitemap.xml`, 'utf8')
+      return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname)
+        .filter(path => path !== `/${kind}/en/`)
+    })
+    expect(paths.sort()).toEqual(published.sort())
+    expect(paths.filter(path => !existsSync(`${OUT}${path}index.html`))).toEqual([])
   })
 
   it('writes a sitemap per kind beside its pages and the station index under the app prefix', () => {

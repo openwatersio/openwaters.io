@@ -369,8 +369,8 @@ export function loadCatalogue(): Station[] {
           // Curated identity wins. The provider row names the water whatever the
           // provider calls it; the curated record names it what a mariner calls it.
           name: curated.get(slug)?.name ?? String(r.name),
-          latitude: twin?.latitude ?? Number(r.latitude),
-          longitude: twin?.longitude ?? Number(r.longitude),
+          latitude: twin?.latitude ?? coordinate(r.latitude, 90, id),
+          longitude: twin?.longitude ?? coordinate(r.longitude, 180, id),
           timezone: twin?.timezone ?? String(r.timezone),
           // A NOAA current's own qualifier is a bearing off the named place —
           // "0.4 nm SE of" — and heading a page by it says nothing, so a
@@ -481,4 +481,12 @@ export function loadMoved(): Map<string, string> {
         out.set(`${kindRoot(kind)}${former.split('/').at(-2)}/`, path)
       }
   return out
+}
+
+function coordinate(raw: unknown, limit: number, id: string) {
+  const value = typeof raw === 'string' && raw.trim() ? Number(raw) : raw
+  if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > limit) {
+    throw new Error(`Invalid station position for ${id}`)
+  }
+  return value
 }
