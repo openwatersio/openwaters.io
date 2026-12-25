@@ -95,7 +95,7 @@ Cloudflare Workers Builds creates preview versions for pull requests and deploys
 
 - `website/wrangler.jsonc` deploys `openwaters-io` for `openwaters.io` and `www.openwaters.io`.
 - `api/wrangler.jsonc` deploys `openwaters-api` without a public route. The gateway reaches it through a service binding.
-- `mcp/wrangler.jsonc` deploys `openwaters-sky-mcp` without a public route. The gateway reaches it through a service binding, so this Worker must exist before the gateway deploys. Its build watch paths need `website/src/components/sky/*` and `package-lock.json` as well as `mcp/*`: it uses the website's orbit link and phase name modules, and its table of Moon distances comes from the locked Almanac.
+- `mcp/wrangler.jsonc` deploys `openwaters-sky-mcp` without a public route. The gateway reaches it through a service binding, so this Worker must exist before the gateway deploys. Set these Workers Builds settings on it: root directory `mcp`, no build command, deploy command `npx wrangler deploy`, and preview command `npx wrangler preview`. With no root directory, the build makes the website instead. Its build watch paths need `website/src/components/sky/*` and `package-lock.json` as well as `mcp/*`: it uses the website's orbit link and phase name modules, and its table of Moon distances comes from the locked Almanac.
 - `gateway/wrangler.jsonc` deploys `openwaters-api-gateway`, which owns `api.openwaters.io`.
 - `stations/wrangler.jsonc` deploys `openwaters-stations` on the routes `openwaters.io/sitemap-index.xml`, `openwaters.io/tides/<lang>/*`, `openwaters.io/currents/<lang>/*`, and `openwaters.io/tides/_app/*`.
 
