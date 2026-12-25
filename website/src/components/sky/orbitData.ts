@@ -56,6 +56,38 @@ export function orbitPoint(time: number): OrbitPoint {
   };
 }
 
+/**
+ * Where to write the name of each perigee and apogee. A 28-day range can hold
+ * two of a kind at nearly the same place, so any within `reach` of each other,
+ * in thousands of kilometers, share one label on the orbit between them.
+ */
+export function apsisLabels<T extends { time: number; apsis?: string }>(
+  events: T[],
+  reach: number,
+): { events: T[]; x: number; y: number }[] {
+  const groups: { events: T[]; points: OrbitPoint[] }[] = [];
+  for (const event of events) {
+    const point = orbitPoint(event.time);
+    const group = groups.find(
+      ({ events, points }) =>
+        events[0]!.apsis === event.apsis &&
+        points.every((p) => Math.hypot(p.x - point.x, p.y - point.y) < reach),
+    );
+    if (group) {
+      group.events.push(event);
+      group.points.push(point);
+    } else groups.push({ events: [event], points: [point] });
+  }
+  return groups.map(({ events, points }) => {
+    const x = points.reduce((sum, p) => sum + p.x, 0);
+    const y = points.reduce((sum, p) => sum + p.y, 0);
+    const radius =
+      points.reduce((sum, p) => sum + p.distanceKm, 0) / points.length / 1000;
+    const scale = radius / Math.hypot(x, y);
+    return { events, x: x * scale, y: y * scale };
+  });
+}
+
 /** The last whole second of a range, since `to` is exclusive. */
 export function lastInstant({ from, to }: OrbitRange): number {
   return Math.max(from.getTime(), to.getTime() - 1000);

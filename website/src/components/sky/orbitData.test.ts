@@ -7,6 +7,7 @@ import {
   sunPosition,
 } from "@openwaters/almanac";
 import {
+  apsisLabels,
   eclipticLongitudeDeg,
   lastInstant,
   orbitPoint,
@@ -90,6 +91,33 @@ test("the closest drawn point is at the perigee", () => {
     b.distanceKm < a.distanceKm ? b : a,
   );
   assert.ok(Math.abs(nearest.time - perigee.time.getTime()) < 2 * 3_600_000);
+});
+
+test("two apogees in one range share a label, and the perigee keeps its own", () => {
+  const apsides = moonApsides(
+    new Date("2026-12-11T00:00:00Z"),
+    new Date("2027-01-08T00:00:00Z"),
+  ).map(({ time, kind }) => ({ time: time.getTime(), apsis: kind }));
+  assert.deepEqual(
+    apsides.map(({ apsis }) => apsis),
+    ["apogee", "perigee", "apogee"],
+  );
+  const labels = apsisLabels(apsides, 100);
+  assert.deepEqual(
+    labels.map(({ events }) => events),
+    [[apsides[0], apsides[2]], [apsides[1]]],
+  );
+  // The shared label sits on the orbit, between its two dots.
+  const [first, last] = [apsides[0]!, apsides[2]!].map((e) =>
+    orbitPoint(e.time),
+  );
+  const { x, y } = labels[0]!;
+  assert.ok(Math.abs(Math.hypot(x, y) - 406.5) < 1);
+  assert.ok(
+    x >= Math.min(first!.x, last!.x) && x <= Math.max(first!.x, last!.x),
+  );
+  // With no reach, every dot is labelled separately.
+  assert.equal(apsisLabels(apsides, 0).length, 3);
 });
 
 test("dragging the Moon finds the time nearest the current one", () => {

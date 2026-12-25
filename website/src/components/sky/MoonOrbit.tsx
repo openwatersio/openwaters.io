@@ -15,6 +15,7 @@ import {
 } from "@openwaters/almanac";
 import { moonPath, phaseName } from "./moonPath";
 import {
+  apsisLabels,
   eclipticLongitudeDeg,
   lastInstant,
   orbitPoint,
@@ -135,11 +136,13 @@ function OrbitDrawing({
     const y = event.clientY - box.top - box.height / 2;
     onTime(timeAtAngle(samples, Math.atan2(-y, x) / DEG, moon.time, maxDays));
   };
-  const [sunX, sunY] = toward(EARTH_RADIUS + 50 * px);
-  const [startX, startY] = toward(EARTH_RADIUS + 10 * px);
-  const [textX, textY] = toward(EARTH_RADIUS + 68 * px);
+  const [sunX, sunY] = toward(EARTH_RADIUS + 30 * px);
+  const [startX, startY] = toward(EARTH_RADIUS + 6 * px);
+  const [textX, textY] = toward(EARTH_RADIUS + 44 * px);
   // Opposite the Sun, so the arrow never crosses it.
   const [earthX, earthY] = toward(-EARTH_RADIUS - 22 * px);
+  // Labels of dots closer than 150 screen pixels could touch.
+  const labels = labelled ? apsisLabels(apsides, 150 * px) : [];
 
   return (
     <div
@@ -206,42 +209,51 @@ function OrbitDrawing({
         </text>
         {apsides.map((event) => {
           const { x, y } = orbitPoint(event.time);
+          return (
+            <circle
+              key={event.time}
+              cx={x}
+              cy={y}
+              r={5 * px}
+              className={
+                event.apsis === "perigee" ? "fill-highlight" : "fill-accent"
+              }
+            />
+          );
+        })}
+        {labels.map(({ events, x, y }) => {
           // Text sits inside the orbit, clear of the Moon's ring. It needs more
-          // room at the top and bottom, where its two lines point at the orbit.
+          // room at the top and bottom, where its lines point at the orbit.
           const radius = Math.hypot(x, y);
           const inward = 1 - ((18 + (18 * Math.abs(y)) / radius) * px) / radius;
           const side = x / radius;
+          // Extra lines grow away from the orbit: up from the bottom, down from
+          // the top.
+          const rise = (events.length - 1) * 8 * (1 + y / radius);
           return (
-            <g key={event.time}>
-              <circle
-                cx={x}
-                cy={y}
-                r={5 * px}
-                className={
-                  event.apsis === "perigee" ? "fill-highlight" : "fill-accent"
-                }
-              />
-              {labelled && (
-                <text
+            <text
+              key={events[0]!.time}
+              x={x * inward}
+              y={y * inward - (3 + rise) * px}
+              fontSize={13 * px}
+              textAnchor={side > 0.5 ? "end" : side < -0.5 ? "start" : "middle"}
+              className="fill-fg"
+            >
+              <tspan className="font-semibold">
+                {events[0]!.label}
+                {events.length > 1 && "s"}
+              </tspan>
+              {events.map((event) => (
+                <tspan
+                  key={event.time}
                   x={x * inward}
-                  y={y * inward - 3 * px}
-                  fontSize={13 * px}
-                  textAnchor={
-                    side > 0.5 ? "end" : side < -0.5 ? "start" : "middle"
-                  }
-                  className="fill-fg"
+                  dy={16 * px}
+                  className="fill-fg-muted tabular-nums"
                 >
-                  <tspan className="font-semibold">{event.label}</tspan>
-                  <tspan
-                    x={x * inward}
-                    dy={16 * px}
-                    className="fill-fg-muted tabular-nums"
-                  >
-                    {km.format(event.distanceKm)} km
-                  </tspan>
-                </text>
-              )}
-            </g>
+                  {km.format(event.distanceKm)} km
+                </tspan>
+              ))}
+            </text>
           );
         })}
         <circle cx={moon.x} cy={moon.y} r={MOON_RADIUS} fill="#f4f4ef" />
