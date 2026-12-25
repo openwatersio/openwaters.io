@@ -8,7 +8,8 @@ Every change follows the org-wide [rigor rules](https://github.com/openwatersio/
 
 - `website/` contains the Astro site and its React islands. Astro pages live in `website/src/pages/`, shared components in `website/src/components/`, and global styles in `website/src/styles/global.css`.
 - `api/` contains the Express tides and currents API and its Cloudflare Worker entry point.
-- `gateway/` owns `api.openwaters.io` and routes `/tides`, `/currents`, `/bathymetry`, and `/water-levels` requests to service-bound workers. It also serves a `Disallow: /` `robots.txt` on `api`, `tiles`, and `data.openwaters.io`.
+- `mcp/` contains the Almanac MCP server, a Worker served at `api.openwaters.io/sky/mcp`. See [mcp/README.md](mcp/README.md).
+- `gateway/` owns `api.openwaters.io` and routes `/tides`, `/currents`, `/bathymetry`, `/water-levels`, and `/sky/mcp` requests to service-bound workers. It also serves a `Disallow: /` `robots.txt` on `api`, `tiles`, and `data.openwaters.io`.
 - `stations/` contains the tide and current station pages, a TanStack Start app deployed as the `openwaters-stations` Worker. See [stations/README.md](stations/README.md).
 
 ## Setup and development
@@ -35,6 +36,8 @@ npm run build
 npm test -w website
 npm run build -w api
 npm test -w api
+npm run build -w mcp
+npm test -w mcp
 npm run check:gateway
 ```
 
@@ -69,6 +72,8 @@ Link to slackwater.xyz with `slackwaterLink(path, placement)` from `website/src/
 
 Avoid spreading large numeric arrays into `Math.min` or `Math.max`; the argument list can overflow. Scan the values in a loop instead.
 
+`/sky/moon/orbit/` reads its time range from the URL, and people and assistants share those links. `website/src/components/sky/orbitUrl.ts` is the only place that builds or parses them; the MCP server imports it. Keep every link that parses today parsing to the same range.
+
 ## Updates
 
 `/updates/` merges two content collections defined in `website/src/content.config.ts`:
@@ -90,6 +95,7 @@ Cloudflare Workers Builds creates preview versions for pull requests and deploys
 
 - `website/wrangler.jsonc` deploys `openwaters-io` for `openwaters.io` and `www.openwaters.io`.
 - `api/wrangler.jsonc` deploys `openwaters-api` without a public route. The gateway reaches it through a service binding.
+- `mcp/wrangler.jsonc` deploys `openwaters-sky-mcp` without a public route. The gateway reaches it through a service binding, so this Worker must exist before the gateway deploys. Set these Workers Builds settings on it: root directory `mcp`, no build command, deploy command `npx wrangler deploy`, and preview command `npx wrangler preview`. With no root directory, the build makes the website instead. Its build watch paths need `website/src/components/sky/*` and `package-lock.json` as well as `mcp/*`: it uses the website's orbit link and phase name modules, and its table of Moon distances comes from the locked Almanac.
 - `gateway/wrangler.jsonc` deploys `openwaters-api-gateway`, which owns `api.openwaters.io`.
 - `stations/wrangler.jsonc` deploys `openwaters-stations` on the routes `openwaters.io/sitemap-index.xml`, `openwaters.io/tides/<lang>/*`, `openwaters.io/currents/<lang>/*`, and `openwaters.io/tides/_app/*`.
 

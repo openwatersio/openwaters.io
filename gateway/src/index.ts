@@ -35,6 +35,10 @@ export default {
       return env.WATER_LEVELS.fetch(request);
     }
 
+    if (pathname === "/sky/mcp" || pathname === "/sky/mcp/") {
+      return env.SKY_MCP.fetch(request);
+    }
+
     if (pathname === "/") {
       return Response.json({
         name: "Open Waters API",
