@@ -58,19 +58,21 @@ export function compareDistance(
   // How much more extreme another event is: closer, or for an apogee farther.
   const direction = kind === "apogee" ? 1 : -1;
   const beyond = (other: Entry) => (other.km - event.km) * direction;
+  const clearly = (other: Entry) => beyond(other) > SURE_KM;
+  const possibly = (other: Entry) =>
+    other !== event && beyond(other) >= -SURE_KM;
   const describe = (other: Entry | undefined) =>
     other
       ? {
           ...show(other),
           difference_km: Math.round(beyond(other)),
-          too_close_to_call: beyond(other) <= SURE_KM,
+          too_close_to_call: !clearly(other),
         }
       : null;
 
-  const more = entries.filter((other) => beyond(other) > 0);
-  const before = more.filter(({ time }) => time < event.time);
-  const after = more.filter(({ time }) => time > event.time);
-  const clearly = (other: Entry) => beyond(other) > SURE_KM;
+  const before = entries.filter(({ time }) => time < event.time);
+  const after = entries.filter(({ time }) => time > event.time);
+  const more = (other: Entry) => beyond(other) > 0;
   const word = kind === "apogee" ? "farther" : "closer";
 
   return {
@@ -79,20 +81,22 @@ export function compareDistance(
     compared_from: toMinute(range.start),
     compared_to: toMinute(range.end),
     out_of: entries.length,
-    rank: more.length + 1,
+    rank: entries.filter(more).length + 1,
     rank_range: [
       entries.filter(clearly).length + 1,
-      entries.filter((other) => beyond(other) >= -SURE_KM).length,
+      entries.filter(possibly).length + 1,
     ],
-    [`previous_${word}`]: describe(before.at(-1)),
+    [`previous_${word}`]: describe(before.findLast(more)),
+    [`previous_possibly_${word}`]: describe(before.findLast(possibly)),
     [`previous_clearly_${word}`]: describe(before.findLast(clearly)),
-    [`next_${word}`]: describe(after[0]),
+    [`next_${word}`]: describe(after.find(more)),
+    [`next_possibly_${word}`]: describe(after.find(possibly)),
     [`next_clearly_${word}`]: describe(after.find(clearly)),
     top: entries
       .toSorted((a, b) => (b.km - a.km) * direction)
       .slice(0, 5)
       .map(show),
-    note: `Rank 1 is the ${kind === "apogee" ? "farthest" : "closest"}. Each distance can be off by up to 70 km, so events within ${SURE_KM} km of each other may really be in the other order; rank_range allows for that. Almanac works out distances from the known pattern of the Moon's motion. Appearing here means an approach was predictable from that pattern. The model assumes a regular orbit, so it cannot show whether the real orbit is stable.`,
+    note: `Rank 1 is the ${kind === "apogee" ? "farthest" : "closest"}. Each distance can be off by up to 70 km, so events within ${SURE_KM} km of each other may really be in the other order; rank_range allows for that. difference_km is how much ${word} the model puts the other event, and is negative when it is ${kind === "apogee" ? "closer" : "farther"}. The previous_possibly and next_possibly events are the nearest in time that could really be ${word}: say \"probably the ${kind === "apogee" ? "farthest" : "closest"} since\" for the plain ones, and be certain only back to the possibly ones. Almanac works out distances from the known pattern of the Moon's motion. Appearing here means an approach was predictable from that pattern. The model assumes a regular orbit, so it cannot show whether the real orbit is stable.`,
     orbit_url: orbitUrl(orbitRangeAround(new Date(event.time))),
   };
 }

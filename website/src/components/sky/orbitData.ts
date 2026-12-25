@@ -1,4 +1,4 @@
-import { DEFAULT_SUPPORTED_END, moonPosition } from "@openwaters/almanac";
+import { moonPosition } from "@openwaters/almanac";
 import type { OrbitRange } from "./orbitUrl.ts";
 
 const DEG = Math.PI / 180;
@@ -56,9 +56,9 @@ export function orbitPoint(time: number): OrbitPoint {
   };
 }
 
-/** The last instant of a range the engine can compute; `to` is exclusive. */
-export function lastInstant({ to }: OrbitRange): number {
-  return Math.min(to.getTime(), DEFAULT_SUPPORTED_END - 1);
+/** The last whole second of a range, since `to` is exclusive. */
+export function lastInstant({ from, to }: OrbitRange): number {
+  return Math.max(from.getTime(), to.getTime() - 1000);
 }
 
 /** Hourly for a month, and every four hours for a year. */
@@ -66,7 +66,10 @@ export function orbitSamples(range: OrbitRange): OrbitPoint[] {
   const start = range.from.getTime();
   const end = lastInstant(range);
   const hours = (end - start) / HOUR_MS;
-  const count = Math.max(96, Math.ceil(hours / Math.ceil(hours / 2200)));
+  const count = Math.max(
+    96,
+    Math.ceil(hours / Math.max(1, Math.ceil(hours / 2200))),
+  );
   return Array.from({ length: count + 1 }, (_, i) =>
     orbitPoint(Math.round(start + ((end - start) * i) / count)),
   );
@@ -74,21 +77,24 @@ export function orbitSamples(range: OrbitRange): OrbitPoint[] {
 
 /**
  * The time the Moon is in a direction. A long range passes it once a month, so
- * this looks within half an orbit of `near`.
+ * a small cost per day picks the pass closest to `near`. Dragging also limits
+ * how far one move can reach, so the Moon can't jump to another orbit.
  */
 export function timeAtAngle(
   samples: OrbitPoint[],
   angleDeg: number,
   near: number,
+  maxDays = Infinity,
 ): number {
   let best = near;
-  let smallest = Infinity;
+  let lowest = Infinity;
   for (const { time, longitudeDeg } of samples) {
-    if (Math.abs(time - near) > 14 * DAY_MS) continue;
+    const days = Math.abs(time - near) / DAY_MS;
+    if (days > maxDays) continue;
     const turn = (((longitudeDeg - angleDeg + 180) % 360) + 360) % 360;
-    const off = Math.abs(turn - 180);
-    if (off < smallest) {
-      smallest = off;
+    const cost = Math.abs(turn - 180) + days * 0.1;
+    if (cost < lowest) {
+      lowest = cost;
       best = time;
     }
   }

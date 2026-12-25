@@ -29,7 +29,7 @@ function parse(value: string): number {
     day.toISOString().slice(0, 10) !== match[1]
   )
     throw new ToolError(`“${value.slice(0, 40)}” is not ${EXAMPLES}.`);
-  return Date.parse(value);
+  return Math.floor(Date.parse(value) / 1000) * 1000;
 }
 
 function supported(time: number, last: number): Date {
@@ -54,8 +54,11 @@ export function toRange(start: string, end: string, maxDays: number) {
   return range;
 }
 
-/** To the minute, since Almanac's event times are good to about one. */
+/**
+ * To the minute, since Almanac's event times are good to about one. Rounds down,
+ * as the links do, so an event never prints outside the range it was found in.
+ */
 export function toMinute(time: Date | number): string {
-  const minute = Math.round(Number(time) / 60_000) * 60_000;
+  const minute = Math.floor(Number(time) / 60_000) * 60_000;
   return `${new Date(minute).toISOString().slice(0, 16)}Z`;
 }

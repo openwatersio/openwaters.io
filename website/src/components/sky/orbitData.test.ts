@@ -8,10 +8,12 @@ import {
 } from "@openwaters/almanac";
 import {
   eclipticLongitudeDeg,
+  lastInstant,
   orbitPoint,
   orbitSamples,
   timeAtAngle,
 } from "./orbitData.ts";
+import { orbitUrl, parseOrbitSearch } from "./orbitUrl.ts";
 
 const range = {
   from: new Date("2026-12-10T00:00:00Z"),
@@ -67,7 +69,7 @@ test("samples cover the whole range, for a day and for a year", () => {
   for (const to of ["2026-12-11", "2027-12-10"]) {
     const samples = orbitSamples({ from: range.from, to: new Date(to) });
     assert.equal(samples[0]!.time, range.from.getTime());
-    assert.equal(samples.at(-1)!.time, new Date(to).getTime());
+    assert.equal(samples.at(-1)!.time, new Date(to).getTime() - 1000);
     assert.ok(samples.length <= 2500);
   }
 });
@@ -99,4 +101,31 @@ test("dragging the Moon finds the time nearest the current one", () => {
   const target = orbitPoint(at + 2 * 86_400_000);
   const found = timeAtAngle(samples, target.longitudeDeg, at);
   assert.ok(Math.abs(found - target.time) < 3 * 3_600_000);
+});
+
+test("the page's last moment makes a link the page accepts", () => {
+  for (const [from, to] of [
+    ["2026-12-10T00:00:00Z", "2027-01-07T00:00:00Z"],
+    ["2026-12-24T08:32:10Z", "2026-12-24T08:32:11Z"],
+    ["2100-12-10T00:00:00Z", "2101-01-01T00:00:00Z"],
+  ] as const) {
+    const edge = { from: new Date(from), to: new Date(to) };
+    const link = orbitUrl({ ...edge, at: new Date(lastInstant(edge)) });
+    assert.ok(parseOrbitSearch(new URL(link).search, new Date()).ok, link);
+    assert.ok(orbitSamples(edge).every((p) => Number.isFinite(p.x)));
+  }
+});
+
+test("a click finds a point anywhere on the orbit, but a drag stays close", () => {
+  const month = {
+    from: new Date("2027-01-07T00:00:00Z"),
+    to: new Date("2027-02-04T00:00:00Z"),
+  };
+  const samples = orbitSamples(month);
+  const start = month.from.getTime();
+  const target = orbitPoint(Date.UTC(2027, 0, 27));
+  const clicked = timeAtAngle(samples, target.longitudeDeg, start);
+  assert.ok(Math.abs(clicked - target.time) < 2 * 3_600_000);
+  const dragged = timeAtAngle(samples, target.longitudeDeg, start, 14);
+  assert.ok(dragged - start <= 14 * 86_400_000);
 });

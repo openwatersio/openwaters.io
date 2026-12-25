@@ -129,11 +129,11 @@ function OrbitDrawing({
         .join(""),
     [samples],
   );
-  const pick = (event: ReactPointerEvent<SVGElement>) => {
+  const pick = (event: ReactPointerEvent<SVGElement>, maxDays?: number) => {
     const box = ref.current!.getBoundingClientRect();
     const x = event.clientX - box.left - box.width / 2;
     const y = event.clientY - box.top - box.height / 2;
-    onTime(timeAtAngle(samples, Math.atan2(-y, x) / DEG, moon.time));
+    onTime(timeAtAngle(samples, Math.atan2(-y, x) / DEG, moon.time, maxDays));
   };
   const [sunX, sunY] = toward(EARTH_RADIUS + 50 * px);
   const [startX, startY] = toward(EARTH_RADIUS + 10 * px);
@@ -268,7 +268,7 @@ function OrbitDrawing({
           }
           onPointerMove={(event) => {
             if (event.currentTarget.hasPointerCapture(event.pointerId))
-              pick(event);
+              pick(event, 14);
           }}
           onClick={(event) => event.stopPropagation()}
         />
@@ -294,7 +294,7 @@ function DistanceChart({
   const inner = Math.max(1, width - CHART.left - CHART.right);
   const bottom = CHART.height - CHART.bottom;
   const x = (time: number) =>
-    CHART.left + ((time - start) / (end - start)) * inner;
+    CHART.left + ((time - start) / Math.max(1, end - start)) * inner;
   const y = (distance: number) =>
     bottom - ((distance - NEAR_KM) / (FAR_KM - NEAR_KM)) * (bottom - CHART.top);
   const ticks = Math.max(2, Math.min(6, Math.floor(inner / 95)));
@@ -456,6 +456,14 @@ function Orbit({ range, now }: { range: OrbitRange; now: number }) {
   const difference = moon.distanceKm - AVERAGE_KM;
   const apsis = apsides.find((e) => Math.abs(e.time - time) < HOUR_MS / 2);
   const link = orbitUrl({ ...range, at: new Date(time) });
+  // Hourly for a month, and finer for a range too short for that.
+  const step =
+    end - start > 60 * DAY_MS
+      ? 6 * HOUR_MS
+      : Math.max(
+          1000,
+          Math.min(HOUR_MS, Math.floor((end - start) / 100_000) * 1000),
+        );
   const earlier = shifted(range, -1);
   const later = shifted(range, 1);
   const drawing = { samples, apsides, labelled, moon, onTime: setTime };
@@ -523,7 +531,7 @@ function Orbit({ range, now }: { range: OrbitRange; now: number }) {
           aria-valuetext={`${utc(time)}, ${km.format(moon.distanceKm)} km`}
           min={start}
           max={end}
-          step={end - start > 60 * DAY_MS ? 6 * HOUR_MS : HOUR_MS}
+          step={step}
           value={time}
           onChange={(event) => setTime(Number(event.target.value))}
           className="accent-accent block w-full"

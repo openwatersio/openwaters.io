@@ -251,6 +251,7 @@ test("find_eclipses for a place says what is visible there", async () => {
     longitude_deg: -8.41,
   });
   assert.equal(lunar[0].visible_at_peak, false);
+  assert.equal(solar[0].sun_up_at_peak, true);
   assert.equal(solar.length, 1);
   assert.equal(solar[0].kind, "total");
   assert.equal(solar[0].sun_covered_percent, 100);
@@ -283,6 +284,13 @@ test("compare_moon_distance ranks today's perigee and flags the near tie", async
   assert.equal(result.previous_clearly_closer.too_close_to_call, false);
   assert.ok(result.previous_clearly_closer.difference_km > 140);
   assert.equal(result.next_closer.time.slice(0, 10), "2034-11-25");
+  // 29 km farther by the model, so it could really be the closer one.
+  assert.equal(result.next_possibly_closer.time.slice(0, 10), "2028-02-10");
+  assert.ok(result.next_possibly_closer.difference_km < 0);
+  assert.equal(result.next_possibly_closer.too_close_to_call, true);
+  assert.ok(
+    result.previous_possibly_closer.time >= result.previous_closer.time,
+  );
   assert.match(result.note, /cannot show/);
   assert.match(result.orbit_url, /at=2026-12-24T08:32Z$/);
 });
@@ -414,4 +422,78 @@ test("perihelion and aphelion are within the stated two hours", async () => {
   assert.ok(minutesApart(time("perihelion"), "2026-01-03T17:15Z") <= 121);
   assert.ok(minutesApart(time("aphelion"), "2026-07-06T17:30Z") <= 121);
   assert.match(accuracy, /two hours/);
+});
+
+test("a low polar Sun or Moon is not reported as down", async () => {
+  for (const [latitude_deg, longitude_deg, start, end] of [
+    [82.683, 59.024, "2041-04-05T21:00Z", "2041-04-06T21:00Z"],
+    [78.22, 15.65, "2027-04-18T23:00Z", "2027-04-19T23:00Z"],
+  ] as const) {
+    const args = { body: "sun", latitude_deg, longitude_deg, start, end };
+    const { events, note } = await call("find_rise_set", args);
+    assert.deepEqual(events, []);
+    assert.match(note, /above the horizon/);
+  }
+});
+
+test("every quiet polar day agrees with where the Sun or Moon goes", async () => {
+  const place = { latitude_deg: 80, longitude_deg: 15 };
+  let quiet = 0;
+  for (let day = Date.UTC(2026, 0, 1); day < Date.UTC(2027, 0, 1); day += 864e5)
+    for (const body of ["sun", "moon"]) {
+      const at = (hours: number) => new Date(day + hours * 36e5).toISOString();
+      const { note } = await call("find_rise_set", {
+        ...place,
+        body,
+        start: at(0),
+        end: at(24),
+      });
+      if (!note) continue;
+      quiet++;
+      const heights = [];
+      for (let hour = 0; hour < 24; hour += 3)
+        heights.push(
+          (await call(`get_${body}`, { ...place, time: at(hour) }))
+            .altitude_deg,
+        );
+      const extreme = heights.reduce((a, b) =>
+        Math.abs(b) > Math.abs(a) ? b : a,
+      );
+      assert.match(note, extreme > 0 ? /above/ : /below/, `${body} ${at(0)}`);
+    }
+  assert.ok(quiet > 200);
+});
+
+test("an eclipse at a place says which parts can be seen", async () => {
+  const span = { start: "2026-08-01", end: "2026-09-01" };
+  const tirana = await call("find_eclipses", {
+    ...span,
+    latitude_deg: 41.3,
+    longitude_deg: 19.8,
+  });
+  assert.equal(tirana.solar[0].sun_up_at_peak, false);
+  const east = await call("find_eclipses", {
+    ...span,
+    latitude_deg: 41.3,
+    longitude_deg: 30,
+  });
+  assert.equal(east.lunar[0].visible_at_peak, false);
+  assert.ok(east.lunar[0].moon_up_at.includes("partial_begins"));
+  assert.ok(!east.lunar[0].moon_up_at.includes("partial_ends"));
+});
+
+test("a reported time matches its link and stays in the supported years", async () => {
+  const moon = await call("get_moon", { time: "2026-12-24T08:32:45Z" });
+  assert.equal(moon.time, "2026-12-24T08:32Z");
+  assert.match(moon.orbit_url, /at=2026-12-24T08:32Z$/);
+  const last = await call("get_moon", { time: "2100-12-31T23:59:59Z" });
+  assert.ok(await call("get_moon", { time: last.time }));
+});
+
+test("a link for a range under a minute opens", async () => {
+  const { orbit_url } = await call("find_moon_events", {
+    start: "2026-12-24T08:32:10Z",
+    end: "2026-12-24T08:32:50Z",
+  });
+  assert.ok(parseOrbitSearch(new URL(orbit_url).search, NOW).ok, orbit_url);
 });

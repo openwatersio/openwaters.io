@@ -26,11 +26,12 @@ export interface OrbitRange {
 export type ParsedOrbit =
   { ok: true; range: OrbitRange } | { ok: false; message: string };
 
+/** The shortest form that keeps the instant, to the second. */
 function format(time: Date): string {
   const iso = time.toISOString();
-  return time.getTime() % DAY_MS === 0
-    ? iso.slice(0, 10)
-    : `${iso.slice(0, 16)}Z`;
+  if (time.getTime() % DAY_MS === 0) return iso.slice(0, 10);
+  const seconds = iso.slice(17, 19);
+  return `${iso.slice(0, 16)}${seconds === "00" ? "" : `:${seconds}`}Z`;
 }
 
 export function orbitUrl({ from, to, at }: OrbitRange): string {

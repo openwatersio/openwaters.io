@@ -17,6 +17,7 @@ import {
   solarEclipses,
   sunAltAz,
   sunEvents,
+  sunIsUp,
   sunPosition,
   type Observer,
 } from "@openwaters/almanac";
@@ -28,7 +29,14 @@ import {
   orbitUrl,
 } from "../../website/src/components/sky/orbitUrl.ts";
 import { compareDistance, DISTANCE_KINDS } from "./compare.ts";
-import { instant, ToolError, toInstant, toMinute, toRange } from "./time.ts";
+import {
+  DAY_MS,
+  instant,
+  ToolError,
+  toInstant,
+  toMinute,
+  toRange,
+} from "./time.ts";
 
 export interface SkyOptions {
   now?: () => Date;
@@ -106,8 +114,32 @@ const SUN_KINDS = {
   astroDusk: "astronomical_dusk",
 } as const;
 
+/**
+ * Whether the Moon is up at the start of a range it neither rises nor sets in.
+ * The last crossing settles it, by the same horizon the events use. An altitude
+ * would not: the Moon counts as risen while its center is still just below.
+ */
+function moonIsUp(time: Date, place: Observer): boolean {
+  const from = Math.max(DEFAULT_SUPPORTED_START, time.getTime() - 30 * DAY_MS);
+  const last = moonEvents(new Date(from), time, place).at(-1);
+  if (last) return last.kind === "rise";
+  const to = Math.min(DEFAULT_SUPPORTED_END, time.getTime() + 60 * DAY_MS);
+  const next = moonEvents(time, new Date(to), place)[0];
+  return next ? next.kind === "set" : moonAltAz(time, place).altDeg > 0;
+}
+
 const contact = (time: Date | null | undefined) =>
   time ? toMinute(time) : null;
+
+const LUNAR_CONTACTS = {
+  p1: "penumbral_begins",
+  u1: "partial_begins",
+  u2: "total_begins",
+  u3: "total_ends",
+  u4: "partial_ends",
+  p4: "penumbral_ends",
+} as const;
+type LunarContact = keyof typeof LUNAR_CONTACTS;
 
 function lunarResults(start: Date, end: Date, place: Observer | undefined) {
   return lunarEclipses(start, end).map((eclipse) => {
@@ -116,16 +148,17 @@ function lunarResults(start: Date, end: Date, place: Observer | undefined) {
       kind: eclipse.kind,
       peak: toMinute(eclipse.peak),
       umbral_magnitude: fixed(eclipse.magUmbral, 3),
-      contacts: {
-        penumbral_begins: contact(eclipse.p1),
-        partial_begins: contact(eclipse.u1),
-        total_begins: contact(eclipse.u2),
-        total_ends: contact(eclipse.u3),
-        partial_ends: contact(eclipse.u4),
-        penumbral_ends: contact(eclipse.p4),
-      },
+      contacts: Object.fromEntries(
+        Object.entries(LUNAR_CONTACTS).map(([key, name]) => [
+          name,
+          contact(eclipse[key as LunarContact]),
+        ]),
+      ),
       ...(seen && {
         visible_at_peak: seen.visibleAtPeak,
+        moon_up_at: Object.entries(LUNAR_CONTACTS)
+          .filter(([key]) => seen.contactsVisible[key as LunarContact])
+          .map(([, name]) => name),
         moon_altitude_at_peak_deg: fixed(seen.moonGeometricAltAtPeakDeg, 1),
       }),
       orbit_url: orbitAt(eclipse.peak),
@@ -139,6 +172,7 @@ function solarResults(start: Date, end: Date, place: Observer | undefined) {
       kind: eclipse.kind,
       peak: toMinute(eclipse.peak),
       sun_covered_percent: fixed(eclipse.obscuration * 100, 1),
+      sun_up_at_peak: eclipse.sunAltDeg.peak > 0,
       sun_altitude_at_peak_deg: fixed(eclipse.sunAltDeg.peak, 1),
       contacts: {
         partial_begins: contact(eclipse.c1),
@@ -304,7 +338,7 @@ export function registerSkyTools(
           distance_km: Math.round(event.distanceKm),
         })),
         accuracy:
-          "Phases within 1 minute, perigees and apogees within 20 minutes, distances within 70 km.",
+          "Phases within 1 minute before rounding down to the minute, perigees and apogees within 20 minutes, distances within 70 km.",
         orbit_url: orbitUrl({ from: start, to: end }),
       };
     },
@@ -342,15 +376,15 @@ export function registerSkyTools(
       const crosses = events.some(
         ({ kind }) => kind === "rise" || kind === "set",
       );
-      const altitude = (sun ? sunAltAz : moonAltAz)(start, place).altDeg;
+      const up = !crosses && (sun ? sunIsUp : moonIsUp)(start, place);
       return {
         body: args.body,
         events,
         ...(!crosses && {
-          note: `The ${sun ? "Sun" : "Moon"} does not rise or set here in this range. It starts ${altitude > 0 ? "above" : "below"} the horizon and stays there.`,
+          note: `The ${sun ? "Sun" : "Moon"} does not rise or set here in this range. It stays ${up ? "above" : "below"} the horizon.`,
         }),
         accuracy:
-          "Within 1 minute for a clear sea-level horizon. Hills and weather change what is seen.",
+          "Within 1 minute, before rounding down to the minute, for a clear sea-level horizon. Hills and weather change what is seen.",
       };
     },
   );
@@ -378,7 +412,7 @@ export function registerSkyTools(
         // Measured against every US Naval Observatory time from 1950 through
         // 2100: 302 events, median 21 minutes apart and at most 121.
         accuracy:
-          "Equinoxes and solstices within 90 seconds. Perihelion and aphelion times can be about two hours from published ones; their distances are not affected.",
+          "Equinoxes and solstices within 90 seconds. Perihelion and aphelion times can be about two hours from published ones. Distances within 15,000 km.",
       };
     },
   );
@@ -386,7 +420,7 @@ export function registerSkyTools(
   tool(
     "find_eclipses",
     "Lunar and solar eclipses",
-    "Lunar and solar eclipses in a range of at most ten years. Without a place, lists every eclipse on Earth. With a latitude and longitude, says whether the Moon is up at each lunar eclipse, and lists only the solar eclipses visible there, with local times.",
+    "Lunar and solar eclipses in a range of at most ten years. Without a place, lists every eclipse on Earth. With a latitude and longitude, says which stages of each lunar eclipse the Moon is up for, and lists only the solar eclipses whose start, peak or end can be seen there. When sun_up_at_peak is false, sun_covered_percent is never seen there. Times are UTC.",
     z.strictObject({
       ...range,
       body: z.enum(["lunar", "solar", "both"]).default("both"),
@@ -405,7 +439,7 @@ export function registerSkyTools(
             "Looking at the Sun needs certified eclipse glasses, except during totality itself.",
         }),
         accuracy:
-          "Times within 1 minute, except the local peak of a solar eclipse, within 5 minutes. Contacts are UTC, and null when a stage does not happen.",
+          "Times within 1 minute before rounding down to the minute, except the local peak of a solar eclipse, within 5 minutes. A contact is null when that stage does not happen.",
       };
     },
   );

@@ -102,3 +102,13 @@ for (const [name, search] of [
     assert.ok(!result.ok && result.message.length > 0);
   });
 }
+
+test("seconds survive, so a short range does not collapse", () => {
+  const built = {
+    from: new Date("2026-12-24T08:32:10Z"),
+    to: new Date("2026-12-24T08:32:50Z"),
+  };
+  const parsed = parse(new URL(orbitUrl(built)).search);
+  assert.ok(parsed.ok);
+  assert.deepEqual(parsed.range, built);
+});
