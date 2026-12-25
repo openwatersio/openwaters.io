@@ -18,7 +18,8 @@
   "services": [
     { "binding": "TIDES", "service": "openwaters-api" },
     { "binding": "BATHYMETRY", "service": "crowd-depth-api" },
-    { "binding": "WATER_LEVELS", "service": "water-levels-api" }
+    { "binding": "WATER_LEVELS", "service": "water-levels-api" },
+    { "binding": "SKY_MCP", "service": "openwaters-sky-mcp" }
   ],
   "workers_dev": true,
   "preview_urls": true,
