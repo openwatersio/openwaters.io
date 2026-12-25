@@ -7,6 +7,9 @@
   // service binding.
   "workers_dev": true,
   "preview_urls": true,
+  // Workers Builds runs `wrangler preview` for pull requests, which refuses to
+  // run without this block. It is empty because the Worker has no bindings.
+  "previews": {},
   // The table of Moon distances comes from the installed Almanac, so it is
   // rebuilt for every dev server and deploy instead of being committed.
   "build": { "command": "npm run generate -w @openwaters/sky-mcp" },
