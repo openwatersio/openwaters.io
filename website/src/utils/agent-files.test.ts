@@ -452,40 +452,51 @@ test("AIS pages agree on the advertised starting price", { skip }, () => {
   assert.match(llms, /requires a card and includes a 30-day trial/);
 });
 
-test("/ais/mcp/ is the MCP server's page", { skip }, () => {
-  const html = read("ais/mcp/index.html");
-  const graph = [
-    ...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
-  ]
-    .map((m) => JSON.parse(m[1]))
-    .flatMap((b) => b["@graph"] ?? b);
+for (const [project, endpoint] of [
+  ["ais", "https://ais.openwaters.io/mcp"],
+  ["sky", "https://api.openwaters.io/sky/mcp"],
+] as const) {
+  test(`/${project}/mcp/ is the MCP server's page`, { skip }, () => {
+    const url = `https://openwaters.io/${project}/mcp/`;
+    const html = read(`${project}/mcp/index.html`);
+    assert.ok(html.includes(endpoint));
+    const graph = [
+      ...html.matchAll(
+        /<script type="application\/ld\+json">([^<]+)<\/script>/g,
+      ),
+    ]
+      .map((m) => JSON.parse(m[1]))
+      .flatMap((b) => b["@graph"] ?? b);
 
-  const api = graph.find((b) => b["@type"] === "WebAPI");
-  assert.equal(api?.url, "https://openwaters.io/ais/mcp/");
+    const api = graph.find((b) => b["@type"] === "WebAPI");
+    assert.equal(api?.url, url);
 
-  const faq = graph.find((b) => b["@type"] === "FAQPage");
-  assert.ok(faq, "no FAQPage JSON-LD on /ais/mcp/");
-  const visible = pageToMarkdown(html);
-  for (const q of faq.mainEntity) {
-    assert.ok(visible.includes(q.name), `question not rendered: ${q.name}`);
-    assert.ok(
-      visible.includes(q.acceptedAnswer.text),
-      `answer not rendered: ${q.name}`,
+    const faq = graph.find((b) => b["@type"] === "FAQPage");
+    assert.ok(faq, `no FAQPage JSON-LD on ${url}`);
+    const visible = pageToMarkdown(html);
+    for (const q of faq.mainEntity) {
+      assert.ok(visible.includes(q.name), `question not rendered: ${q.name}`);
+      assert.ok(
+        visible.includes(q.acceptedAnswer.text),
+        `answer not rendered: ${q.name}`,
+      );
+    }
+
+    // The hero links to a heading the Markdown guide generates.
+    assert.match(html, /href="#add-it-to-your-assistant"/);
+    assert.match(html, /id="add-it-to-your-assistant"/);
+
+    // Absolute links outside the built HTML, which the dead-link test does not read.
+    assert.ok(read("sitemap.xml").includes(url));
+    const { servers } = JSON.parse(read(".well-known/mcp.json"));
+    assert.equal(
+      servers.find((s: { endpoint: string }) => s.endpoint === endpoint)
+        ?.documentation,
+      url,
     );
-  }
-
-  // The hero links to a heading the Markdown guide generates.
-  assert.match(html, /href="#add-it-to-your-assistant"/);
-  assert.match(html, /id="add-it-to-your-assistant"/);
-
-  // Absolute links outside the built HTML, which the dead-link test does not read.
-  assert.match(read("sitemap.xml"), /https:\/\/openwaters\.io\/ais\/mcp\//);
-  assert.equal(
-    JSON.parse(read(".well-known/mcp.json")).documentation,
-    "https://openwaters.io/ais/mcp/",
-  );
-  assert.match(read("llms.txt"), /\(https:\/\/openwaters\.io\/ais\/mcp\/\)/);
-});
+    assert.ok(read("llms.txt").includes(`(${url}): ${endpoint}`));
+  });
+}
 
 test(
   "openapi.json operations all carry an operationId and description",

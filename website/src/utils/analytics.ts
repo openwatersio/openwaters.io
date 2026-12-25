@@ -78,6 +78,10 @@ const resources: Record<string, { resource: string; action: string }> = {
     resource: "ais-mcp-claude",
     action: "install",
   },
+  "https://claude.ai/directory/open-waters-almanac": {
+    resource: "almanac-mcp-claude",
+    action: "install",
+  },
   "https://cursor.com/en/install-mcp": {
     resource: "ais-mcp-cursor",
     action: "install",

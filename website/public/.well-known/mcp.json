@@ -6,5 +6,26 @@
   "transport": "streamable-http",
   "authentication": "none",
   "documentation": "https://openwaters.io/ais/mcp/",
-  "registry": "io.openwaters/ais"
+  "registry": "io.openwaters/ais",
+  "servers": [
+    {
+      "name": "open-waters-ais",
+      "title": "Open Waters AIS",
+      "description": "Live AIS vessel positions by MMSI, name, area, or radius, plus coverage. No sign-in, no key.",
+      "endpoint": "https://ais.openwaters.io/mcp",
+      "transport": "streamable-http",
+      "authentication": "none",
+      "documentation": "https://openwaters.io/ais/mcp/",
+      "registry": "io.openwaters/ais"
+    },
+    {
+      "name": "open-waters-almanac",
+      "title": "Open Waters Almanac",
+      "description": "Moon phases and distance, Sun and Moon rise and set, seasons, and eclipses from 1950 through 2100. No sign-in, no key.",
+      "endpoint": "https://api.openwaters.io/sky/mcp",
+      "transport": "streamable-http",
+      "authentication": "none",
+      "documentation": "https://openwaters.io/sky/mcp/"
+    }
+  ]
 }
