@@ -12,6 +12,8 @@ Subscribe to bounding boxes, a list of MMSIs, or both. A message matches if it i
 {"type": "subscribe", "bbox": [[41.2, -71.2, 42.0, -70.0]], "mmsi": [368168720], "snapshot": true}
 ```
 
+Filters combine with OR (`bbox`, `mmsi`, and `imo`; `eni` is not supported on the stream), so a combined subscription like the third example watches an area while following pinned vessels anywhere, and the MMSI/IMO list cap is separate from the `area` cap.
+
 Bounding boxes are `[minLat, minLon, maxLat, maxLon]`. Total box area and the number of MMSIs are capped by your tier (see Limits); a subscription over the cap gets an `error` frame and leaves the current subscription unchanged. Omitting `bbox`, `mmsi`, and `imo` means everything, which only a token without an `area` cap may do.
 
 Subscriptions have no source selector apart from `own`. To restrict what your application uses, [filter the events you receive by `source`](/ais/build/#filter-sources).
