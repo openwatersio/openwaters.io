@@ -8,6 +8,20 @@ Data travels one hop. A node never publishes what it got from a peer, so nothing
 
 Today the network is one hub, Open Waters, and its address is compiled into aiscast. To be listed by Open Waters, write to [hello@openwaters.io](mailto:hello@openwaters.io) with the node's account, which the server logs at start. The [federation protocol](https://github.com/openwatersio/aiscast/blob/main/docs/federation.md) covers keys, tokens, subscribing and publishing for anyone writing a node of their own.
 
+## Can our network join if we use a different license?
+
+Yes, if the stations you connect share their own receptions under the [Open Waters contributor agreement](/ais/contributor-agreement/). The same terms apply in both directions. Anyone can use, redistribute or sell individual volunteer receptions under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+A permanent license for your company to use a station's data gives the public no such rights on its own. If only your members can use the data, or if the terms prohibit commercial use or redistribution, we can't accept that feed.
+
+Stations can contribute to both networks. Ask participating station operators to accept the agreement. Send only their own over-the-air receptions through your node. Keep other stations on a separate server or have participating stations [feed Open Waters directly](/ais/contribute/). A stock aiscast node publishes all its volunteer stations automatically. The hub can't check what each operator agreed to.
+
+## What does share-alike cover?
+
+Share-alike applies to the combined volunteer database. It doesn't require anyone who uses a single CC0 reception to send data back.
+
+If you redistribute the volunteer database or a substantial part of it, keep the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and its notices with it. If you combine it with your own records to make a derivative database and use it publicly, even through a map, you must offer that database under the ODbL or a compatible license and make the database or your changes available in machine-readable form. See the [data terms](/ais/faq/license/) for credits and examples.
+
 ## Is a node's traffic thinned?
 
 It depends on the node's token.
@@ -30,11 +44,7 @@ A peer can revoke a node's token, which stops the node as a whole. It cannot sto
 
 ## Can receptions passed through a node be reused commercially?
 
-Each event carries a `license` and an `attribution` field, and a display must show the credit line.
-
-- A volunteer's reception that a node receives from Open Waters is licensed [CC0](https://creativecommons.org/publicdomain/zero/1.0/) under the contributor agreement. The agreement says anyone may use the receptions for any purpose, including commercial use. The aggregate database is under the ODbL, which [the data terms](/ais/faq/license/) explain.
-- A feed's reception keeps the license and credit of that feed. A node re-serves it on the feed's own terms. An event whose source has no license known to the node is dropped.
-- Nothing checks the CC0 terms on the data a node publishes. They rest on the node serving the same contributor agreement.
+Yes for volunteer receptions. For other feeds, check the [terms for each source](/ais/faq/license/) before using or redistributing its data. Each event carries a `license` and an `attribution` field. Show the credit line on displays. A node drops events from sources whose license it doesn't know.
 
 Commercial use of the hosted service is separate from the license on the data. [Paid plans and qualifying receiver contributions](/ais/pricing/) cover it.
 
