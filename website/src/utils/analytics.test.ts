@@ -308,6 +308,13 @@ test("resource and contact handoffs use fixed labels instead of destination stri
     },
   );
   assert.deepEqual(
+    handoff("https://claude.ai/directory/open-waters-almanac", "/sky/mcp/"),
+    {
+      name: "resource_handoff",
+      props: { resource: "almanac-mcp-claude", action: "install" },
+    },
+  );
+  assert.deepEqual(
     handoff("mailto:hello@openwaters.io?body=SECRET", "/ais/pricing/"),
     { name: "contact_started", props: { context: "site" } },
   );

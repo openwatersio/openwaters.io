@@ -1,6 +1,6 @@
 # Almanac MCP server
 
-Answers questions about the Sun, Moon, seasons and eclipses from [Almanac](https://github.com/openwatersio/almanac), for 1950 through 2100. It is a stateless Streamable HTTP server, meant to be served at `https://api.openwaters.io/sky/mcp`, with no account or key. It uses no network service; everything is computed in the Worker.
+Answers questions about the Sun, Moon, seasons and eclipses from [Almanac](https://github.com/openwatersio/almanac), for 1950 through 2100. It is a stateless Streamable HTTP server at `https://api.openwaters.io/sky/mcp`, with no account or key. [Setup for each assistant](https://openwaters.io/sky/mcp/) is on the website. It uses no network service; everything is computed in the Worker.
 
 ## Tools
 

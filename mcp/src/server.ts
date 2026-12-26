@@ -9,7 +9,7 @@ export function createServer(options: SkyOptions = {}): McpServer {
       name: "almanac",
       title: "Open Waters Almanac",
       version: VERSION,
-      websiteUrl: "https://openwaters.io/sky/",
+      websiteUrl: "https://openwaters.io/sky/mcp/",
     },
     {
       instructions:
