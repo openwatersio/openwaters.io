@@ -36,7 +36,7 @@ URL = "wss://${SERVER}/v1/stream"
 SUB = {"type": "subscribe", "bbox": [[59, 10, 60, 11]]}
 
 async def main():
-    async with websockets.connect(URL) as ws:
+    async with websockets.connect(URL, user_agent_header="ais-demo/1.0 (you@example.org)") as ws:
         await ws.send(json.dumps(SUB))
         async for frame in ws:
             ev = json.loads(frame)
@@ -52,7 +52,7 @@ asyncio.run(main())`,
     label: "Go",
     lang: "go",
     code: `url := "wss://${SERVER}/v1/stream"
-c, _, err := websocket.DefaultDialer.Dial(url, nil)
+c, _, err := websocket.DefaultDialer.Dial(url, map[string][]string{"User-Agent": {"ais-demo/1.0 (you@example.org)"}})
 if err != nil {
 	log.Fatal(err)
 }
@@ -82,12 +82,14 @@ for {
     label: "Rust",
     lang: "rust",
     code: `use futures_util::{SinkExt, StreamExt};
-use tokio_tungstenite::{connect_async, tungstenite::Message};
+use tokio_tungstenite::{connect_async, tungstenite::{client::IntoClientRequest, Message}};
 
 #[tokio::main]
 async fn main() {
     let url = "wss://${SERVER}/v1/stream";
-    let (mut ws, _) = connect_async(url).await.unwrap();
+    let mut request = url.into_client_request().unwrap();
+    request.headers_mut().insert("User-Agent", "ais-demo/1.0 (you@example.org)".parse().unwrap());
+    let (mut ws, _) = connect_async(request).await.unwrap();
     let sub = r#"{"type":"subscribe","bbox":[[59,10,60,11]]}"#;
     ws.send(Message::text(sub)).await.unwrap();
     while let Some(Ok(msg)) = ws.next().await {
@@ -106,7 +108,7 @@ async fn main() {
     lang: "sh",
     code: `# live stream
 SUB='{"type":"subscribe","bbox":[[59,10,60,11]]}'
-echo "$SUB" | websocat -n wss://${SERVER}/v1/stream
+echo "$SUB" | websocat -n --ua 'ais-demo/1.0 (you@example.org)' wss://${SERVER}/v1/stream
 
 # snapshot of what is in the box right now
 curl "https://${SERVER}/v1/vessels?bbox=${bbox}&max_age=30m"`,

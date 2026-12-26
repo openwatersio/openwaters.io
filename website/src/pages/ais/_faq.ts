@@ -174,7 +174,7 @@ export const aisFaq = [
       label: "Check an empty area",
     },
     q: "My area returns nothing. Is it a coverage gap?",
-    a: "Not always. Check the coverage tiles and the stations list for the area, then your age window and filters. The troubleshooting guide walks through each check.",
+    a: "Not always. Check the coverage tiles and the volunteer stations list for the area, then your age window and filters. The troubleshooting guide walks through each check.",
   },
   {
     id: "searchable-identifiers",
@@ -211,7 +211,7 @@ export const aisFaq = [
       label: "Read about federation and self-hosting",
     },
     q: "Can another AIS network connect, or can I run my own server?",
-    a: "Yes to both. A server running aiscast can join as a node that publishes what its volunteer receivers hear and subscribes to the network. The federation page covers limits, licensing, and what the AGPL-3.0 license says.",
+    a: "You can run your own server. To join as a node, share only receptions from stations whose operators accept the contributor agreement. Unrestricted peer access requires written acceptance of the node terms. The federation page covers limits, licensing, and what the AGPL-3.0 license says.",
   },
   {
     id: "vessel-opt-out",
@@ -221,7 +221,7 @@ export const aisFaq = [
       label: "Read the vessel opt-out",
     },
     q: "Can I have my boat removed?",
-    a: "The privacy policy has a vessel opt-out for small craft and says what removal covers.",
+    a: "You can request removal of an eligible small craft by email. A person handles the request. Automatic suppression of new reports and replayed data is still pending.",
   },
   {
     id: "receiver-on-a-boat",
@@ -251,14 +251,14 @@ export const aisFaq = [
       label: "Check that your station is receiving",
     },
     q: "How do I tell that my receiver has stopped?",
-    a: "Your station's page in your account shows whether the network heard it in the last five minutes and when it was last heard. The AIS-catcher guide lists the other checks.",
+    a: "Check your station in your account. Receiving means the last message arrived less than five minutes ago. If the station has never reported or status is unavailable, there is no last-heard time. The AIS-catcher guide lists the other checks.",
   },
   {
     id: "cleared-sources",
     group: "Licensing",
     link: { href: "/ais/build/#filter-sources", label: "Filter by source" },
     q: "Can I limit the feed to sources cleared for commercial use?",
-    a: "Each source declares its own license, and Open Waters AIS does not mark sources as cleared. Every event on /v1/stream names its source and license, so your app can keep the ones whose terms fit your use. The license page lists each source's terms.",
+    a: "Open Waters AIS does not mark sources as cleared. Filter /v1/stream events by source and license. An unspecified license gives you no assurance of permission. Exclude those records unless you have confirmed your rights. The license page lists each source's terms.",
   },
   {
     id: "share-alike-display",

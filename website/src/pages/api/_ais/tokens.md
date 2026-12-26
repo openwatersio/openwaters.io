@@ -4,7 +4,7 @@ You can read without a token. See [Limits](#limits) for anonymous access and the
 
 **Get a token.** Create a personal token [in your account](/account/ais/tokens), or via the API with [`POST /v1/keys`](#post-v1-keys). The request must be signed with your device key, an Ed25519 or ML-DSA-44 key, and unsigned requests are refused. A token never expires unless the request asks for a `ttl`. See [Limits](#limits) for what a personal token allows.
 
-**Keep a token to one person and one product.** Do not share one token among separate people or separate products to get around a limit. The [terms of use](/terms/#your-account-and-api-credentials) forbid it. An app that installs on many devices can register a personal token for each install. See [per-install tokens](/ais/build/#can-each-install-have-its-own-ais-token).
+**Keep a token to one person and one product.** Do not share one token among separate people or separate products to get around a limit. The [terms of use](/terms/#your-account-and-api-credentials) forbid it. A non-commercial app that installs on many devices can register a personal token for each install. See [per-install tokens](/ais/build/#can-each-install-have-its-own-ais-token).
 
 **Claim UDP credit.** You can [link a UDP station to your account](/ais/contribute/#udp-credit). Without an account, the `bind_ip` option of [`POST /v1/keys`](#post-v1-keys) attaches the credit of the UDP station at your public address to a personal token. The personal token can still be used from another network. An explicit `cidr` restriction on an operator-issued token limits where that token can be used.
 

@@ -37,17 +37,18 @@ import AisNav from "../../../components/ais/AisNav.astro";
         <a href="/api/ais/#get-v1-coverage-tiles-json">
           <code>/v1/coverage/tiles.json</code>
         </a>
-        . Each cell records how many of the last 7 complete UTC days it was
-        heard, how many stations or feeds heard it, and which ones. A cell heard
-        by only one station or feed is fragile. A cell with no feature has no
-        recorded reception in that window, which ends yesterday, so a receiver
-        that started today does not show yet. The response’s <code>window</code>{" "}
-        gives the days covered.{" "}
+        . Check <code>window.from</code>, <code>window.to</code> and{" "}
+        <code>window.days</code>. The map aims to cover the last seven complete
+        UTC days, but can lag or have missing days. Each cell shows how many
+        days had receptions and which stations or feeds heard them. A cell heard
+        by only one station or feed is fragile. An empty cell means no mapped
+        positions for the days included. Reports without coordinates do not
+        appear. Missing days are unknown. Today’s receptions are not included.{" "}
         <a href="/api/ais/#get-v1-stations">
           <code>/v1/stations</code>
         </a>{" "}
-        shows what each station heard in the last day, and each vessel’s{" "}
-        <code>source</code> says who supplied its last report.{" "}
+        shows what each volunteer station heard in the last day, and each
+        vessel’s <code>source</code> says who supplied its last report.{" "}
         <a href="/api/ais/#get-v1-stats">
           <code>/v1/stats</code>
         </a>{" "}
@@ -73,7 +74,7 @@ import AisNav from "../../../components/ais/AisNav.astro";
         <code>q</code> without contributor or partner access searches MMSIs, not
         IMO numbers. An area search returns vessels heard in the last 30
         minutes, plus stationary vessels last heard up to 7 days ago. A moving
-        vessel last heard earlier than that is left out of an area, but a
+        vessel last heard more than 30 minutes ago is left out of an area, but a
         request that names its MMSI returns its last known position.{" "}
         <code>max_age</code>, <code>max_age_moving</code>, <code>kind</code>,{" "}
         <code>class</code>, <code>type</code> and <code>min_sog</code> change or

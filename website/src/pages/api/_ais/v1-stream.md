@@ -64,7 +64,7 @@ At most 1,000 sentences per frame and 6,000 per minute per key. Set `replay: tru
 
 #### `welcome`
 
-The first frame on every connection, with the limits in effect, so you can size boxes and pace reconnects without discovering limits by error.
+The first frame on a WebSocket connection reports the token’s own `limits`. When several allowances are available, `allowances` lists them separately. Look for `allowance: "plan"` for paid access. The server chooses an allowance for each subscription, which may use a contributor or personal allowance instead.
 
 ```json
 {
@@ -90,7 +90,7 @@ The first frame on every connection, with the limits in effect, so you can size 
 
 #### `event`
 
-One per decoded message, deduplicated across every receiver that heard it.
+One per decoded message, after duplicate detection across receivers.
 
 ```json
 {
@@ -138,7 +138,7 @@ One per decoded message, deduplicated across every receiver that heard it.
 - **Missing names and particulars.** Position messages and static messages arrive separately. The network can hear positions before it hears a name, destination, or call sign. In vessel snapshots, fields that are unknown or that AIS marks unavailable are omitted. Leave them blank or show “Unknown”. Keep the MMSI as the identifier. For registered details, the vessel detail response reports field provenance separately from what the vessel broadcasts.
 - **Navigation status.** This is the status the vessel reports, and crew can set it manually. An “at anchor” value can be stale or disagree with the observed motion. Check the report age and recent speed or positions before using it in an alert.
 - **Position freshness.** Use `time` from position-report events. It uses the source timestamp if it is within 30 seconds of receipt and the network receive time otherwise. On REST vessel snapshots, use `seen` to show how old the last known position is. Static messages can carry forward coordinates. Keep a separate position timestamp and update it only from newer position reports.
-- **Sources that report at different rates.** A receiver or feed that passes each message on as it is received delivers every transmission it hears. An aggregator such as AISHub delivers a snapshot at intervals instead, and its positions are already old when they arrive, so a vessel heard only through it updates less often than one a receiver hears directly. When two sources carry the same transmission within 10 seconds, the stream sends one event and counts the other copy. Read `source` and `station` on each event to see which source supplied a position, and `/v1/stats` or the [network page](/ais/network) for each source's current delay.
+- **Sources that report at different rates.** A receiver or feed that passes each message on as it is received delivers every transmission it hears. An aggregator such as AISHub delivers a snapshot at intervals instead, and its positions are already old when they arrive, so a vessel heard only through it updates less often than one a receiver hears directly. When two receivers report the same payload on the same channel with timestamps less than 10 seconds apart, the stream sends one event and counts the other copy. Read `source` and `station` on each event to see which source supplied a position, and `/v1/stats` or the [network page](/ais/network) for each source's current delay.
 - **Position jumps.** The live stream can include bad fixes or timestamp errors. Flag improbable jumps in your app and keep the original timestamp and source for troubleshooting. The HTTP track response already omits positions that imply impossible speeds. A jump in the live data alone cannot establish why it happened.
 
 #### `ack`

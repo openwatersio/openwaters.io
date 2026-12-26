@@ -84,7 +84,7 @@ const faq = [
   },
   {
     q: "What do I get for feeding?",
-    a: "The contributor tier, which turns on by itself once your station has delivered 1,000 messages the network had not already heard in 24 hours. That is five concurrent streams, 200 messages a second, any area, and the raw NMEA feed this page is built around. There is no application and nobody to email. Stop feeding and it lapses after a day; start again and it comes back.",
+    a: "The contributor tier, which turns on by itself once your station has delivered 1,000 messages the network had not already heard during the current UTC hour and the previous 23 hours. That is five concurrent streams, 200 messages a second, any area, and the raw NMEA feed this page is built around. There is no application and nobody to email. Access lapses below the threshold and returns when you qualify again.",
   },
   {
     q: "Which output should I use?",
@@ -112,7 +112,7 @@ const faq = [
   },
   {
     q: "How do I tell that my receiver has stopped?",
-    a: "Your station’s page in your account shows Receiving while the network heard it within the last five minutes, and otherwise when it was last heard. A quiet stretch of water looks the same as a failed receiver, so check AIS-catcher’s own dashboard too.",
+    a: "Your station’s page in your account shows Receiving when the last message arrived less than five minutes ago. Otherwise check the last-heard time, if available. A quiet stretch of water looks the same as a failed receiver, so check AIS-catcher’s own dashboard too.",
   },
   {
     q: "Can I keep feeding AISHub, MarineTraffic, or aiscatcher.org?",
@@ -371,7 +371,7 @@ const faqSchema = {
         Terminal 2: send the network feed to that viewer.
       </p>
       <CodeBlock
-        code="websocat -t 'wss://ais.openwaters.io/v1/nmea?key=<token>&bbox=48,-126,51,-122' udp:127.0.0.1:10110"
+        code="websocat -t --ua 'nmea-bridge/1.0 (you@example.org)' 'wss://ais.openwaters.io/v1/nmea?key=<token>&bbox=48,-126,51,-122' udp:127.0.0.1:10110"
         token
         class="mb-6"
       />
@@ -478,20 +478,22 @@ const faqSchema = {
         </p>
         <p>
           <strong>Is it still receiving?</strong> Your station’s page in your
-          account shows a dot: Receiving while the network heard the station in
-          the last five minutes, otherwise Not receiving with the time it was
-          last heard. The page updates when your receiver next hears a vessel,
-          so a quiet stretch of water looks the same as a failed receiver. The
-          public <a href={`${API}#get-v1-stations`}>stations list</a> gives each
+          account shows Receiving when the last message arrived less than five
+          minutes ago. A station that has never reported or whose status is
+          unavailable has no last-heard time. The page updates when your
+          receiver next hears a vessel, so a quiet stretch of water looks the
+          same as a failed receiver. The public{" "}
+          <a href={`${API}#get-v1-stations`}>stations list</a> gives each
           station’s <code>last_age_s</code> (seconds since its last message) and{" "}
           <code>uptime_7d</code> (the share of the last seven days’ hours with a
           reception).
         </p>
         <p>
-          For a check from your own machine, start AIS-catcher’s web viewer with{" "}
-          <code>-N 8100 prome on</code> and read <code>/metrics</code>. From
-          v0.71 it has a row per input: <code>ais_input_up</code> is 1 while the
-          input streams, and{" "}
+          For a check from your own machine, add <code>-N 8101 prome on</code>{" "}
+          to your existing receiver command and read{" "}
+          <code>http://localhost:8101/metrics</code>. Port 8100 above monitors
+          the network viewer. From v0.71 it has a row per input:{" "}
+          <code>ais_input_up</code> is 1 while the input streams, and{" "}
           <code>ais_input_last_message_timestamp_seconds</code> is when it last
           decoded a message. See{" "}
           <a
@@ -524,9 +526,10 @@ const faqSchema = {
           enable it without adding a second copy of the same output.
         </p>
         <p>
-          docker-shipfeeder makes its own station and keeps its token in{" "}
-          <code>/data/openwater-creds</code>, so it is not in your account until
-          you claim it. To manage it from your account, open{" "}
+          Without an explicit station token, docker-shipfeeder makes its own
+          station and keeps its token in <code>/data/openwater-creds</code>, so
+          it is not in your account until you claim it. To manage it from your
+          account, open{" "}
           <a href="/account/ais/stations/claim">Claim a station</a> and paste
           the value after <code>token=</code> in that file. Never paste or share
           the <code>key=</code> line. You can do this from any network. Only

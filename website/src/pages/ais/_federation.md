@@ -10,9 +10,9 @@ Today the network is one hub, Open Waters, and its address is compiled into aisc
 
 ## How do I get unrestricted peer access?
 
-Before Open Waters lists your node and grants unrestricted peer access, you must accept the federation terms in writing. Email [hello@openwaters.io](mailto:hello@openwaters.io) with your node's account, which the server logs at startup, and include this statement:
+Before Open Waters lists your node and grants unrestricted peer access, you must agree in writing to the statement below. It sets out the terms for listing your node. Email [hello@openwaters.io](mailto:hello@openwaters.io) with your node's account, which the server logs at startup, and include this statement:
 
-> I accept the Open Waters federation terms for this node. I confirm that each participating station operator has accepted the [Open Waters contributor agreement](/ais/contributor-agreement/). I will share only those stations' own over-the-air receptions under CC0. I will follow the [data terms](/ais/faq/license/), including ODbL share-alike for the volunteer database and the terms of each third-party feed.
+> I agree to these terms for my node. Each participating station operator has accepted the [Open Waters contributor agreement](https://openwaters.io/ais/contributor-agreement/). I will add stations only after their operators accept it. I will share only those stations' own over-the-air receptions under CC0. I will follow the [data terms](https://openwaters.io/ais/faq/license/), including ODbL share-alike for the volunteer database and the terms of each third-party feed.
 
 ## Can our network join if we use a different license?
 
@@ -20,13 +20,13 @@ Yes, if the stations you connect share their own receptions under the [Open Wate
 
 A permanent license for your company to use a station's data gives the public no such rights on its own. If only your members can use the data, or if the terms prohibit commercial use or redistribution, we can't accept that feed.
 
-Stations can contribute to both networks. Ask participating station operators to accept the agreement. Send only their own over-the-air receptions through your node. Keep other stations on a separate server or have participating stations [feed Open Waters directly](/ais/contribute/). A stock aiscast node publishes all its volunteer stations automatically. The hub can't check what each operator agreed to.
+Stations can contribute to both networks. Ask participating station operators to accept the agreement. Send only their own over-the-air receptions through your node. Keep other stations on a separate server or have participating stations [feed Open Waters directly](/ais/contribute/). A stock aiscast node automatically forwards eligible traffic from every volunteer station. Before connecting, restrict UDP input to participating receivers and keep unverified senders off the node. The hub can't check what each operator agreed to.
 
 ## What does share-alike cover?
 
 Share-alike applies to the combined volunteer database. It doesn't require anyone who uses a single CC0 reception to send data back.
 
-If you redistribute the volunteer database or a substantial part of it, keep the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and its notices with it. If you combine it with your own records to make a derivative database and use it publicly, even through a map, you must offer that database under the ODbL or a compatible license and make the database or your changes available in machine-readable form. See the [data terms](/ais/faq/license/) for credits and examples.
+If you redistribute the volunteer database or a substantial part of it, keep the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and its notices with it. If you publicly use a derivative database, even through a map, you must offer that database under the ODbL or a compatible license and make the database or your changes available in machine-readable form. See the [data terms](/ais/faq/license/) for credits and examples.
 
 ## Is a node's traffic thinned?
 
@@ -56,13 +56,13 @@ Commercial use of the hosted service is separate from the license on the data. [
 
 ## Is there an evaluation license for a platform that wants to test incremental coverage?
 
-The published terms do not include an evaluation license. Personal access is for non-commercial use, and commercial access is through a paid plan or a qualifying receiver contribution. Fleet, Region, and World start with a trial at the plan's full limits, and a Custom plan has negotiated limits; [the pricing page](/ais/pricing/) has both. For anything else, including what you want to evaluate, write to [hello@openwaters.io](mailto:hello@openwaters.io).
+The published terms do not include an evaluation license. A [product in development](/terms/commercial-use/) counts as non-commercial until it earns revenue. Personal access is for non-commercial use, and commercial access is through a paid plan or a qualifying receiver contribution. Fleet, Region, and World start with a trial at the plan's full limits, and a Custom plan has negotiated limits; [the pricing page](/ais/pricing/) has both. For anything else, including what you want to evaluate, write to [hello@openwaters.io](mailto:hello@openwaters.io).
 
 ## May I run my own aiscast server?
 
 The aiscast server and viewer are licensed under [AGPL-3.0](https://github.com/openwatersio/aiscast/blob/main/LICENSE). The Signal K plugin is [MIT](https://github.com/openwatersio/aiscast/blob/main/signalk-plugin/LICENSE).
 
-The license says you may run covered works that you do not convey without conditions, as long as your license stays in force. Section 13 adds that if you modify the program, your modified version must offer every user who interacts with it remotely over a network the chance to receive the Corresponding Source of your version. This page does not interpret the license beyond its text. Read [the license](https://github.com/openwatersio/aiscast/blob/main/LICENSE) for your case.
+The license says you may run covered works that you do not convey without conditions, as long as your license stays in force. Section 13 adds that if you modify the program, your modified version must prominently offer everyone who interacts with it remotely over a network access to its Corresponding Source from a network server at no charge using a standard method for copying software. This page does not interpret the license beyond its text. Read [the license](https://github.com/openwatersio/aiscast/blob/main/LICENSE) for your case.
 
 The software license does not cover the data. Data keeps the terms of its source, and the [data terms](/ais/faq/license/) list them.
 
