@@ -6,7 +6,13 @@ How the peer shows the receivers behind a node depends on whether the peer's ope
 
 Data travels one hop. A node never publishes what it got from a peer, so nothing loops, and every node connected to a peer still sees the other nodes' receivers because the peer serves them to all its clients.
 
-Today the network is one hub, Open Waters, and its address is compiled into aiscast. To be listed by Open Waters, write to [hello@openwaters.io](mailto:hello@openwaters.io) with the node's account, which the server logs at start. The [federation protocol](https://github.com/openwatersio/aiscast/blob/main/docs/federation.md) covers keys, tokens, subscribing and publishing for anyone writing a node of their own.
+Today the network is one hub, Open Waters, and its address is compiled into aiscast. The [federation protocol](https://github.com/openwatersio/aiscast/blob/main/docs/federation.md) covers keys, tokens, subscribing and publishing for anyone writing a node of their own.
+
+## How do I get unrestricted peer access?
+
+Before Open Waters lists your node and grants unrestricted peer access, you must accept the federation terms in writing. Email [hello@openwaters.io](mailto:hello@openwaters.io) with your node's account, which the server logs at startup, and include this statement:
+
+> I accept the Open Waters federation terms for this node. I confirm that each participating station operator has accepted the [Open Waters contributor agreement](/ais/contributor-agreement/). I will share only those stations' own over-the-air receptions under CC0. I will follow the [data terms](/ais/faq/license/), including ODbL share-alike for the volunteer database and the terms of each third-party feed.
 
 ## Can our network join if we use a different license?
 
