@@ -575,9 +575,8 @@ describe('chart datum', () => {
       createHash('sha256').update([dependencies['@slackwater/engine'], ...fields].join('\n')).digest('hex').slice(0, 16),
       'The merged Canadian tide ports changed: re-run `node tools/measure-chs-seam.mjs`. If the numbers moved, ' +
         'update the SEAM_* constants and their comments in src/lib/readings.ts, the ease wording in ' +
-        "src/lib/copy.ts's refinedCredit, the seam sentence in src/content/privacy.md, and the Station strips " +
-        'section of CONTRIBUTING.md. Then update this fingerprint.',
-    ).toBe('3996c184f655c4f6')
+        "src/lib/copy.ts's refinedCredit. Then update this fingerprint.",
+    ).toBe('af8f8f90f968494c')
   })
 
   it('puts Seattle low water above the datum a chart would quote', () => {
