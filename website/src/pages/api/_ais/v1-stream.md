@@ -18,7 +18,7 @@ Subscriptions have no source selector apart from `own`. To restrict what your ap
 
 Add `snapshot: true` to start with the last known state of every vessel that already matches: positions held up to 30 minutes, plus a static message when a name or ship type is known. Replayed frames keep their original `time` and do not count against your rate. Live events interleave with the replay, so a vessel can appear in both, but nothing falls in the gap. When the original message is no longer held, the frame is rebuilt from the vessel cache and marked `synthesized: true` with no `nmea` and no `id`.
 
-Add `own: false` to leave out the data your token published. The stream then skips events whose `source` is `station:<sub>` or `peer:<sub>`, where `<sub>` is the `sub` from your `welcome` frame. This applies to the live stream and to the `snapshot`. Without `own`, or with `own: true`, you get your own events like any others, so a feeder can watch its own coverage on the token it feeds with.
+Add `own: false` to leave out the data your token published. The stream then skips events whose `source` is `station:<sub>` or `peer:<sub>`, where `<sub>` is the `sub` from your `welcome` frame. This applies to the live stream and to the `snapshot`, but not to [test reports](#test-your-publisher). Without `own`, or with `own: true`, you get your own events like any others, so a feeder can watch its own coverage on the token it feeds with.
 
 ```json
 { "type": "subscribe", "bbox": [[41.2, -71.2, 42.0, -70.0]], "own": false }
@@ -59,6 +59,19 @@ Send what your receiver hears on the same socket. Needs a token. Each frame is a
 ```
 
 At most 1,000 sentences per frame and 6,000 per minute per key. Set `replay: true` when sending an offline backlog: sentences whose TAG `c:` time is more than 60 s old are archived and credited but not emitted live. Publishing is acceptance of the [contributor agreement](/ais/contributor-agreement/), which is part of the terms of use linked from `welcome.terms`.
+
+##### Test your publisher
+
+To test publishing, send reports with MMSI `980070007`. Only connections using your account's tokens receive them, on `/v1/stream` and `/v1/nmea`. They never appear on the public map, in vessel history, or in anyone else's stream, and they don't count toward contributor access. The raw archive keeps them with everything else you send. This is the only MMSI the [contributor agreement](/ais/contributor-agreement/) allows for made-up reports. If your token isn't linked to an account, only connections using that token receive them.
+
+```json
+{"type": "subscribe", "mmsi": [980070007]}
+{"type": "publish", "nmea": ["!AIVDO,1,1,,A,1>VbfMh00jJtG70Ggkv3Q2lt0000,0*3D"]}
+```
+
+Subscribe first. Each test report then arrives as an `event`, within your stream's `rate`, even when you repeat the same sentence or set `own: false`. You can publish on one connection and watch on another: send over this socket, MQTT, `POST /v1/receive`, or the UDP port your station gets from `POST /v1/udp-port`. Reports sent to the shared UDP port `10110` carry no token, so they don't come back. Reading them on `/v1/nmea` needs [contributor access or above](#limits), so start with `/v1/stream`.
+
+Don't test with placeholders such as `123456789` or `111111111`, which are dropped, or with a made-up MMSI, which appears on the map as a real vessel.
 
 ### Messages you receive
 
