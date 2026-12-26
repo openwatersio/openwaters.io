@@ -16,6 +16,7 @@ import {
 } from "../../utils/openapi";
 
 import { Content as Tokens } from "./_ais/tokens.md";
+import { Content as Identifiers } from "./_ais/identifiers.md";
 import { Content as Eni } from "./_ais/eni.md";
 import { Content as TrackAvailability } from "./_ais/track-availability.md";
 import { Content as V0Stream } from "./_ais/v0-stream.md";
@@ -113,7 +114,11 @@ const groups: {
       },
     ],
   },
-  { slug: "vessels", text: "Vessels", intros: [Eni, TrackAvailability] },
+  {
+    slug: "vessels",
+    text: "Vessels",
+    intros: [Identifiers, Eni, TrackAvailability],
+  },
   { slug: "stations", text: "Stations" },
   {
     slug: "ai-assistants",

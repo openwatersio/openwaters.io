@@ -18,7 +18,7 @@ Anonymous and Personal access are free for non-commercial use. [Get a free perso
 
 The vessel cap also bounds a list on [`/v1/vessels`](#get-v1-vessels) and the MCP `get_vessels` tool, where each MMSI, IMO number, or [ENI](#inland-vessels-by-eni) counts once. Every tier sees the IMO number and ENI in the vessels it gets back.
 
-Paid plans use partner tokens. Fleet follows specific vessels by MMSI or IMO. Region and World also support area subscriptions. See the [pricing page](/ais/pricing/#plans) for each plan’s stream, area, and vessel-list limits. The `welcome` frame reports the limits on your token.
+Paid plans use partner tokens. Fleet follows specific vessels by MMSI or IMO. Region and World also support area subscriptions. See the [pricing page](/ais/pricing/#plans) for each plan’s stream, area, and vessel-list limits. Paid plans have no messages-per-second limit. The disconnect for a client that falls behind, listed below, still applies. The `welcome` frame reports the limits on your token.
 
 - 32 concurrent streams per network address across all tokens.
 - 20 stream connects per minute per token, and 10 per minute per address without a token. [`/v0/stream`](#stream-v0) counts 20 per address, because its token arrives after the connection opens. A working client connects once and waits between reconnects.

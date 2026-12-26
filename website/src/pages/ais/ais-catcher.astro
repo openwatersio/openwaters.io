@@ -95,6 +95,26 @@ const faq = [
     a: "Check that you read from the same public IPv4 address or IPv6 /64 as the receiver and that the feed has reached the threshold. To read from another network, link the station to your account by the address it sends from, and link it again if the address changes. A station sending its own position via UDP (!AIVDO) should use authenticated MQTT or HTTP to earn the tier.",
   },
   {
+    q: "Which version of AIS-catcher do I need?",
+    a: "Use a current release. The MQTT output over WebSocket, wssmqtt://, first appears in AIS-catcher’s source at v0.63, and we have not tested builds that old. Both wssmqtt:// and an https:// output need a build with OpenSSL: AIS-catcher refuses wssmqtt:// without it, and its documentation says posting to an https:// server needs it. If your build refuses either output, update AIS-catcher, or send over plain UDP.",
+  },
+  {
+    q: "Does my station ID change if I move the receiver or my address changes?",
+    a: "A station that sends with a token keeps its ID. The ID comes from the token’s key, so a new computer, a new network or a new address does not change it. An anonymous UDP station is named by a hash of the address it sends from and keeps that name only while the address stays the same. Two cases differ: a UDP station that sends its own position is named by that vessel’s MMSI, and a receiver with a UDP port of its own is filed under its token’s station from any address. Receivers behind one public address share one UDP station. To keep several receivers apart, give each its own station and token.",
+  },
+  {
+    q: "I feed by UDP today. What changes if I move to MQTT?",
+    a: "Coming from the shared UDP port, the MQTT station is a new station named by your token, and the history under the old UDP ID does not move. A receiver that already sends to a UDP port of its own keeps its station when it moves to MQTT with the same token. Add the Open Waters MQTT output, then remove the UDP output so each message is sent once.",
+  },
+  {
+    q: "My SDR is not in the setup wizard. Can I still use it?",
+    a: "Probably. AIS-catcher’s documentation says to choose the Device Type yourself for a receiver the wizard does not list, and it supports AirSpy, SDRplay, HackRF and others besides RTL-SDR. See its page on connecting receivers. It documents Docker installs with USB passthrough. We have no tested guide for virtual machines.",
+  },
+  {
+    q: "How do I tell that my receiver has stopped?",
+    a: "Your station’s page in your account shows Receiving while the network heard it within the last five minutes, and otherwise when it was last heard. A quiet stretch of water looks the same as a failed receiver, so check AIS-catcher’s own dashboard too.",
+  },
+  {
     q: "Can I keep feeding AISHub, MarineTraffic, or aiscatcher.org?",
     a: "Yes, and please do. AIS-catcher fans out to as many destinations as you give it, and Open Waters AIS never asks a station to stop feeding anywhere else. Adding this is one more output, not a switch.",
   },
@@ -456,6 +476,31 @@ const faqSchema = {
           already are. Heard-first tells you to point them at the gaps, which is
           the actual problem. Naming your station is optional and free.
         </p>
+        <p>
+          <strong>Is it still receiving?</strong> Your station’s page in your
+          account shows a dot: Receiving while the network heard the station in
+          the last five minutes, otherwise Not receiving with the time it was
+          last heard. The page updates when your receiver next hears a vessel,
+          so a quiet stretch of water looks the same as a failed receiver. The
+          public <a href={`${API}#get-v1-stations`}>stations list</a> gives each
+          station’s <code>last_age_s</code> (seconds since its last message) and{" "}
+          <code>uptime_7d</code> (the share of the last seven days’ hours with a
+          reception).
+        </p>
+        <p>
+          For a check from your own machine, start AIS-catcher’s web viewer with{" "}
+          <code>-N 8100 prome on</code> and read <code>/metrics</code>. From
+          v0.71 it has a row per input: <code>ais_input_up</code> is 1 while the
+          input streams, and{" "}
+          <code>ais_input_last_message_timestamp_seconds</code> is when it last
+          decoded a message. See{" "}
+          <a
+            href={`${AISCATCHER_DOCS}/configuration/output/web-viewer/#sending-data-to-prometheus-for-use-in-grafana-dashboards`}
+          >
+            AIS-catcher’s Prometheus documentation
+          </a>
+          .
+        </p>
         <p class="text-sm">
           <a href={MAP} class="text-accent hover:text-accent-hover">
             Open Vessels
@@ -477,6 +522,25 @@ const faqSchema = {
           supports the Open Waters feed directly. Follow the{" "}
           <a href="/ais/contribute/#docker">shipfeeder setup instructions</a> to
           enable it without adding a second copy of the same output.
+        </p>
+        <p>
+          docker-shipfeeder makes its own station and keeps its token in{" "}
+          <code>/data/openwater-creds</code>, so it is not in your account until
+          you claim it. To manage it from your account, open{" "}
+          <a href="/account/ais/stations/claim">Claim a station</a> and paste
+          the value after <code>token=</code> in that file. Never paste or share
+          the <code>key=</code> line. You can do this from any network. Only
+          linking an anonymous UDP station by its address has to happen on the
+          receiver’s network.
+        </p>
+        <p>
+          The same fan-out sends your NMEA to a server of your own. AIS-catcher
+          has UDP, TCP and MQTT outputs that take any address you give them (see{" "}
+          <a href={`${AISCATCHER_DOCS}/configuration/output/overview/`}>
+            its output options
+          </a>
+          ). Keep network traffic you read from Open Waters AIS out of those
+          outputs, as above.
         </p>
       </div>
 

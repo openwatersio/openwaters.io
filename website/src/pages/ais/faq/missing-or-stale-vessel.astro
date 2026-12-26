@@ -32,6 +32,28 @@ import AisNav from "../../../components/ais/AisNav.astro";
         vessel sailing offshore can leave coverage while traffic near port
         continues to update.
       </p>
+      <p>
+        To see how well an area is heard, read the coverage tiles at{" "}
+        <a href="/api/ais/#get-v1-coverage-tiles-json">
+          <code>/v1/coverage/tiles.json</code>
+        </a>
+        . Each cell records how many of the last 7 complete UTC days it was
+        heard, how many stations or feeds heard it, and which ones. A cell heard
+        by only one station or feed is fragile. A cell with no feature has no
+        recorded reception in that window, which ends yesterday, so a receiver
+        that started today does not show yet. The response’s <code>window</code>{" "}
+        gives the days covered.{" "}
+        <a href="/api/ais/#get-v1-stations">
+          <code>/v1/stations</code>
+        </a>{" "}
+        shows what each station heard in the last day, and each vessel’s{" "}
+        <code>source</code> says who supplied its last report.{" "}
+        <a href="/api/ais/#get-v1-stats">
+          <code>/v1/stats</code>
+        </a>{" "}
+        gives each source’s last report age for the whole network, not for one
+        area.
+      </p>
       <h2>3. Check the source’s delay</h2>
       <p>
         On the network page, find the source named in the vessel report.{" "}
@@ -40,7 +62,26 @@ import AisNav from "../../../components/ais/AisNav.astro";
         be active and still deliver older positions. If several nearby vessels
         from the same source stopped updating together, check that feed first.
       </p>
-      <h2>4. Check what your client requested</h2>
+      <h2>4. Rule out a limit or a filter</h2>
+      <p>
+        Some limits refuse a request with an error that names the limit, such as
+        an area or vessel list over your tier’s cap, or a request past a rate
+        limit. Others answer without an error. A stream past its
+        messages-per-second limit thins events and stays up. An area or search
+        answer past its result cap is cut short and sets <code>truncated</code>,
+        so narrow or split the request when you see it. A bare seven-digit{" "}
+        <code>q</code> without contributor or partner access searches MMSIs, not
+        IMO numbers. An area search returns vessels heard in the last 30
+        minutes, plus stationary vessels last heard up to 7 days ago. A moving
+        vessel last heard earlier than that is left out of an area, but a
+        request that names its MMSI returns its last known position.{" "}
+        <code>max_age</code>, <code>max_age_moving</code>, <code>kind</code>,{" "}
+        <code>class</code>, <code>type</code> and <code>min_sog</code> change or
+        narrow the answer further. See <a href="/api/ais/#limits">Limits</a>. If
+        the vessel is in vessel search and not in your area, widen the filters
+        before concluding the network did not hear it.
+      </p>
+      <h2>5. Check what your client requested</h2>
       <p>
         If vessel search shows a recent report that your app missed, check the
         MMSI and the bounds of your area subscription. When comparing another

@@ -98,6 +98,8 @@ One per decoded message, deduplicated across every receiver that heard it.
   "id": "15f3d25469c1de49dbcb36baea34eed6",
   "time": "2026-08-20T15:25:54.342871Z",
   "source": "kystverket",
+  "license": "NLOD-2.0",
+  "attribution": "Open Waters AIS (https://openwaters.io/ais/). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Coastal Administration.",
   "station": "kystverket/2573010",
   "channel": "A",
   "nmea": [
@@ -125,6 +127,8 @@ One per decoded message, deduplicated across every receiver that heard it.
 - `time` is when the message was transmitted: the source's timestamp when it is within 30 s of our receive time, else our receive time.
 - `id` identifies the content, not the event. A static message rebroadcast unchanged every few minutes shares one `id`, so key events on `(id, time)`. Deduplicating on `id` alone drops the rebroadcasts.
 - `source` and `station` say where it was heard: an open feed (`kystverket`, `barentswatch`, `digitraffic`, `aishub`, `aisstream`), an authenticated station (`station:<sub>`, whatever transport it fed over), a volunteer UDP receiver (`udp:<hash>`, or `mmsi:<n>` once it has sent its own position), or volunteer UDP receivers relayed by another AIS server on the network (`peer:<sub>`). `channel` is `A` or `B`, or empty when the source was not NMEA.
+- `license` is the license tag of the event's source, such as `NLOD-2.0`, `CC-BY-4.0` or `CC0-1.0` (a volunteer reception), and `unspecified` when none is known. `attribution` is the credit line to display for that event's source, and it always opens with the Open Waters AIS credit. Each source's terms are in [licenses and attribution](/ais/faq/license/). To restrict an app to some sources, see [choose which data sources your app shows](/ais/build/#filter-sources).
+- The kind of a source is the part of `source` before the first colon: `station` for every authenticated station, `udp` and `mmsi` for unauthenticated senders, `peer` for a relayed server, and the feed's own name for an open feed. Vessel tiles carry the kind alone.
 - A `peer:<sub>` event's `station` is either the UDP sender the server relayed, `peer:<sub>/udp:<hash>` or `peer:<sub>/mmsi:<n>`, or just `peer:<sub>` when the network files all of that server's UDP senders as one station. These events are CC0 like other volunteer data. Treat them as low trust, like a `udp:` source, since no token vouches for the receiver behind them. Stations that feed that server with a token keep the source `station:<sub>`. Their `station` is `station:<sub>` or `station:<sub>/<receiver>`, such as `station:<sub>/station:<id>`. Don't assume either kind of `station` has a suffix.
 - `nmea` holds the sentences as received, or a re-encoded `!AIVDM` when the source was JSON rather than NMEA.
 - `synthesized` is `true` for anything not heard over VHF: a message rebuilt from a JSON source, a vessel's own GPS report, or a snapshot reconstruction. Skip these if you only want receptions.
@@ -134,6 +138,7 @@ One per decoded message, deduplicated across every receiver that heard it.
 - **Missing names and particulars.** Position messages and static messages arrive separately. The network can hear positions before it hears a name, destination, or call sign. In vessel snapshots, fields that are unknown or that AIS marks unavailable are omitted. Leave them blank or show “Unknown”. Keep the MMSI as the identifier. For registered details, the vessel detail response reports field provenance separately from what the vessel broadcasts.
 - **Navigation status.** This is the status the vessel reports, and crew can set it manually. An “at anchor” value can be stale or disagree with the observed motion. Check the report age and recent speed or positions before using it in an alert.
 - **Position freshness.** Use `time` from position-report events. It uses the source timestamp if it is within 30 seconds of receipt and the network receive time otherwise. On REST vessel snapshots, use `seen` to show how old the last known position is. Static messages can carry forward coordinates. Keep a separate position timestamp and update it only from newer position reports.
+- **Sources that report at different rates.** A receiver or feed that passes each message on as it is received delivers every transmission it hears. An aggregator such as AISHub delivers a snapshot at intervals instead, and its positions are already old when they arrive, so a vessel heard only through it updates less often than one a receiver hears directly. When two sources carry the same transmission within 10 seconds, the stream sends one event and counts the other copy. Read `source` and `station` on each event to see which source supplied a position, and `/v1/stats` or the [network page](/ais/network) for each source's current delay.
 - **Position jumps.** The live stream can include bad fixes or timestamp errors. Flag improbable jumps in your app and keep the original timestamp and source for troubleshooting. The HTTP track response already omits positions that imply impossible speeds. A jump in the live data alone cannot establish why it happened.
 
 #### `ack`

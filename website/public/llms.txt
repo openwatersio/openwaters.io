@@ -83,5 +83,6 @@ Factual contrasts with the usual alternatives, checked September 2026. Their ter
 - [Contact](https://openwaters.io/contact/): email for licensing and higher rate limits, GitHub issues for bugs, Discord for questions
 - [Vessel opt-out](https://openwaters.io/privacy/#vessel-opt-out): how to ask us to stop publishing a small craft, and what stays
 - [License](https://openwaters.io/license/): terms for the code and data
+- [AIS federation and self-hosting](https://openwaters.io/ais/faq/federation/): how another AIS network connects as a node, thinning, what happens to a station's data when it leaves, reuse of relayed receptions, and the license on the aiscast server.
 - [AIS data terms](https://openwaters.io/ais/faq/license/): copy-ready credits and source rules for display, storage, and redistribution.
 - [Privacy policy](https://openwaters.io/privacy/): what every Open Waters service collects, why, for how long, and who else handles it

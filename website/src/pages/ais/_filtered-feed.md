@@ -1,4 +1,4 @@
-Run one [AIS WebSocket](/api/ais/#stream-v1) in your backend and let your web or mobile app fetch `GET /api/vessels` from that backend. This example watches the area around Helsinki and keeps only Fintraffic Digitraffic vessel positions. Check the [source terms](/ais/faq/license/) before changing the allowlist. The stream deduplicates reports across sources, so filtering can reduce coverage.
+Run one [AIS WebSocket](/api/ais/#stream-v1) in your backend and let your web or mobile app fetch `GET /api/vessels` from that backend. This example watches the area around Helsinki and keeps only Fintraffic Digitraffic vessel positions. Check the [source terms](/ais/faq/license/) before changing the allowlist. Each event also carries a `license` tag, which you can filter on in place of `source`. The stream deduplicates reports across sources, so filtering can reduce coverage.
 
 ### Run the backend
 
@@ -21,7 +21,10 @@ const maxAge = 15 * 60 * 1000;
 
 function connect() {
   const socket = new WebSocket("wss://ais.openwaters.io/v1/stream", {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: {
+      "User-Agent": "my-app/1.2 (you@example.org)",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
   });
   socket.on("open", () => {
     socket.send(
@@ -46,7 +49,7 @@ function connect() {
     )
       return;
 
-    const { mmsi, lat, lon, time, source } = event;
+    const { mmsi, lat, lon, time, source, attribution } = event;
     const reportedAt = Date.parse(time);
     if (
       !Number.isInteger(mmsi) ||
@@ -59,7 +62,7 @@ function connect() {
       return;
 
     positions.set(mmsi, {
-      report: { mmsi, lat, lon, time, source },
+      report: { mmsi, lat, lon, time, source, attribution },
       reportedAt,
     });
   });
@@ -110,12 +113,22 @@ Keep `source` with each position for attribution. For this filtered feed, credit
 
 ### Can each install have its own AIS token?
 
-Yes, for **personal access**. An app can generate an Ed25519 key pair on each install and register it with [`POST /v1/keys`](/api/ais/#post-v1-keys). AIS issues a personal token for that key. Sign registration requests with the private key, store the private key and token in the device's secure storage, and reuse them across launches. Personal tokens have no built-in expiry and are subject to [personal-tier limits](/api/ais/#limits).
+Yes, for **personal access**. An app can generate an Ed25519 key pair on each install and register it with [`POST /v1/keys`](/api/ais/#post-v1-keys). AIS issues a personal token for that key. Sign registration requests with the private key, store the private key and token in the device's secure storage, and reuse them across launches. Personal tokens have no built-in expiry and are subject to [personal-tier limits](/api/ais/#limits). Personal access is for non-commercial use, and the [commercial use rules](/terms/commercial-use/) apply to whoever connects to the API, so read them before you issue personal tokens from an app you sell or fund with advertising. Personal tokens come with no guarantee. When bots or heavy use strain the network, we tighten the limits on free access, starting with anonymous access.
 
 Self-serve registration issues personal tokens only. It cannot create a per-install credential with your paid plan's limits or transfer a receiver's contributor access to each install. For a web or mobile app using a shared paid or contributor token, keep that token in your backend's secret storage and authenticate users to your own API. Send the AIS token upstream in the `Authorization: Bearer <token>` header where supported. Keep it out of app bundles, source control, logs, and client-visible URLs.
+
+### Before you ship a mobile app
+
+- **Credentials.** For a non-commercial app, give each install its own personal token as described above. For a commercial app (see the [commercial use rules](/terms/commercial-use/)), keep a paid or contributor token in your backend and never ship it in the app.
+- **User-Agent.** Requests to `ais.openwaters.io` need a `User-Agent` that names your app, its version, and a URL or email address. From February 1, 2027 the host refuses requests without one, and a library's default, such as `okhttp/4.12`, does not count. With a native map, such as MapLibre Native, set it on the map's own network layer, since the map makes its tile requests itself. See the [User-Agent policy](/terms/user-agent/).
+- **Credit.** Keep each report's `source` and `attribution`, and show the credit where [the license page](/ais/faq/license/#where-should-i-put-the-credit) says.
+- **Publishing.** Send data to Open Waters AIS only when the user has agreed. Publishing is acceptance of the [contributor agreement](/ais/contributor-agreement/), and the [terms of use](/terms/) bar sending data you have no right to send.
+- **Navigation.** The [terms of use](/terms/) ask a product built on the service to tell its users that the data adds to official charts, onboard equipment, and a proper lookout, and never replaces them.
 
 ### When to use vessel tiles
 
 Use [vessel tiles](/api/ais/#get-v1-vessels-tiles-json) for a map that loads positions as users pan and zoom. For an anonymous map, point a vector source at `https://ais.openwaters.io/v1/vessels/tiles.json` and render the `vessels` source layer. Refresh the tiles periodically for newer positions and use `age_s` to show how old a report is. Tiles are snapshots and may thin crowded areas at low zoom.
 
-Use the [filtered backend feed](#filter-sources) when your app needs a source allowlist, individual reports for alerts, or control over what each client receives. Vessel tiles carry a `source` property but have no server-side source allowlist. Hiding features in a map style still sends those features to the client. If your use requires a token, avoid putting it in a client-side TileJSON URL. TileJSON forwards its `key` query parameter to every tile URL. Keep the token upstream of your backend and apply your app's access rules before serving data.
+Use the [filtered backend feed](#filter-sources) when your app needs a source allowlist, individual reports for alerts, or control over what each client receives. Vessel tiles carry a `source` property but have no server-side source allowlist or exclusion, and a tile request with a parameter the tiles do not take is refused. The property holds the source kind, the part of `source` before the first colon, such as `kystverket`, `station` or `udp`. Hiding features in a map style still sends those features to the client.
+
+A tile is a Mapbox Vector Tile (spec 2.1), gzip-compressed when the client accepts it, with one point layer named `vessels`, an extent of 4096, and each vessel's MMSI as the feature id. Any decoder that reads that format works, not only MapLibre. [`tiles.json`](/api/ais/#get-v1-vessels-tiles-json) lists the layer's properties. If your use requires a token, avoid putting it in a client-side TileJSON URL. TileJSON forwards its `key` query parameter to every tile URL. Keep the token upstream of your backend and apply your app's access rules before serving data.
