@@ -6,7 +6,7 @@ curl -N 'https://ais.openwaters.io/v1/stream?bbox=41.2,-71.2,42.0,-70.0&mmsi=368
 
 The subscription comes from the query string and is fixed for the life of the connection: `bbox=minLat,minLon,maxLat,maxLon` (repeatable), `mmsi=<mmsi>,<mmsi>,...`, `snapshot=1`, and `key=<token>`. They match the way the WebSocket `subscribe` frame does. A query string that names `eni` is refused with a `400`, since the stream does not follow vessels by [ENI](#inland-vessels-by-eni).
 
-Every frame is one `data:` line holding the same JSON the WebSocket sends, a `welcome` first and then `event` frames. Tell them apart by their `type` field; there is no SSE event name, so `EventSource.onmessage` sees all of them:
+Every frame is one `data:` line holding the same JSON the WebSocket sends, a `welcome` first and then `event` frames, each with its `source`, `license` and `attribution`. Tell them apart by their `type` field; there is no SSE event name, so `EventSource.onmessage` sees all of them:
 
 ```
 data: {"type":"welcome","sub":"anon:203.0.113.4","role":"anonymous","terms":"https://openwaters.io/terms/","limits":{"conns":2,"rate":20,"area":100,"mmsis":10,"publish":false,"connects_per_min":10}}

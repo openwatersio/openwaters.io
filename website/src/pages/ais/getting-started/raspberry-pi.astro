@@ -45,7 +45,18 @@ const piDocs =
               facing the water is a starting point. For an outdoor installation,
               use a weather-rated antenna and follow your site's mounting and
               grounding practices. Give it its own feed line and keep it clear
-              of transmitting antennas.
+              of transmitting antennas. AIS-catcher's documentation explains how{" "}
+              <a
+                href={`${aisCatcherDocs}/ais-basics/#how-far-will-you-receive`}
+              >
+                antenna height sets range
+              </a>{" "}
+              and{" "}
+              <a href={`${aisCatcherDocs}/ais-basics/#antenna-and-cable`}>
+                how much signal common coax loses at 162 MHz
+              </a>
+              , and suggests a Pi beside the antenna with a network cable to the
+              house as a way to avoid a long coax run.
             </li>
             <li>
               <strong class="text-fg-strong">A Pi, case, and storage.</strong> A
@@ -119,12 +130,18 @@ const piDocs =
               </a>{" "}
               for managed mode. From another computer on the same network, open{" "}
               <code>http://aisreceiver.local:8118/</code> (or use the Pi's IP
-              address). Use the installer’s setup code to set an admin password.
-              Select your receiver in the wizard and leave it stopped when
-              saving. If you prefer to keep AIS-catcher’s own community feed
-              off, disable <strong>Community map</strong> under Outputs before
-              starting the receiver. Then start it and check that ships appear
-              on the local map.
+              address). Use the installer’s setup code to set an admin password;
+              AIS-catcher's{" "}
+              <a href={`${aisCatcherDocs}/managed/remote-access/`}>
+                remote access page
+              </a>{" "}
+              covers the password, HTTPS for the dashboard and why it should
+              stay off the public internet. Select your receiver in the wizard
+              and leave it stopped when saving. If you prefer to keep
+              AIS-catcher’s own community feed off, disable{" "}
+              <strong>Community map</strong> under Outputs before starting the
+              receiver. Then start it and check that ships appear on the local
+              map.
             </li>
             <li>
               Follow the{" "}
