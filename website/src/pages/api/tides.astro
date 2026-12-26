@@ -137,8 +137,10 @@ const sections = [
             <code>predictions: false</code> and the reason in{" "}
             <code>unavailable</code>. Its <code>extremes</code> and{" "}
             <code>timeline</code> return HTTP 451, because CHS terms forbid
-            redistributing its predictions. Requests by position use the nearest
-            station that can be predicted.
+            redistributing its predictions. A request by position whose nearest port
+            is one of these uses a station within 2 km of that port that can be
+            predicted. If there is none, it returns 451 too, instead of
+            predictions for a different place.
           </p>
         </div>
       </div>

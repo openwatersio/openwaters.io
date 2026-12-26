@@ -139,13 +139,19 @@ export function turnKind(turn: { high: boolean } | { kind: string }): TurnKind {
 }
 
 /*
- * The latest seam replay ran on 24 December 2026 against DFO's
- * 15-minute and high/low predictions for 7 to 21 December. It covered
+ * The figures below come from a seam replay on 24 December 2026 against
+ * DFO's 15-minute and high/low predictions for 7 to 21 December. It covered
  * 2,985 port-days, with no paired series for Port Saint-François.
  * It measured the height step at both ends of DFO's hours, the time
  * between same-kind turns, and fast-water marks introduced by easing.
  *
- * The December sample covers one spring-neap cycle. Spring river flow
+ * Engine 2.0.0 and database 1.0.6-beta.20261226 were replayed for
+ * 27 December to 10 January, beside the packages the figures came from. On
+ * those days the edge steps moved by less than 0.01 ft and every other
+ * figure was the same. The days themselves were rougher: 23 over the step
+ * limit, at four ports, and 137 without room for the ramp.
+ *
+ * Each sample covers one spring-neap cycle. Spring river flow
  * and perigean springs at other times could change the results.
  * `node tools/measure-chs-seam.mjs` repeats the replay for any window.
  * `catalogue.test.ts` flags changes to the prediction inputs.

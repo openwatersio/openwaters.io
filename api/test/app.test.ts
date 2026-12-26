@@ -50,6 +50,19 @@ test("refuses CHS predictions with 451", async () => {
   assert.equal(current.status, 451);
 });
 
+test("answers a position beside a CHS port only from the same harbor", async () => {
+  const halifax = await get(
+    `/tides/extremes?latitude=44.65&longitude=-63.57&${span}`,
+  );
+  assert.equal(halifax.status, 200);
+  assert.equal(halifax.body.station.name, "Halifax");
+  // Outer Wood Island: the nearest station with predictions is 31 km away.
+  const island = await get(
+    `/tides/extremes?latitude=44.6068&longitude=-66.8182&${span}`,
+  );
+  assert.equal(island.status, 451);
+});
+
 test("predicts current events at a NOAA station", async () => {
   const { status, body } = await get(
     `/currents/stations/noaa/PUG1515/events?${span}`,
