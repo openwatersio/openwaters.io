@@ -26,7 +26,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the repository layout, conventions, a
 
 ## Deployment
 
-Cloudflare Workers Builds creates pull request previews and deploys merges to `main` for the website, API, and gateway. GitHub Actions deploys the station pages from `stations/`. This website does not use versioned releases.
+Cloudflare Workers Builds creates pull request previews and deploys merges to `main` for the website, API, gateway, and the station pages from `stations/`. This website does not use versioned releases.
 
 ## License
 
