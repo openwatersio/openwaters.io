@@ -55,6 +55,19 @@ describe('the first-party analytics routes', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it.each(['pageview', 'engagement'])('verifies station %s paths against the published list', async (n) => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'))
+    const path = '/tides/en/ca/bc/victoria/'
+    for (const suffix of ['', 'secret/']) {
+      await proxyAnalytics(new Request('https://openwaters.io/tides/_app/api/event', {
+        method: 'POST',
+        body: JSON.stringify({ n, d: 'openwaters.io', u: 'https://openwaters.io' + path + suffix + '?key=secret', e: 500, sd: 10 }),
+      }), [...pages, path])
+      const request = fetch.mock.lastCall![0] as Request
+      expect((await request.json() as { u: string }).u).toBe('https://openwaters.io' + (suffix ? '/tides/en/_redacted/' : path))
+    }
+  })
+
   it('leaves other routes alone', () => {
     expect(proxyAnalytics(new Request('https://openwaters.io/tides/en/'), pages)).toBeUndefined()
   })
