@@ -13,16 +13,37 @@ jobs:
   # reviewers rarely read. npm keeps existing resolved URLs when it regenerates,
   # so the diff alone misses a swapped tarball; lockfile-lint catches that.
   lockfile:
+    name: lockfile (${{ matrix.directory }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: .
+          - directory: stations
+            # @cf-wasm/resvg installs an older @resvg/resvg-wasm under this second name.
+            options: --allowed-package-name-aliases @resvg/resvg-wasm-legacy:@resvg/resvg-wasm
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version-file: mise.toml
+          node-version-file: ${{ matrix.directory }}/mise.toml
       - name: Check the lockfile regenerates from package.json
         run: |
           git ls-files --error-unmatch package-lock.json
           npm install --package-lock-only --ignore-scripts
           git diff --exit-code -- package-lock.json
       - name: Check every package resolves from the npm registry
-        run: npx -y lockfile-lint@5.0.1 --path package-lock.json --allowed-hosts npm --validate-https --validate-integrity --validate-package-names
+        run: >-
+          npx -y lockfile-lint@5.0.1 --path package-lock.json --allowed-hosts npm
+          --validate-https --validate-integrity --validate-package-names
+          ${{ matrix.options }}
+      # lockfile-lint skips an allowed alias altogether, wherever it points.
+      - name: Check the allowed alias resolves to its own package
+        if: matrix.directory == 'stations'
+        run: >-
+          jq -e '.packages["node_modules/@resvg/resvg-wasm-legacy"]
+          | .resolved == "https://registry.npmjs.org/@resvg/resvg-wasm/-/resvg-wasm-\(.version).tgz"' package-lock.json

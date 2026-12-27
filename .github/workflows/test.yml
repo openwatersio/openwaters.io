@@ -47,3 +47,31 @@ jobs:
       - run: npm run build -w mcp
       - run: npm test -w mcp
       - run: npm run check:gateway
+
+  # stations/ has its own lockfile and is not a root workspace.
+  stations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: stations
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: stations/mise.toml
+          cache: npm
+          cache-dependency-path: stations/package-lock.json
+      - run: npm ci
+      # The typecheck and some tests read files the build generates.
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      # Compares the website's redirects with the station list built above.
+      - name: Check the station redirects
+        working-directory: .
+        run: |
+          npm ci
+          npm run check:station-redirects -w website
