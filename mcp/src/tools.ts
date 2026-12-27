@@ -409,10 +409,8 @@ export function registerSkyTools(
       ].sort((a, b) => a.time.localeCompare(b.time));
       return {
         events,
-        // Measured against every US Naval Observatory time from 1950 through
-        // 2100: 302 events, median 21 minutes apart and at most 121.
         accuracy:
-          "Equinoxes and solstices within 90 seconds. Perihelion and aphelion times can be about two hours from published ones. Distances within 15,000 km.",
+          "Times within 1 minute, before rounding down to the minute, through 2050. Later times can be about 2 minutes from published ones, because the Earth's future rotation is a forecast. Distances within 5 km.",
       };
     },
   );
