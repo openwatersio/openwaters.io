@@ -495,8 +495,13 @@ docker compose up -d`}
         <p class="text-fg-muted">
           To test publishing, send reports with MMSI <code>980070007</code>.
           Only connections using your account’s tokens receive them, and they
-          never appear on the public map. The API guide has{" "}
-          <a href="/api/ais/#test-your-publisher">an example to send</a>.
+          never appear on the public map. To see them, subscribe to that MMSI on
+          the stream before you send. The API guide has{" "}
+          <a href="/api/ais/#test-your-publisher">
+            an example to send, the reply to expect, and what to check if it
+            doesn’t come back
+          </a>
+          .
         </p>
         <h3 class="mt-10 mb-5 text-xl">Nothing showing up?</h3>
         <ul class="text-fg-muted list-disc space-y-3 pl-5">
