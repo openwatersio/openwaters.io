@@ -59,10 +59,6 @@ type Payload = Record<string, unknown>;
 
 const KIND_ROOT = new RegExp(`^/(tides|currents)/(${LANGS.join("|")})/`);
 
-/**
- * Station pages are grouped by kind, as the website groups `/tides/stations/`:
- * no station is identified. Place and browse pages are listed in `pages`.
- */
 function pageUrl(
   value: string,
   pages: readonly string[],
@@ -126,8 +122,9 @@ function referrer(value: unknown, pages: readonly string[]): string | null {
 export function sanitizePayload(
   payload: Payload,
   pages: readonly string[],
+  canonicalPath?: string,
 ): Payload | null {
-  const url = typeof payload.u === "string" && pageUrl(payload.u, pages, true);
+  const url = typeof payload.u === "string" && pageUrl(payload.u, canonicalPath ? [...pages, canonicalPath] : pages, true);
   if (payload.n !== "pageview" || !url) return null;
   return {
     n: "pageview",
@@ -167,7 +164,12 @@ export function startAnalytics(pages: readonly string[]): void {
       fileDownloads: false,
       formSubmissions: false,
       hashBasedRouting: false,
-      transformRequest: (payload: Payload) => sanitizePayload(payload, pages),
+      transformRequest: (payload: Payload) => {
+        // Read the route's canonical link on each navigation. Only the Worker
+        // needs the full list of published paths to verify the event.
+        const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+        return sanitizePayload(payload, pages, canonical ? new URL(canonical.href).pathname : undefined);
+      },
     };
     const script = document.createElement("script");
     script.src = ANALYTICS_SCRIPT_PATH;

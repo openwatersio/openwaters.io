@@ -23,7 +23,7 @@ import type { Kind } from './src/lib/station'
 const BUILD_NOW = new Date().toISOString()
 const catalogue = loadCatalogue()
 
-const stationPages = catalogue.map((s) => ({ path: s.path }))
+const stationPaths = catalogue.map((s) => s.path)
 // Each kind's index and every country and subdivision under it. Parameterised
 // like the station pages, so listed for the same reason — and derived from the
 // same catalogue the routes read, so the list cannot disagree with what the
@@ -32,14 +32,16 @@ const PLACE_PATHS = (['tide', 'current'] as Kind[]).flatMap((kind) => [
   kindRoot(kind),
   ...placeTree(catalogue.filter((s) => s.kind === kind)).keys(),
 ])
-const placePages = PLACE_PATHS.map((path) => ({ path }))
+const localized = (paths: string[]) => paths.flatMap(path => languagesFor(path).map(lang => localPath(lang, path)))
+const browsePaths = localized(PLACE_PATHS)
+const publicPaths = [...localized(stationPaths), ...browsePaths]
 // A sitemap <lastmod> is only worth anything to a crawler while it is honest.
 // Station pages print the day's predictions, so they really do change with
 // every nightly build. Place pages change when their source does, so they are
 // dated by the last commit to touch that source. The deploy checkout fetches
 // full history for this; a shallow clone would date every page to HEAD.
 const BUILD_DATE = BUILD_NOW.slice(0, 10)
-const STATION_PATHS = new Set(catalogue.map((s) => s.path))
+const STATION_PATHS = new Set(stationPaths)
 validateShortcuts(STATION_PATHS)
 const commitDate = (files: string[]) =>
   execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files], { encoding: 'utf8' }).trim() || BUILD_DATE
@@ -68,7 +70,7 @@ const stationIndex = buildStationIndex(catalogue, stationAttribution)
 validateStationIndex(JSON.parse(stationIndex))
 writePublic(`${APP_BASE.slice(1)}stations.json`, stationIndex)
 writePublic('_headers', buildHeaders())
-writePublic('_redirects', buildRedirects(LANGS, catalogue.map((s) => s.path), PLACE_PATHS))
+writePublic('_redirects', buildRedirects(LANGS, stationPaths, PLACE_PATHS))
 
 // The prerender crawl runs against `wrangler dev`, and wrangler dev watches its
 // assets directory — which is .output/public, the directory the crawl is writing
@@ -108,7 +110,8 @@ export default defineConfig({
   define: {
     __BUILD_NOW__: JSON.stringify(BUILD_NOW),
     // The pages whose paths are reported to analytics as they are; see src/lib/analytics.ts.
-    __ANALYTICS_PAGES__: JSON.stringify(PLACE_PATHS.flatMap(path => languagesFor(path).map(lang => localPath(lang, path)))),
+    __ANALYTICS_PAGES__: JSON.stringify(browsePaths),
+    __PUBLIC_PAGE_PATHS__: JSON.stringify(publicPaths),
     __DATABASE_VERSION__: JSON.stringify(createRequire(import.meta.url)('@slackwater/database/package.json').version),
   },
   plugins: [
@@ -120,7 +123,7 @@ export default defineConfig({
       // with no `pages` field, so nesting it there is silently dropped and the
       // build still reports success while emitting zero station pages.
       // Public paths, language folder included: the routes serve nothing else.
-      pages: [...stationPages, ...placePages].flatMap(({ path }) => languagesFor(path).map(lang => ({ path: localPath(lang, path) }))),
+      pages: publicPaths.map(path => ({ path })),
       // A page's server calls go under /tides/_app/ too. At Start's default, /_serverFn/, they
       // reached the website Worker, which refused them with a 406, and a page whose URL followed
       // the strip to a moment showed an error.

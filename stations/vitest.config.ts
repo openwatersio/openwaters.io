@@ -45,6 +45,7 @@ export default defineConfig({
   define: {
     __BUILD_NOW__: JSON.stringify(new Date().toISOString()),
     __ANALYTICS_PAGES__: JSON.stringify([]),
+    __PUBLIC_PAGE_PATHS__: JSON.stringify([]),
     __DATABASE_VERSION__: JSON.stringify(createRequire(import.meta.url)('@slackwater/database/package.json').version),
   },
   test: {

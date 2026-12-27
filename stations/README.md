@@ -62,7 +62,7 @@ The Worker needs the Workers Paid plan, and it calls the `openwaters-og` rendere
 
 ## Analytics
 
-The pages follow the openwaters.io Plausible contract in [website/ANALYTICS.md](../website/ANALYTICS.md). `src/lib/analytics.ts` and `src/lib/analytics-proxy.ts` are ports of the website's modules of the same names, and `src/worker.ts` serves the tracker and the event route under `/tides/_app/`. Only pageviews are sent, and station pages are reported grouped by kind, as the website groups `/tides/stations/`. Keep the ports in step with the website's.
+The pages follow the openwaters.io Plausible contract in [website/ANALYTICS.md](../website/ANALYTICS.md). `src/lib/analytics.ts` and `src/lib/analytics-proxy.ts` are ports of the website's modules of the same names, and `src/worker.ts` serves the tracker and the event route under `/tides/_app/`. The browser allows the current canonical page and browse paths. The Worker checks pageviews and engagement against the exact localized paths used for prerendering. Unknown paths and shared timestamps stay grouped by kind and language. Keep the ports in step with the website's.
 
 ## Parity check
 
