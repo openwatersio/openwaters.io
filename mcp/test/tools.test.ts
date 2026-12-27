@@ -412,16 +412,15 @@ test("a bad time gets an answer that says how to write one", async () => {
 });
 
 // perihelion and aphelion: seasons-2026.json from the US Naval Observatory.
-// Almanac's times for these are up to 121 minutes from published ones.
-test("perihelion and aphelion are within the stated two hours", async () => {
-  const { events, accuracy } = await call("find_seasons", {
+// Two minutes allows for both sides rounding to the minute.
+test("perihelion and aphelion match published 2026 times", async () => {
+  const { events } = await call("find_seasons", {
     start: "2026-01-01",
     end: "2027-01-01",
   });
   const time = (kind: string) => events.find((e: Json) => e.kind === kind).time;
-  assert.ok(minutesApart(time("perihelion"), "2026-01-03T17:15Z") <= 121);
-  assert.ok(minutesApart(time("aphelion"), "2026-07-06T17:30Z") <= 121);
-  assert.match(accuracy, /two hours/);
+  assert.ok(minutesApart(time("perihelion"), "2026-01-03T17:15Z") <= 2);
+  assert.ok(minutesApart(time("aphelion"), "2026-07-06T17:30Z") <= 2);
 });
 
 test("a low polar Sun or Moon is not reported as down", async () => {
