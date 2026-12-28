@@ -74,7 +74,7 @@ Subscribe before you publish. On one `/v1/stream` socket opened with your token,
 You get two frames back, in either order: an [`ack`](#ack) for the publish, and the report itself as an [`event`](#event), shortened here:
 
 ```json
-{"type": "ack", "n": 1}
+{"type": "ack", "n": 1, "undecoded": 0}
 {"type": "event", "source": "station:<sub>", "nmea": ["!AIVDO,1,1,,A,1>VbfMh00jJtG70Ggkv3Q2lt0000,0*3D"], "mmsi": 980070007, "msg_type": "PositionReport", "lat": 41.501, "lon": -70.7, "...": "..."}
 ```
 
@@ -86,9 +86,11 @@ You can also publish one way and watch another. Send over this socket, MQTT, `PO
 
 If the `event` doesn't arrive:
 
+- Check `undecoded` in the `ack`. If it isn't `0`, the server couldn't read the sentence: look for a wrong checksum or a character that doesn't belong. A letter `O` typed for the zero before the `*` looks right and can still have a matching checksum.
 - Check that the connection you are watching sent its `subscribe` first. Publishing does not subscribe you, and a report sent before the subscription is not replayed, even with `snapshot: true`.
-- Check that the subscription matches. Use `"mmsi": [980070007]`. A bounding box matches only reports with a position inside it.
-- Check the sentence by sending the example above. If the example comes back and yours does not, yours probably has a bad checksum, does not decode, or carries another MMSI. The `ack` counts sentences like these too. If its `n` is lower than the number you sent, the rest were over a publish limit.
+- Check that the subscription matches. Use `"mmsi": [980070007]`. A bounding box matches only reports with a position inside it. A position of exactly 0, 0 counts as no position, so that report has no `lat` or `lon` and no box matches it.
+- Check the MMSI in your sentence by sending the example above. If the example comes back and yours does not, and `undecoded` is `0`, yours probably carries another MMSI.
+- Check `n` in the `ack`. If it is lower than the number of sentences you sent, the server did not take the rest, usually because they were over a publish limit.
 - Check for `replay: true`. A sentence whose TAG `c:` time is more than 60 s old is not emitted live, test reports included.
 - Check that the watching connection uses the same token, or another token in the same account. Its `welcome` frame shows the token's `sub`, and a `role` of `anonymous` means no token was applied.
 - Check where you are sending and watching. Reports sent to the shared UDP port `10110` carry no token, so they don't come back. A station's own UDP port drops GPS-generated reports, the `!AIVDO` sentences tagged `s:self`. `/v0/stream` never carries test reports, and `/v1/nmea` needs [contributor access or above](#limits).
@@ -178,11 +180,16 @@ One per decoded message, after duplicate detection across receivers.
 
 #### `ack`
 
-One per `publish` frame, in order. `n` is the number of sentences the server took in, counted before they are decoded, so a sentence with a bad checksum counts too. An `n` lower than the number you sent means the rest were over a [publish limit](#publish). To confirm that a sentence decodes, [send a test report](#test-your-publisher) and wait for its `event`.
+One per `publish` frame, in order.
 
 ```json
-{ "type": "ack", "n": 2 }
+{ "type": "ack", "n": 3, "undecoded": 1 }
 ```
+
+- `n` is the number of sentences the server took, readable or not. If it is lower than the number you sent, the server did not take the rest, usually because they were over a [publish limit](#publish). Send those again later.
+- `undecoded` is how many of those `n` the server could not read as AIS: a bad checksum, blank or non-AIS text, impossible fragment numbers, or a payload that does not decode. Sending them again won't help. A multipart message that does not decode counts once, on the sentence that completes it.
+
+An `undecoded` of `0` does not mean every report was shown. It leaves out a fragment whose other parts have not arrived, a report dropped for a placeholder MMSI, and the payload of a `replay` sentence too old to emit live, which is not decoded.
 
 #### `key`
 
