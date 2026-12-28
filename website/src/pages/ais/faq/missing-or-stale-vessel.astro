@@ -72,15 +72,18 @@ import AisNav from "../../../components/ais/AisNav.astro";
         answer past its result cap is cut short and sets <code>truncated</code>,
         so narrow or split the request when you see it. A bare seven-digit{" "}
         <code>q</code> without contributor or partner access searches MMSIs, not
-        IMO numbers. An area search returns vessels heard in the last 30
-        minutes, plus stationary vessels last heard up to 7 days ago. A moving
-        vessel last heard more than 30 minutes ago is left out of an area, but a
-        request that names its MMSI returns its last known position.{" "}
-        <code>max_age</code>, <code>max_age_moving</code>, <code>kind</code>,{" "}
-        <code>class</code>, <code>type</code> and <code>min_sog</code> change or
-        narrow the answer further. See <a href="/api/ais/#limits">Limits</a>. If
-        the vessel is in vessel search and not in your area, widen the filters
-        before concluding the network did not hear it.
+        IMO numbers. An area search returns positions reported in the last 30
+        minutes, plus those of stationary vessels reported up to 7 days ago. A
+        moving vessel whose position is more than 30 minutes old is left out of
+        an area, but a request that names its MMSI returns its last known
+        position. <code>position_at</code> is the time of the position;{" "}
+        <code>seen</code> is the time of the last message of any kind, which can
+        be newer. <code>max_age</code>, <code>max_age_moving</code>,{" "}
+        <code>kind</code>, <code>class</code>, <code>type</code> and{" "}
+        <code>min_sog</code> change or narrow the answer further. See{" "}
+        <a href="/api/ais/#limits">Limits</a>. If the vessel is in vessel search
+        and not in your area, widen the filters before concluding the network
+        did not hear it.
       </p>
       <h2>5. Check what your client requested</h2>
       <p>

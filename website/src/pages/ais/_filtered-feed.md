@@ -127,7 +127,7 @@ Self-serve registration issues personal tokens only. It cannot create a per-inst
 
 ### When to use vessel tiles
 
-Use [vessel tiles](/api/ais/#get-v1-vessels-tiles-json) for a map that loads positions as users pan and zoom. For an anonymous map, point a vector source at `https://ais.openwaters.io/v1/vessels/tiles.json` and render the `vessels` source layer. Refresh the tiles periodically for newer positions and use `age_s` to show how old a report is. Tiles are snapshots and may thin crowded areas at low zoom.
+Use [vessel tiles](/api/ais/#get-v1-vessels-tiles-json) for a map that loads positions as users pan and zoom. For an anonymous map, point a vector source at `https://ais.openwaters.io/v1/vessels/tiles.json` and render the `vessels` source layer. Refresh the tiles periodically for newer positions and use `position_age_s` to show how old a position is. Tiles are snapshots and may thin crowded areas at low zoom.
 
 Use the [filtered backend feed](#filter-sources) when your app needs a source allowlist, individual reports for alerts, or control over what each client receives. Vessel tiles carry a `source` property but have no server-side source allowlist or exclusion, and a tile request with a parameter the tiles do not take is refused. The property holds the source kind, the part of `source` before the first colon, such as `kystverket`, `station` or `udp`. Hiding features in a map style still sends those features to the client.
 

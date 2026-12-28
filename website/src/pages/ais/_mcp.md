@@ -8,7 +8,7 @@
 
 **Check coverage.** Do you cover the Gulf of Mexico? How fresh is the data around Helsinki? Which stations hear Bergen?
 
-Area and radius searches show vessels heard in the last 30 minutes. Searches by name or MMSI can return older reports. Coverage depends on what the receivers hear, so check the time of each report. For continuous updates, use the [WebSocket stream](/api/ais/#stream-v1). For navigation and collision avoidance, use onboard instruments and official charts.
+Area and radius searches show vessels whose position was reported in the last 30 minutes. Searches by name or MMSI can return older positions. Coverage depends on what the receivers hear, so check the time of each position. For continuous updates, use the [WebSocket stream](/api/ais/#stream-v1). For navigation and collision avoidance, use onboard instruments and official charts.
 
 ## Add it to your assistant
 
@@ -101,4 +101,4 @@ Track history by MMSI is available without a token. The 366-day limit is the max
 
 A track returns up to 50 positions by default. Set `limit` to request up to 200 positions per call, even for a 366-day range. The default track keeps the points that show the shape of the route. If the server simplifies it further or leaves out older positions to stay within its limits, it sets `truncated`. With `interval_minutes`, it keeps the newest positions when more match than the limit. Request a shorter time range for more detail.
 
-Vessel rows carry `seen` and `age_s` for freshness, plus the source and station that heard the report. When available, they include the flag, ship type, navigational status, IMO number, ENI, call sign, destination, ETA, draught, and dimensions. The area, radius, and name searches take a `flag` filter, an ISO 3166-1 alpha-2 code such as `NO` or `MH`. When displaying vessels or tracks, include the source credits in `attribution`. For registered particulars from `get_vessels`, `provenance` identifies the source of each field and `sources` supplies its credit and license.
+Vessel rows carry `position_at` and `position_age_s`, the time and age of the position, and `seen` and `age_s`, the time and age of the last message of any kind. They also name the source and station that heard that last message. When available, they include the flag, ship type, navigational status, IMO number, ENI, call sign, destination, ETA, draught, and dimensions. The area, radius, and name searches take a `flag` filter, an ISO 3166-1 alpha-2 code such as `NO` or `MH`. When displaying vessels or tracks, include the source credits in `attribution`. For registered particulars from `get_vessels`, `provenance` identifies the source of each field and `sources` supplies its credit and license.
