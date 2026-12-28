@@ -21,8 +21,6 @@ jobs:
         include:
           - directory: .
           - directory: stations
-            # @cf-wasm/resvg installs an older @resvg/resvg-wasm under this second name.
-            options: --allowed-package-name-aliases @resvg/resvg-wasm-legacy:@resvg/resvg-wasm
     defaults:
       run:
         working-directory: ${{ matrix.directory }}
@@ -40,10 +38,3 @@ jobs:
         run: >-
           npx -y lockfile-lint@5.0.1 --path package-lock.json --allowed-hosts npm
           --validate-https --validate-integrity --validate-package-names
-          ${{ matrix.options }}
-      # lockfile-lint skips an allowed alias altogether, wherever it points.
-      - name: Check the allowed alias resolves to its own package
-        if: matrix.directory == 'stations'
-        run: >-
-          jq -e '.packages["node_modules/@resvg/resvg-wasm-legacy"]
-          | .resolved == "https://registry.npmjs.org/@resvg/resvg-wasm/-/resvg-wasm-\(.version).tgz"' package-lock.json
