@@ -238,6 +238,7 @@ for (const page of [
   "ais/mcp",
   "ais/getting-started/ashore",
   "ais/getting-started/raspberry-pi",
+  "ais/getting-started/receiver-kit",
   "api/ais",
 ]) {
   test(`${page} uses the shared AIS card renderer`, { skip }, () => {

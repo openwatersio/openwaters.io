@@ -64,12 +64,36 @@ At most 1,000 sentences per frame and 6,000 per minute per key. Set `replay: tru
 
 To test publishing, send reports with MMSI `980070007`. Only connections using your account's tokens receive them, on `/v1/stream` and `/v1/nmea`. They never appear on the public map, in vessel history, or in anyone else's stream, and they don't count toward contributor access. The raw archive keeps them with everything else you send. This is the only MMSI the [contributor agreement](/ais/contributor-agreement/) allows for made-up reports. If your token isn't linked to an account, only connections using that token receive them.
 
+Subscribe before you publish. On one `/v1/stream` socket opened with your token, send these two frames:
+
 ```json
 {"type": "subscribe", "mmsi": [980070007]}
 {"type": "publish", "nmea": ["!AIVDO,1,1,,A,1>VbfMh00jJtG70Ggkv3Q2lt0000,0*3D"]}
 ```
 
-Subscribe first. Each test report then arrives as an `event`, within your stream's `rate`, even when you repeat the same sentence or set `own: false`. You can publish on one connection and watch on another: send over this socket, MQTT, `POST /v1/receive`, or the UDP port your station gets from `POST /v1/udp-port`. Reports sent to the shared UDP port `10110` carry no token, so they don't come back. Reading them on `/v1/nmea` needs [contributor access or above](#limits), so start with `/v1/stream`.
+You get two frames back, in either order: an [`ack`](#ack) for the publish, and the report itself as an [`event`](#event), shortened here:
+
+```json
+{"type": "ack", "n": 1, "undecoded": 0}
+{"type": "event", "source": "station:<sub>", "nmea": ["!AIVDO,1,1,,A,1>VbfMh00jJtG70Ggkv3Q2lt0000,0*3D"], "mmsi": 980070007, "msg_type": "PositionReport", "lat": 41.501, "lon": -70.7, "...": "..."}
+```
+
+The `event` is the proof that your report was decoded. It arrives within your stream's `rate`, even when you repeat the same sentence or set `own: false`.
+
+A test report can be `!AIVDO` or `!AIVDM`. In the `event`, `nmea` holds the sentence type you sent, except that a station's own UDP port turns `!AIVDO` into `!AIVDM`. [`/v1/nmea`](#stream-nmea) always sends the `VDM` form, so `!AIVDO` arrives as `!AIVDM`.
+
+You can also publish one way and watch another. Send over this socket, MQTT, `POST /v1/receive`, or the UDP port your station gets from `POST /v1/udp-port`, and watch on a subscribed `/v1/stream` socket or [over HTTP](#stream-v1-sse). The MQTT session, the `POST /v1/receive` response and the UDP port don't return test reports.
+
+If the `event` doesn't arrive:
+
+- Check `undecoded` in the `ack`. If it isn't `0`, the server couldn't read the sentence: look for a wrong checksum or a character that doesn't belong. A letter `O` typed for the zero before the `*` looks right and can still have a matching checksum.
+- Check that the connection you are watching sent its `subscribe` first. Publishing does not subscribe you, and a report sent before the subscription is not replayed, even with `snapshot: true`.
+- Check that the subscription matches. Use `"mmsi": [980070007]`. A bounding box matches only reports with a position inside it. A position of exactly 0, 0 counts as no position, so that report has no `lat` or `lon` and no box matches it.
+- Check the MMSI in your sentence by sending the example above. If the example comes back and yours does not, and `undecoded` is `0`, yours probably carries another MMSI.
+- Check `n` in the `ack`. If it is lower than the number of sentences you sent, the server did not take the rest, usually because they were over a publish limit.
+- Check for `replay: true`. A sentence whose TAG `c:` time is more than 60 s old is not emitted live, test reports included.
+- Check that the watching connection uses the same token, or another token in the same account. Its `welcome` frame shows the token's `sub`, and a `role` of `anonymous` means no token was applied.
+- Check where you are sending and watching. Reports sent to the shared UDP port `10110` carry no token, so they don't come back. A station's own UDP port drops GPS-generated reports, the `!AIVDO` sentences tagged `s:self`. `/v0/stream` never carries test reports, and `/v1/nmea` needs [contributor access or above](#limits).
 
 Don't test with placeholders such as `123456789` or `111111111`, which are dropped, or with a made-up MMSI, which appears on the map as a real vessel.
 
@@ -143,7 +167,7 @@ One per decoded message, after duplicate detection across receivers.
 - `license` is the license tag of the event's source, such as `NLOD-2.0`, `CC-BY-4.0` or `CC0-1.0` (a volunteer reception), and `unspecified` when none is known. `attribution` is the credit line to display for that event's source, and it always opens with the Open Waters AIS credit. Each source's terms are in [licenses and attribution](/ais/faq/license/). To restrict an app to some sources, see [choose which data sources your app shows](/ais/build/#filter-sources).
 - The kind of a source is the part of `source` before the first colon: `station` for every authenticated station, `udp` and `mmsi` for unauthenticated senders, `peer` for a relayed server, and the feed's own name for an open feed. Vessel tiles carry the kind alone.
 - A `peer:<sub>` event's `station` is either the UDP sender the server relayed, `peer:<sub>/udp:<hash>` or `peer:<sub>/mmsi:<n>`, or just `peer:<sub>` when the network files all of that server's UDP senders as one station. These events are CC0 like other volunteer data. Treat them as low trust, like a `udp:` source, since no token vouches for the receiver behind them. Stations that feed that server with a token keep the source `station:<sub>`. Their `station` is `station:<sub>` or `station:<sub>/<receiver>`, such as `station:<sub>/station:<id>`. Don't assume either kind of `station` has a suffix.
-- `nmea` holds the sentences as received, or a re-encoded `!AIVDM` when the source was JSON rather than NMEA.
+- `nmea` holds the sentences as received, `!AIVDO` included, or a re-encoded `!AIVDM` when the source was JSON rather than NMEA. A station's own UDP port turns `!AIVDO` into `!AIVDM`.
 - `synthesized` is `true` for anything not heard over VHF: a message rebuilt from a JSON source, a vessel's own GPS report, or a snapshot reconstruction. Skip these if you only want receptions.
 
 #### Interpreting AIS fields
@@ -156,11 +180,16 @@ One per decoded message, after duplicate detection across receivers.
 
 #### `ack`
 
-One per `publish` frame, in order, with the number of sentences accepted.
+One per `publish` frame, in order.
 
 ```json
-{ "type": "ack", "n": 2 }
+{ "type": "ack", "n": 3, "undecoded": 1 }
 ```
+
+- `n` is the number of sentences the server took, readable or not. If it is lower than the number you sent, the server did not take the rest, usually because they were over a [publish limit](#publish). Send those again later.
+- `undecoded` is how many of those `n` the server could not read as AIS: a bad checksum, blank or non-AIS text, impossible fragment numbers, or a payload that does not decode. Sending them again won't help. A multipart message that does not decode counts once, on the sentence that completes it.
+
+An `undecoded` of `0` does not mean every report was shown. It leaves out a fragment whose other parts have not arrived, a report dropped for a placeholder MMSI, and the payload of a `replay` sentence too old to emit live, which is not decoded.
 
 #### `key`
 

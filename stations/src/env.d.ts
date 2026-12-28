@@ -7,6 +7,8 @@
 declare const __BUILD_NOW__: string
 /** Public paths of the place and browse pages, injected by vite.config.ts. */
 declare const __ANALYTICS_PAGES__: string[]
+/** Full prerender allowlist for the Worker only. */
+declare const __PUBLIC_PAGE_PATHS__: string[]
 
 /**
  * The installed `@slackwater/database` version, from both configs' `define`.

@@ -18,10 +18,7 @@ Times are UTC. Inputs are dates (`2026-12-24`) or times with an offset (`2026-12
 
 ## Accuracy
 
-Each answer states its own accuracy, from [Almanac's contract](https://github.com/openwatersio/almanac/blob/main/docs/CONTRACT.md). Two limits shape the tools:
-
-- A Moon distance can be off by 70 km, so `compare_moon_distance` treats two events within 140 km as too close to call.
-- Perihelion and aphelion times differ from the US Naval Observatory's by a median of 21 minutes and at most 121, over all 302 from 1950 through 2100. The contract claims no accuracy for them.
+Each answer states its own accuracy, from [Almanac's contract](https://github.com/openwatersio/almanac/blob/main/docs/CONTRACT.md). A Moon distance can be off by 70 km, so `compare_moon_distance` treats two events within 140 km as too close to call.
 
 The model assumes the Moon keeps to its known pattern of motion. It can show that a close approach was predictable, but it cannot show that the real orbit is stable, and the tool says so.
 

@@ -43,7 +43,7 @@ One text frame per message, sentences joined by CRLF. Each carries a NMEA 4.10 T
 \s:2573010,c:1787234980,t:NLOD-2.0*2E\!BSVDM,1,1,,B,13noH:00000H@P@RSPEakGK@0D33,0*43
 ```
 
-Messages from JSON sources (Digitraffic, AISHub, aisstream.io) are re-encoded as `!AIVDM` with `t:` naming their terms. Filter on `t:` if you only want receiver data. A message heard only by an unauthenticated UDP receiver is included once a trusted source has heard the same vessel.
+Messages from JSON sources (Digitraffic, AISHub, aisstream.io) are re-encoded as `!AIVDM` with `t:` naming their terms. A station's own-ship `!AIVDO` is sent as `!AIVDM` too, so your chartplotter doesn't take another vessel's position for yours. Filter on `t:` if you only want receiver data. A message heard only by an unauthenticated UDP receiver is included once a trusted source has heard the same vessel.
 
 If your decoder rejects sentences with TAG blocks, use this bridge instead. It strips the leading block from each sentence and sends one UDP datagram per sentence, including each part of a multipart AIS message. The station, time, and license metadata are removed with the block.
 
