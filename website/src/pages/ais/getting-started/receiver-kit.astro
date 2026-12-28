@@ -1,0 +1,166 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import Container from "../../../components/ui/Container.astro";
+import AisNav from "../../../components/ais/AisNav.astro";
+import { CONTACT_EMAIL } from "../../../utils/constants";
+
+const FLASHING =
+  "https://github.com/openwatersio/aiscast-receiver/blob/main/docs/flashing.md";
+---
+
+<MainLayout
+  title="Set up your Open Waters receiver kit"
+  description="Put up the antenna, switch on your Open Waters receiver kit, connect it to Wi-Fi, name your station, and check that it is on the network."
+  og={{
+    background: "ais",
+    title: "Set up your receiver kit",
+    description: "From the box to a station on the open AIS network.",
+  }}
+>
+  <Container class="py-12 lg:py-20">
+    <AisNav class="mb-8" />
+    <div class="mx-auto max-w-3xl">
+      <a href="/ais/contribute/" class="mb-6 inline-block text-sm">
+        Contribute to Open Waters AIS
+      </a>
+      <h1 class="mb-5">Set up your Open Waters receiver kit</h1>
+      <p class="text-lead mb-6">
+        This guide is for people who have a receiver kit from Open Waters: a
+        Raspberry Pi, a USB receiver, a VHF antenna, and a memory card. The kit
+        listens to ships and shares what it hears. It never transmits.
+      </p>
+      <p class="text-fg-muted mb-12">
+        Using your own equipment? Follow the{" "}
+        <a href="/ais/getting-started/raspberry-pi/">Raspberry Pi guide</a> or
+        the{" "}
+        <a href="/ais/getting-started/ashore/">
+          computer and USB receiver guide
+        </a>
+        . No kit yet?{" "}
+        <a href="/ais/faq/#receiver-kit">How to get a receiver kit</a>.
+      </p>
+
+      <div class="space-y-12">
+        <section id="antenna" class="scroll-mt-24">
+          <h2 class="mb-4">1. Put up the antenna</h2>
+          <ul class="text-fg-muted list-disc space-y-3 pl-5">
+            <li>
+              Get permission from whoever owns the building or mast, and check
+              any local rules on radio receivers.
+            </li>
+            <li>
+              Mount the antenna upright, as high as you can, with a clear view
+              of the water. Keep it away from other antennas, especially any
+              that transmit.
+            </li>
+            <li>
+              Seal the outdoor connector. Leave a low loop in the cable before
+              it enters the building, so rain drips off.
+            </li>
+            <li>
+              Follow the antenna maker's instructions, and local practice for
+              grounding and lightning protection. For work on a roof or mast,
+              use a professional installer.
+            </li>
+            <li>
+              Bring the cable to a dry indoor spot with steady power and either
+              a network cable or Wi-Fi. You don't need to open any ports on your
+              router.
+            </li>
+          </ul>
+        </section>
+
+        <section id="start" class="scroll-mt-24">
+          <h2 class="mb-4">2. Switch it on</h2>
+          <ol class="text-fg-muted list-decimal space-y-3 pl-6">
+            <li>
+              Put the memory card in the Raspberry Pi. If your card came blank,{" "}
+              <a href={FLASHING}>put the receiver software on it</a> first,
+              which takes about 15 minutes.
+            </li>
+            <li>
+              Connect the antenna to the USB receiver, and the receiver to a USB
+              port on the Raspberry Pi.
+            </li>
+            <li>
+              Plug in the network cable if you have one, then the power. The
+              first start takes a few minutes longer than later ones.
+            </li>
+          </ol>
+        </section>
+
+        <section id="wifi" class="scroll-mt-24">
+          <h2 class="mb-4">3. Connect it to Wi-Fi</h2>
+          <p class="text-fg-muted mb-4">
+            Skip this step if you used a network cable.
+          </p>
+          <ol class="text-fg-muted list-decimal space-y-3 pl-6">
+            <li>
+              Wait about two minutes. On your phone, join the Wi-Fi network
+              whose name starts with <strong>OpenWaters-</strong>. It has no
+              password.
+            </li>
+            <li>
+              A setup page opens. If it doesn't, open{" "}
+              <code>http://192.168.42.1</code> in the phone's browser.
+            </li>
+            <li>
+              Choose your country and your own Wi-Fi network, then enter its
+              password.
+            </li>
+          </ol>
+          <p class="text-fg-muted mt-4">
+            The OpenWaters- network disappears while the receiver joins yours.
+            If it comes back, the password was wrong or your network was out of
+            reach, so try again.
+          </p>
+        </section>
+
+        <section id="name" class="scroll-mt-24">
+          <h2 class="mb-4">4. Name your station and check it</h2>
+          <ol class="text-fg-muted list-decimal space-y-3 pl-6">
+            <li>
+              On the same network as the receiver, open{" "}
+              <code>http://openwaters.local</code>. It shows whether the
+              receiver is working and what it has heard.
+            </li>
+            <li>
+              Open <strong>Settings</strong> and enter the station name you want
+              people to see.
+            </li>
+            <li>
+              Look for your station in the{" "}
+              <a href="/ais/stations">station list</a>. Its page shows what it
+              hears.
+            </li>
+          </ol>
+          <p class="text-fg-muted mt-4">
+            Your receptions are public open data under the{" "}
+            <a href="/ais/contributor-agreement/">contributor agreement</a>. See{" "}
+            <a href="/ais/contribute/#access">
+              what contributor access includes
+            </a>{" "}
+            and how a station qualifies. You can also{" "}
+            <a href="/ais/faq/#feed-other-networks">feed other networks</a>.
+          </p>
+        </section>
+
+        <section id="help" class="scroll-mt-24">
+          <h2 class="mb-4">If your station goes quiet</h2>
+          <p class="text-fg-muted mb-4">
+            Unplug the power, wait ten seconds, and plug it back in. The
+            receiver starts again by itself. If an OpenWaters- network appears,
+            it has lost your Wi-Fi: repeat step 3.
+          </p>
+          <p class="text-fg-muted">
+            Still quiet after 30 minutes?{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`}>Email us</a> with your station
+            name and what <code>http://openwaters.local</code> shows. We may ask
+            for the code under <strong>Remote support</strong> in Settings. It
+            lets us connect to the receiver to find the fault.
+          </p>
+        </section>
+      </div>
+    </div>
+  </Container>
+</MainLayout>

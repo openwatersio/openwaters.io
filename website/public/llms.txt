@@ -69,6 +69,7 @@ Factual contrasts with the usual alternatives, checked September 2026. Their ter
 - [Add or update a vessel in Wikidata](https://openwaters.io/ais/wikidata/): correct vessel facts with sources, distinguish references from qualifiers, and date MMSI and call-sign assignments
 - [Start receiving AIS from shore](https://openwaters.io/ais/getting-started/ashore/): choose a USB receiver and antenna, install AIS-catcher, download a config with your station’s token from your account, and confirm your station’s receptions
 - [Host an AIS station on a Raspberry Pi](https://openwaters.io/ais/getting-started/raspberry-pi/): receiver options, wiring, setup, and moving an existing station
+- [Set up an Open Waters receiver kit](https://openwaters.io/ais/getting-started/receiver-kit/): antenna, first start, Wi-Fi, station name, and what to do when a station goes quiet
 - [Build with Open Waters AIS](https://openwaters.io/ais/build/): local ship monitoring projects, community examples, and a starter prompt for coding agents
 - [AIS display and redistribution](https://openwaters.io/ais/faq/license/): map attribution, internal storage, and ODbL obligations when publishing a derivative database or a work made from it
 - [AIS for AIS-catcher](https://openwaters.io/ais/ais-catcher/): output commands, a command that reads the network, and a separate viewer for the contributor NMEA feed

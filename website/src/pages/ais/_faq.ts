@@ -78,9 +78,12 @@ export const aisFaq = [
     id: "receiver-kit",
     group: "Coverage",
     featured: true,
-    link: { href: "/contact/", label: "Contact us about hosting" },
+    link: {
+      href: "/ais/getting-started/receiver-kit/",
+      label: "See how a kit is set up",
+    },
     q: "Can I get a receiver kit to host an AIS station?",
-    a: "Yes, at cost. We send a Raspberry Pi, an SDR, an antenna, and an SD card with the Open Waters receiver software installed. You pay what the kit costs us, including shipping, duties, and taxes, and the kit is yours. While it feeds Open Waters, you get normal contributor access. To get a quote by email, tell us where the site is, how high you can mount the antenna, what water it can see, and whether it has steady power and internet. You are responsible for any local rules on radio equipment. If you already have a computer and an SDR, start with the setup guide instead.",
+    a: "Yes, at cost. We send a Raspberry Pi, an SDR, an antenna, and an SD card with the Open Waters receiver software installed. You pay what the kit costs us, including shipping, duties, and taxes, and the kit is yours. While it feeds Open Waters, you get normal contributor access. To get a quote, email hello@openwaters.io and tell us where the site is, how high you can mount the antenna, what water it can see, and whether it has steady power and internet. You are responsible for any local rules on radio equipment. The receiver kit guide shows how a kit is set up. If you already have a computer and an SDR, start with the guide to setting up AIS ashore instead.",
   },
   {
     id: "feed-other-networks",
