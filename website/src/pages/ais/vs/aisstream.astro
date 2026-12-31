@@ -12,14 +12,13 @@ const STATUS = "https://status.openwaters.io";
 const ALTERNATIVES = "/ais/alternatives/aisstream/";
 
 const sections = [
-  { id: "now", title: "Right now" },
   { id: "glance", title: "At a glance" },
   { id: "api-key", title: "API keys" },
   { id: "protocol", title: "Protocol and compatibility" },
   { id: "coverage", title: "Coverage" },
   { id: "limits", title: "Limits and connection model" },
   { id: "license", title: "License and terms" },
-  { id: "who", title: "Who each one is for" },
+  { id: "who", title: "Choosing an API" },
   { id: "migration", title: "Migration" },
 ];
 
@@ -30,15 +29,11 @@ const glance: [string, string, string][] = [
     "aisstream-compatible /v0/stream plus native /v1/stream",
     "/v0/stream",
   ],
-  [
-    "Token",
-    "free with an account, never expires",
-    "existing keys only; new keys are no longer issued",
-  ],
+  ["Token", "free with an account, never expires", "closed, all keys inactive"],
   [
     "Read without an account",
     "yes: /v1/stream and /v1/vessels need nothing",
-    "no: an existing account and API key",
+    "service unavailable",
   ],
   [
     "Browser clients",
@@ -63,8 +58,8 @@ const glance: [string, string, string][] = [
   ],
   [
     "Coverage",
-    "Norway and Finland live, volunteers live, world via AISHub about a minute behind, aisstream.io until it shuts down",
-    "global terrestrial, until 31 December 2026",
+    "Norway and Finland live, volunteers live, AISHub snapshots until 1 January 2027",
+    "global terrestrial before closure",
   ],
   ["Source on each event", "yes, with station", "no"],
   ["Live coverage map", "yes, per station and source", "no"],
@@ -84,7 +79,7 @@ const glance: [string, string, string][] = [
   [
     "Cost",
     "free personal access and free commercial use within contributor limits; paid plans for other commercial access",
-    "free, until it shuts down on 31 December 2026",
+    "formerly free",
   ],
   [
     "A human to email",
@@ -93,18 +88,8 @@ const glance: [string, string, string][] = [
   ],
 ];
 
-// Live rows: the Open Waters AIS column sums every source; the aisstream column is what
-// aisstream.io delivers to this server's own world-wide subscription, since it is
-// one of our upstreams. Both are measured by the same process.
-const live = [
-  { label: "Vessels, last 30 min", ours: "vessels", theirs: "as_vessels" },
-  { label: "Events, last 24 h", ours: "events", theirs: "as_events" },
-  { label: "Last message", ours: "age", theirs: "as_age" },
-  { label: "Stations on the map", ours: "stations", theirs: "" },
-];
-
 const description =
-  "An aisstream.io-compatible API: change the hostname, use a free Open Waters AIS token as your APIKey, and add REST vessel tracks and published coverage.";
+  "aisstream.io has closed. Migrate your WebSocket client to Open Waters AIS with a new hostname and token, then check coverage and subscription limits.";
 
 const article = {
   "@context": "https://schema.org",
@@ -125,7 +110,7 @@ const article = {
   og={{
     background: "ais",
     title: "Open Waters AIS vs aisstream.io",
-    description: "Same protocol. Different everything else.",
+    description: "Migrate your WebSocket client after the shutdown.",
   }}
   description={description}
   schema={article}
@@ -142,13 +127,14 @@ const article = {
 
       <h1 class="mb-2">Open Waters AIS vs aisstream.io</h1>
       <p class="text-fg-faint mb-4 text-sm">
-        aisstream shutdown notice and API keys checked 3 December 2026; other
+        aisstream shutdown notice and API keys checked 30 December 2026; other
         API documentation checked 8 October 2026
       </p>
 
       <ul class="text-lead mb-8 list-disc space-y-2 pl-6">
         <li>
-          aisstream.io <a href={ALTERNATIVES}>shuts down on 31 December 2026</a>
+          aisstream.io <a href="https://aisstream.io/">has closed</a>. Existing
+          keys no longer work.
         </li>
         <li>
           Swap{" "}
@@ -159,7 +145,9 @@ const article = {
           <code class="bg-surface rounded px-1">
             wss://ais.openwaters.io/v0/stream
           </code>{" "}
-          to <a href="#migration">migrate</a>
+          and replace <code>APIKey</code> with an{" "}
+          <a href="/account/ais/tokens">Open Waters token</a>.{" "}
+          <a href="#migration">Check your subscription limits</a>.
         </li>
         <li>
           Free plans for contributors,{" "}
@@ -185,65 +173,15 @@ const article = {
       </nav>
 
       <article>
-        <h2 id="now" class="mb-4 scroll-mt-24 text-3xl font-semibold">
-          Right now
-        </h2>
-        <p class="text-fg-muted mb-4">
-          aisstream.io is one of our upstreams, so the same server measures both
-          columns: everything Open Waters AIS hears, and what aisstream.io
-          delivers to a world-wide subscription on one key. Until aisstream
-          shuts down on 31 December 2026, this table shows what it delivers.
+        <p id="now" class="text-fg-muted mb-6">
+          The aisstream.io column describes the former service. Its{" "}
+          <a href="https://aisstream.io/">closure notice</a> lists 31 December
+          2026 as the end date. Check{" "}
+          <a href={`https://${SERVER}/v1/stats`}>
+            current Open Waters AIS activity
+          </a>{" "}
+          for the sources available today.
         </p>
-        <div
-          id="vs-live"
-          data-nosnippet
-          data-src={`https://${SERVER}/v1/stats`}
-          class="mb-4 overflow-x-auto"
-        >
-          <table class="w-full min-w-lg text-sm">
-            <thead class="bg-surface">
-              <tr>
-                <th scope="col" class="px-3 py-2 text-left"></th>
-                <th scope="col" class="px-3 py-2 text-right">
-                  Open Waters AIS
-                </th>
-                <th scope="col" class="px-3 py-2 text-right">
-                  aisstream.io
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-line divide-y">
-              {live.map((r) => (
-                <tr>
-                  <th scope="row" class="px-3 py-2 text-left font-medium">
-                    {r.label}
-                  </th>
-                  <td
-                    class="px-3 py-2 text-right text-lg font-semibold tabular-nums"
-                    data-stat={r.ours}
-                  >
-                    –
-                  </td>
-                  <td
-                    class="px-3 py-2 text-right text-lg font-semibold tabular-nums"
-                    data-stat={r.theirs || undefined}
-                  >
-                    {r.theirs ? "–" : <span class="text-fg-faint">—</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p class="text-fg-faint mb-12 text-sm">
-          Vessels are distinct MMSIs heard in the last 30 minutes; events are
-          deduplicated across sources. Updated every 5 seconds from{" "}
-          <a href={`https://${SERVER}/v1/stats`}>/v1/stats</a>. A dash in the
-          aisstream column means it has delivered nothing since this server last
-          restarted. After the shutdown its counts fall to zero and its last
-          message only gets older.
-        </p>
-
         <h2 id="glance" class="mb-4 scroll-mt-24 text-3xl font-semibold">
           At a glance
         </h2>
@@ -281,16 +219,8 @@ const article = {
           </table>
         </div>
         <p class="text-fg-faint mb-12 text-sm">
-          aisstream.io claims come from its{" "}
-          <a
-            href="https://aisstream.io/documentation"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            documentation
-          </a>{" "}
-          checked 8 October 2026, with the shutdown and API-key rows checked 3
-          December 2026. Open Waters AIS capabilities are documented in the{" "}
+          We checked the former aisstream.io documentation on 8 October 2026 and
+          the closure notice on 30 December 2026. See the{" "}
           <a href="/api/ais/">API reference</a>. Spotted something out of date?{" "}
           <a href="/contact/">Tell us</a>.
         </p>
@@ -299,14 +229,8 @@ const article = {
           API keys
         </h2>
         <p class="text-fg-muted mb-4">
-          aisstream.io no longer issues API keys: new account sign-ups and key
-          creation are disabled ahead of the shutdown, and only keys that
-          already exist work. An aisstream key goes in the{" "}
-          <code class="bg-surface rounded px-1">APIKey</code> field of the
-          subscription message, and aisstream's JavaScript and Rust examples
-          read it from the{" "}
-          <code class="bg-surface rounded px-1">AISSTREAM_API_KEY</code>{" "}
-          environment variable.
+          aisstream.io no longer issues keys. Replace the old key in the
+          subscription message’s <code>APIKey</code> field.
         </p>
         <p class="text-fg-muted mb-12">
           An Open Waters AIS token goes in the same field.{" "}
@@ -343,7 +267,7 @@ const article = {
         </p>
         <p class="text-fg-muted mb-12">
           Start with a hostname and token change, then test your filters,
-          limits, and control-message handling. aisstream now documents
+          limits, and control-message handling. aisstream documented
           subscription confirmations, compression negotiation, and binary JSON
           frames; do not assume every transport detail is identical.
         </p>
@@ -352,17 +276,13 @@ const article = {
           Coverage
         </h2>
         <p class="text-fg-muted mb-4">
-          Both services depend on the receivers and upstreams that hear a
-          vessel. Compare your actual area or vessel list, and the age of its
-          reports, rather than treating “global” as continuous ocean coverage.
+          Check the age of reports for your vessels and area. Positions that
+          only aisstream.io supplied may be missing.
         </p>
         <p class="text-fg-muted mb-4">
-          Open Waters AIS publishes every source: Kystverket and BarentsWatch
-          for Norway, Digitraffic for Finland, volunteer receivers wherever they
-          are, the AISHub aggregate for the rest of the world, and aisstream.io
-          itself until it shuts down on 31 December 2026.{" "}
-          <code class="bg-surface rounded px-1">/v1/stats</code> gives each
-          source's message count and age,{" "}
+          Open Waters AIS receives reports from Norway, Finland and volunteer
+          stations. <code class="bg-surface rounded px-1">/v1/stats</code> gives
+          each source's message count and age,{" "}
           <code class="bg-surface rounded px-1">/v1/stations</code> lists the
           volunteer stations, and <a href="/ais/vessels">Vessels</a> draws the
           same data. Use the <a href="/ais/">coverage map</a> and source health
@@ -392,11 +312,9 @@ const article = {
           Limits and connection model
         </h2>
         <p class="text-fg-muted mb-4">
-          aisstream documents three subscribed connections per account and three
-          open connections per originating IP. Subscription updates replace the
-          active configuration, are limited to one per second, and receive a
-          confirmation when accepted. Browser connections require a server
-          proxy.
+          aisstream allowed three subscribed connections per account and three
+          open connections per IP. It limited subscription updates to one per
+          second.
         </p>
         <p class="text-fg-muted mb-12">
           Open Waters AIS limits per token, publishes the numbers, thins a
@@ -419,15 +337,14 @@ const article = {
         </p>
 
         <h2 id="who" class="mb-4 scroll-mt-24 text-3xl font-semibold">
-          Who each one is for
+          Choosing an API
         </h2>
         <h3 class="mb-2 text-xl font-semibold">Real-time tracking</h3>
         <p class="text-fg-muted mb-6">
           Marine apps, fleet monitors, and dashboards can consume Open Waters
           AIS as a stream, or poll the REST API when periodic updates are
           enough. Current-position snapshots help initialise a map before live
-          updates arrive. aisstream is no longer an option for a new project: it
-          issues no new keys and shuts down on 31 December 2026.
+          updates arrive.
         </p>
         <h3 class="mb-2 text-xl font-semibold">Historical analysis</h3>
         <p class="text-fg-muted mb-6">
@@ -496,52 +413,3 @@ const article = {
     </div>
   </Container>
 </MainLayout>
-
-<script>
-  const root = document.getElementById("vs-live");
-  if (root) {
-    const src = root.dataset.src!;
-    const ago = (s: number) =>
-      s < 60
-        ? `${s}s ago`
-        : s < 3600
-          ? `${Math.round(s / 60)}m ago`
-          : `${Math.round(s / 3600)}h ago`;
-    const show = (key: string, value: string) => {
-      const el = root.querySelector(`[data-stat=${key}]`);
-      if (el) el.textContent = value;
-    };
-    // Polls can overlap when a response is slow; only the newest one may write.
-    let latest = 0;
-    const poll = async () => {
-      const turn = ++latest;
-      try {
-        const s = await (await fetch(src)).json();
-        if (turn !== latest) return;
-        show("vessels", s.vessels.total.toLocaleString());
-        show("events", s.events.last_24h.toLocaleString());
-        show("stations", s.stations.active.toLocaleString());
-        const ages = Object.values(s.sources).map(
-          (v: any) => v.last_age_s as number,
-        );
-        show("age", ago(Math.min(...ages)));
-        const a = s.sources.aisstream;
-        if (!a) {
-          // /v1/stats lists a source only while its usage windows hold traffic, so
-          // aisstream leaves the response some weeks after the shutdown. The last
-          // numbers must not linger when it does.
-          for (const key of ["as_vessels", "as_events", "as_age"])
-            show(key, "–");
-          return;
-        }
-        show("as_vessels", a.vessels.toLocaleString());
-        show("as_events", a.events.last_24h.toLocaleString());
-        show("as_age", ago(a.last_age_s));
-      } catch {
-        // leave the placeholders
-      }
-    };
-    poll();
-    setInterval(poll, 5000);
-  }
-</script>

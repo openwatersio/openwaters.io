@@ -48,7 +48,7 @@ The [AISHub terms](https://www.aishub.net/terms) allow credited displays and der
 
 ### aisstream.io (`aisstream`)
 
-The upstream service [shuts down on 31 December 2026](/ais/alternatives/aisstream/). There are no published reuse terms for this source. Confirm permission before relying on its records for display, ongoing storage, or redistribution.
+The upstream service [has closed](/ais/alternatives/aisstream/). There are no published reuse terms for this source. Confirm permission before relying on its records for display, ongoing storage, or redistribution.
 
 For archived sources and vessel registry details, see the [AIS data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md#licensing-is-per-source).
 

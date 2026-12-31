@@ -218,9 +218,29 @@ test("AIS metadata uses its own 1200x630 social image", { skip }, () => {
   );
   assert.match(
     html,
-    /name="description" content="Open Waters AIS provides live ship positions, an MCP server for Claude and ChatGPT, and a compatible API to switch to before aisstream\.io shuts down on 31 Dec 2026\."/,
+    /name="description" content="Open Waters AIS provides live ship positions, an MCP server for Claude and ChatGPT, and a compatible API for former aisstream\.io clients\."/,
   );
 });
+
+for (const route of ["ais/vs/aisstream", "ais/alternatives/aisstream"]) {
+  test(
+    `${route} directs former key holders to a replacement stream`,
+    { skip },
+    () => {
+      const html = read(`${route}/index.html`);
+      const copy = html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+      assert.match(copy, /aisstream\.io has closed/i);
+      assert.match(copy, /existing keys no longer work/i);
+      assert.match(copy, /wss:\/\/ais\.openwaters\.io\/v0\/stream/);
+      assert.match(copy, /APIKey/);
+      assert.match(html, /href="\/account\/ais\/tokens"/);
+      assert.doesNotMatch(
+        html,
+        /id="(?:as-status|vs-live)"|until it shuts down/,
+      );
+    },
+  );
+}
 
 for (const page of [
   "ais",
