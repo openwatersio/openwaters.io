@@ -14,7 +14,7 @@ export const aisFaq = [
     group: "Integrations",
     link: { href: "/ais/vs/aisstream/", label: "Compare AIS coverage" },
     q: "How does coverage compare to aisstream.io?",
-    a: "Compare the vessels and areas you need at the same time. Each service has its own receiver and upstream coverage. Open Waters AIS reads aisstream.io as an upstream until aisstream shuts down on 31 December 2026.",
+    a: "Check the coverage map for your vessels and areas. Positions that only aisstream.io supplied may be missing.",
   },
   {
     id: "position-freshness",
@@ -39,8 +39,8 @@ export const aisFaq = [
       href: "/ais/alternatives/aisstream/",
       label: "Compare aisstream.io alternatives",
     },
-    q: "Is aisstream.io shutting down?",
-    a: "Yes. aisstream.io shuts down on 31 December 2026 (UTC) and has stopped issuing API keys. Open Waters AIS runs an aisstream-compatible endpoint, so an existing client starts with a new hostname and an Open Waters token. Check the access limits before switching: a free personal token covers a smaller area than a world-wide subscription.",
+    q: "Has aisstream.io closed?",
+    a: "Yes. aisstream.io has closed and existing keys no longer work. Open Waters AIS runs an aisstream-compatible endpoint, so an existing client starts with a new hostname and an Open Waters token. Check the access limits before switching: a free personal token covers a smaller area than a world-wide subscription.",
   },
   {
     id: "switch-from-aisstream",
