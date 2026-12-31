@@ -21,18 +21,18 @@ export const aisComparisons = {
       ],
       [
         "Reuse",
-        "Follow each source’s terms. Credit AISHub contributors with a link to aishub.net when showing their data. Follow AISHub’s redistribution terms or any applicable written agreement.",
+        "Follow each source’s terms. From 1 January 2027, AISHub is not a source. Historical AISHub positions still need a credit to AISHub contributors with a link to aishub.net.",
         "Public and customer-facing uses require linked attribution. The terms prohibit redistribution of raw data, including decoded positions and tracks. These terms apply to new members when they join and to existing members from 1 January 2027.",
       ],
     ],
     sections: [
       [
         "How often does your app need updates?",
-        "A once-a-minute snapshot can suit a traffic overview or a periodic export. Separate the time your app fetched the snapshot from the timestamp on each vessel position. Open Waters AIS streams reports as it receives them. Positions sourced from AISHub still arrive in periodic snapshots. Check report age by source for your area.",
+        "A once-a-minute snapshot can suit a traffic overview or a periodic export. Separate the time your app fetched the snapshot from the timestamp on each vessel position. Open Waters AIS streams reports as it receives them. Check report age by source for your area.",
       ],
       [
         "Can I feed both networks?",
-        "If you operate your own receiver, you can contribute your own receptions to both programs, subject to the terms that apply to your station. Open Waters AIS does not pass your receptions on to AISHub. It credits AISHub contributors for part of its terrestrial coverage. Each network qualifies stations separately.",
+        "If you operate your own receiver, you can contribute your own receptions to both programs, subject to the terms that apply to your station. Open Waters AIS does not pass your receptions on to AISHub, and from 1 January 2027 it no longer receives AISHub data. Each network qualifies stations separately.",
       ],
     ],
     sources: [

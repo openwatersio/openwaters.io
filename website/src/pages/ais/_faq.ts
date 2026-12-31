@@ -117,7 +117,7 @@ export const aisFaq = [
     group: "Coverage",
     link: { href: "/ais/network", label: "Check source delays" },
     q: "How do I check whether a source is delayed?",
-    a: "The network page shows Delay by source and Last for when that source was last heard. A recent feed update can still carry an old position for a particular vessel. Check the vessel's timestamp as well. Partner snapshots, such as AISHub, can deliver positions later than a direct receiver.",
+    a: "The network page shows Delay by source and Last for when that source was last heard. A recent feed update can still carry an old position for a particular vessel. Check the vessel's timestamp as well.",
   },
   {
     id: "different-positions",

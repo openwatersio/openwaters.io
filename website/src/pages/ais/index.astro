@@ -95,7 +95,7 @@ const schema = {
       name: "Open Waters AIS",
       url: `${SITE}/ais/`,
       description:
-        "A real-time AIS network. Live ship positions from coastal authorities, partner aggregates, and volunteer receivers, streamed over WebSocket and SSE, with raw NMEA available to qualifying contributors and paid plans.",
+        "A real-time AIS network. Live ship positions from coastal authorities and volunteer receivers, streamed over WebSocket and SSE, with raw NMEA available to qualifying contributors and paid plans.",
       documentation: `${SITE}/api/ais/`,
       termsOfService: `${SITE}/terms/`,
       provider: publisher,
@@ -198,9 +198,9 @@ const schema = {
         <div>
           <h2 class="mb-5">Expanding coverage</h2>
           <p class="text-fg-muted mb-6 text-lg">
-            We combine government feeds, partner data, and volunteer receivers
-            into one stream and remove duplicate reports. New receivers help
-            cover gaps and reduce delays.
+            We combine government feeds and volunteer receivers into one stream
+            and remove duplicate reports. New receivers help cover gaps and
+            reduce delays.
           </p>
         </div>
         <a
@@ -255,9 +255,9 @@ const schema = {
         <div>
           <h2 class="mb-5">Contribute data and get access</h2>
           <p class="text-fg-muted mb-5 text-lg">
-            Volunteer receivers help cover areas missing from public and partner
-            feeds. Qualifying contributors get higher limits for access to data
-            from across the network.
+            Volunteer receivers help cover areas missing from public feeds.
+            Qualifying contributors get higher limits for access to data from
+            across the network.
           </p>
           <p class="text-fg-muted mb-8">
             You can save and use the data within your access limits and its
@@ -473,7 +473,7 @@ const schema = {
 </MainLayout>
 
 <script>
-  // Volunteer receivers, as opposed to government feeds and partner aggregates.
+  // Volunteer receivers, as opposed to government feeds.
   const CONTRIBUTOR_SOURCES = ["station", "udp", "http", "v1", "mmsi"];
 
   const fmt = (n: number) => Math.round(n).toLocaleString();

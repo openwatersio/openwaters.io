@@ -9,7 +9,7 @@ Find vessels by ENI on [`/v1/vessels`](#get-v1-vessels). Like every answer from 
 
 ENI lookup is open to every caller, with or without a token. Lookup by IMO number is not: it needs contributor access or a partner token (see [Limits](#limits)). Each ENI counts once against the same vessel list cap as an MMSI. An ENI is typed into a transponder by hand, so a copied configuration or a placeholder can be reported by several vessels at once. Each ENI answers with the vessels that reported it. When more reported it than the cap in the parameter's description, the most recently heard are kept and the response sets `truncated`. The response does not sort them by when they were heard.
 
-A vessel has an ENI only when a source that delivers the binary AIS message has heard its Inland AIS static message, such as volunteer stations and Kystverket. AISHub, Digitraffic, and BarentsWatch deliver decoded fields without the binary message, so a vessel heard only through them has no ENI.
+A vessel has an ENI only when a source that delivers the binary AIS message has heard its Inland AIS static message, such as volunteer stations and Kystverket. Digitraffic and BarentsWatch deliver decoded fields without the binary message, so a vessel heard only through them has no ENI.
 
 The [stream](#stream-v1), over WebSocket and Server-Sent Events, and the vector tiles don't take `eni`, and refuse a request that names one with an error. To follow an inland vessel live, look up its MMSI by ENI and subscribe by MMSI.
 
