@@ -607,6 +607,7 @@ test(
     const privacy = read("privacy/index.md");
     assert.match(privacy, /Plausible/);
     assert.match(privacy, /localStorage/);
+    assert.match(privacy, /Resend/);
     assert.match(privacy, /kept for 90 days/);
     // Pages and policies elsewhere link to both anchors.
     const privacyHtml = read("privacy/index.html");
