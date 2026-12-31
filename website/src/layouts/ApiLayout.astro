@@ -1,4 +1,5 @@
 ---
+import type { ComponentProps } from "astro/types";
 import MainLayout from "./MainLayout.astro";
 import Container from "../components/ui/Container.astro";
 
@@ -13,22 +14,31 @@ interface Props {
   title: string;
   description: string;
   schema?: unknown;
+  og?: ComponentProps<typeof MainLayout>["og"];
+  image?: string;
   /** Anchors on the current page, shown under its sidebar entry. */
   sections?: Section[];
 }
 
-const { title, description, schema, sections = [] } = Astro.props;
+const { title, description, schema, og, image, sections = [] } = Astro.props;
 
 const pages = [
   { href: "/api/", label: "Overview" },
   { href: "/api/tides/", label: "Tides" },
   { href: "/api/currents/", label: "Currents" },
   { href: "/api/ais/", label: "AIS" },
+  { href: "/terms/user-agent/", label: "User-Agent" },
 ];
 const current = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
-<MainLayout title={title} description={description} schema={schema}>
+<MainLayout
+  title={title}
+  description={description}
+  schema={schema}
+  og={og}
+  image={image}
+>
   <Container class="py-16">
     <div class="flex gap-12">
       <aside class="hidden w-56 shrink-0 lg:block">
@@ -41,51 +51,49 @@ const current = Astro.url.pathname.replace(/\/?$/, "/");
             API Reference
           </p>
           <ul class="space-y-1">
-            {
-              pages.map((page) => (
-                <li>
-                  <a
-                    href={page.href}
-                    aria-current={current === page.href ? "page" : undefined}
-                    class={
-                      current === page.href
-                        ? "text-accent block rounded px-3 py-1.5 font-medium"
-                        : "text-fg-muted hover:text-accent block rounded px-3 py-1.5"
-                    }
-                  >
-                    {page.label}
-                  </a>
-                  {current === page.href && sections.length > 0 && (
-                    <ul class="border-line mt-1 space-y-1 border-l pl-3">
-                      {sections.map((section) => (
-                        <li>
-                          <a
-                            href={`#${section.slug}`}
-                            class="text-fg-muted hover:text-accent block rounded px-2 py-1"
-                          >
-                            {section.text}
-                          </a>
-                          {section.children && section.children.length > 0 && (
-                            <ul class="mb-1 space-y-0.5">
-                              {section.children.map((child) => (
-                                <li>
-                                  <a
-                                    href={`#${child.slug}`}
-                                    class="text-fg-faint hover:text-accent block rounded py-0.5 pl-5 text-xs"
-                                  >
-                                    {child.text}
-                                  </a>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))
-            }
+            {pages.map((page) => (
+              <li>
+                <a
+                  href={page.href}
+                  aria-current={current === page.href ? "page" : undefined}
+                  class={
+                    current === page.href
+                      ? "text-accent block rounded px-3 py-1.5 font-medium"
+                      : "text-fg-muted hover:text-accent block rounded px-3 py-1.5"
+                  }
+                >
+                  {page.label}
+                </a>
+                {current === page.href && sections.length > 0 && (
+                  <ul class="border-line mt-1 space-y-1 border-l pl-3">
+                    {sections.map((section) => (
+                      <li>
+                        <a
+                          href={`#${section.slug}`}
+                          class="text-fg-muted hover:text-accent block rounded px-2 py-1"
+                        >
+                          {section.text}
+                        </a>
+                        {section.children && section.children.length > 0 && (
+                          <ul class="mb-1 space-y-0.5">
+                            {section.children.map((child) => (
+                              <li>
+                                <a
+                                  href={`#${child.slug}`}
+                                  class="text-fg-faint hover:text-accent block rounded py-0.5 pl-5 text-xs"
+                                >
+                                  {child.text}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
           </ul>
         </nav>
       </aside>
@@ -96,57 +104,53 @@ const current = Astro.url.pathname.replace(/\/?$/, "/");
           aria-label="API reference"
           class="border-line mb-8 flex gap-4 border-b pb-3 text-sm lg:hidden"
         >
-          {
-            pages.map((page) => (
-              <a
-                href={page.href}
-                aria-current={current === page.href ? "page" : undefined}
-                class={
-                  current === page.href
-                    ? "text-accent font-medium"
-                    : "text-fg-muted hover:text-accent"
-                }
-              >
-                {page.label}
-              </a>
-            ))
-          }
+          {pages.map((page) => (
+            <a
+              href={page.href}
+              aria-current={current === page.href ? "page" : undefined}
+              class={
+                current === page.href
+                  ? "text-accent font-medium"
+                  : "text-fg-muted hover:text-accent"
+              }
+            >
+              {page.label}
+            </a>
+          ))}
         </nav>
-        {
-          sections.length > 0 && (
-            <details data-nosnippet class="mb-8 text-sm lg:hidden">
-              <summary class="text-fg-muted cursor-pointer font-medium">
-                On this page
-              </summary>
-              <ul class="border-line mt-3 space-y-1 border-l pl-3">
-                {sections.map((section) => (
-                  <li>
-                    <a
-                      href={`#${section.slug}`}
-                      class="text-fg-muted hover:text-accent block py-1"
-                    >
-                      {section.text}
-                    </a>
-                    {section.children && section.children.length > 0 && (
-                      <ul class="mb-1 space-y-0.5">
-                        {section.children.map((child) => (
-                          <li>
-                            <a
-                              href={`#${child.slug}`}
-                              class="text-fg-faint hover:text-accent block py-0.5 pl-4 text-xs"
-                            >
-                              {child.text}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )
-        }
+        {sections.length > 0 && (
+          <details data-nosnippet class="mb-8 text-sm lg:hidden">
+            <summary class="text-fg-muted cursor-pointer font-medium">
+              On this page
+            </summary>
+            <ul class="border-line mt-3 space-y-1 border-l pl-3">
+              {sections.map((section) => (
+                <li>
+                  <a
+                    href={`#${section.slug}`}
+                    class="text-fg-muted hover:text-accent block py-1"
+                  >
+                    {section.text}
+                  </a>
+                  {section.children && section.children.length > 0 && (
+                    <ul class="mb-1 space-y-0.5">
+                      {section.children.map((child) => (
+                        <li>
+                          <a
+                            href={`#${child.slug}`}
+                            class="text-fg-faint hover:text-accent block py-0.5 pl-4 text-xs"
+                          >
+                            {child.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <slot />
       </div>
     </div>

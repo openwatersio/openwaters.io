@@ -9,9 +9,13 @@ interface Props {
 const { class: className } = Astro.props;
 
 const links = [
-  { label: "Live map", href: "/ais/vessels" },
+  { label: "Vessels", href: "/ais/vessels" },
   { label: "API", href: "/api/ais/" },
+  { label: "Build", href: "/ais/build/" },
+  { label: "MCP", href: "/ais/mcp/" },
   { label: "Contribute", href: "/ais/contribute/" },
+  { label: "FAQ", href: "/ais/faq/" },
+  { label: "Pricing", href: "/ais/pricing/" },
 ];
 const normalize = (path: string) => path.replace(/\/?$/, "/");
 const current = normalize(Astro.url.pathname);
@@ -25,21 +29,19 @@ const current = normalize(Astro.url.pathname);
     className,
   )}
 >
-  <a href="/ais/" class="text-fg-strong hover:text-fg-strong"
-    >Open Waters AIS:</a
-  >
-  {
-    links.map((link) => (
-      <a
-        href={link.href}
-        aria-current={current === normalize(link.href) ? "page" : undefined}
-        class={cn(
-          "hover:text-fg-strong",
-          current === normalize(link.href) ? "text-accent" : "text-fg-muted",
-        )}
-      >
-        {link.label}
-      </a>
-    ))
-  }
+  <a href="/ais/" class="text-fg-strong hover:text-fg-strong">
+    Open Waters AIS:
+  </a>
+  {links.map((link) => (
+    <a
+      href={link.href}
+      aria-current={current === normalize(link.href) ? "page" : undefined}
+      class={cn(
+        "hover:text-fg-strong",
+        current === normalize(link.href) ? "text-accent" : "text-fg-muted",
+      )}
+    >
+      {link.label}
+    </a>
+  ))}
 </nav>

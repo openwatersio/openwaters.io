@@ -8,7 +8,7 @@ import {
   type Observer,
 } from "@openwaters/almanac";
 
-import { startOfZonedDay } from "./time.ts";
+import { startOfCivilDate } from "./time.ts";
 
 const DAY_MS = 86_400_000;
 
@@ -104,6 +104,50 @@ export function sunHours(start: Date, end: Date, observer: Observer) {
   };
 }
 
+export function twilightBands(
+  start: Date,
+  end: Date,
+  observer: Observer,
+  events = sunEvents(start, end, observer),
+) {
+  const hours = (end.getTime() - start.getTime()) / 3_600_000;
+  const crossings = events.flatMap(({ time, kind }) =>
+    kind === "transit" || time < start || time >= end
+      ? []
+      : [{ time, transition: TRANSITIONS[kind] }],
+  );
+  // A polar day can stay in just one twilight stage. The next crossing
+  // identifies it without comparing apparent altitude to a geometric threshold.
+  const first = crossings[0]?.transition;
+  let stage: number;
+  if (first) stage = first[0];
+  else {
+    const altitude = sunAltAz(start, observer).altDeg;
+    if (altitude > 0) stage = 0;
+    else if (altitude < -18) stage = 4;
+    else {
+      const next = sunEvents(
+        end,
+        new Date(end.getTime() + 183 * DAY_MS),
+        observer,
+      ).find((e) => e.kind !== "transit");
+      if (!next || next.kind === "transit")
+        throw new RangeError("No twilight crossing in the next six months.");
+      stage = TRANSITIONS[next.kind][0];
+    }
+  }
+  let from = 0;
+  const bands: { from: number; to: number; stage: number }[] = [];
+  for (const event of crossings) {
+    const to = (event.time.getTime() - start.getTime()) / 3_600_000;
+    if (to > from) bands.push({ from, to, stage });
+    from = to;
+    stage = event.transition[1];
+  }
+  if (from < hours) bands.push({ from, to: hours, stage });
+  return bands;
+}
+
 export function twilightDay(
   latitude: number,
   month: 6 | 12,
@@ -119,31 +163,10 @@ export function twilightDay(
       "Choose a latitude from 90°S to 90°N and June or December.",
     );
   }
-  const start = startOfZonedDay(
-    timeZone,
-    new Date(Date.UTC(2026, month - 1, 21, 12) - (longitude / 360) * DAY_MS),
-  );
+  const start = startOfCivilDate(timeZone, Date.UTC(2026, month - 1, 21));
   const end = new Date(start.getTime() + DAY_MS);
   const observer = { latitudeDeg: latitude, longitudeDeg: longitude };
-  const crossings = sunEvents(start, end, observer).flatMap(({ time, kind }) =>
-    kind === "transit" ? [] : [{ time, transition: TRANSITIONS[kind] }],
-  );
-  // At these solstice dates/latitudes, a whole day without any crossing is polar
-  // daylight. The altitude check also distinguishes darkness without inventing a rise.
-  let stage: number = crossings.length
-    ? crossings[0]!.transition[0]
-    : sunAltAz(start, observer).altDeg > 0
-      ? 0
-      : 4;
-  let from = 0;
-  const bands: { from: number; to: number; stage: number }[] = [];
-  for (const event of crossings) {
-    const to = (event.time.getTime() - start.getTime()) / 3_600_000;
-    if (to > from) bands.push({ from, to, stage });
-    from = to;
-    stage = event.transition[1];
-  }
-  if (from < 24) bands.push({ from, to: 24, stage });
+  const bands = twilightBands(start, end, observer);
   const hour = (t: Date) => (t.getTime() - start.getTime()) / 3_600_000;
   const span = (s: SunSpan) => ({
     from: hour(s.from),

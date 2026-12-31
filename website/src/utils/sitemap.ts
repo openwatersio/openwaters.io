@@ -1,10 +1,10 @@
 // URL serialization percent-encodes everything that would break XML except `&`, which
-// it leaves intact — so an ampersand in a station id is the only thing left to escape.
+// it leaves intact — so an ampersand is the only thing left to escape.
 const escape = (value: string) => value.replace(/&/g, "&amp;");
 
 /**
  * Turns an `import.meta.glob` key from src/pages into the path Astro serves it at.
- * "./index.astro" -> "/", "./about.astro" -> "/about/", "./tides/index.astro" -> "/tides/"
+ * "./index.astro" -> "/", "./about.astro" -> "/about/", "./ais/index.astro" -> "/ais/"
  */
 export const toUrlPath = (globKey: string) => {
   const path = globKey

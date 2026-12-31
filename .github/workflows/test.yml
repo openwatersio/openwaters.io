@@ -13,15 +13,65 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: mise.toml
           cache: npm
       - run: npm ci
       # Some tests read the built pages in website/dist.
       - run: npm run build
+        env:
+          # Release fetches exceed the anonymous API limit on shared runner IPs.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm test -w website
+      - run: npm run og:build -w website
+      - name: Test the shared OG Worker
+        run: |
+          npx --no-install wrangler dev -c website/og-worker/dist/openwaters_og/wrangler.json --port 8797 > "$RUNNER_TEMP/og-worker.log" 2>&1 &
+          og_pid=$!
+          trap 'kill "$og_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 3 http://127.0.0.1:8797/ || { cat "$RUNNER_TEMP/og-worker.log"; exit 1; }
+          TEST_OG_URL=http://127.0.0.1:8797 node --test website/og-worker/worker.test.ts || { cat "$RUNNER_TEMP/og-worker.log"; exit 1; }
       - run: npm run build -w api
+      - run: npm test -w api
+      - name: Test the API Worker
+        run: |
+          npx --no-install wrangler dev -c api/wrangler.jsonc --port 8798 > "$RUNNER_TEMP/api-worker.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8798/health || { cat "$RUNNER_TEMP/api-worker.log"; exit 1; }
+          TEST_API_URL=http://127.0.0.1:8798 npm test -w api || { cat "$RUNNER_TEMP/api-worker.log"; exit 1; }
+      - run: npm run build -w mcp
+      - run: npm test -w mcp
+      - run: npm run check:gateway
+
+  # stations/ has its own lockfile and is not a root workspace.
+  stations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: stations
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: stations/mise.toml
+          cache: npm
+          cache-dependency-path: stations/package-lock.json
+      - run: npm ci
+      # The typecheck and some tests read files the build generates.
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      # Compares the website's redirects with the station list built above.
+      - name: Check the station redirects
+        working-directory: .
+        run: |
+          npm ci
+          npm run check:station-redirects -w website

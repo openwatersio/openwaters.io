@@ -1,5 +1,13 @@
-const ORIGIN = "https://openwaters.io";
-const TRACKER = "https://plausible.io/js/pa-CnBZo6s5P3gQNuI-h-gdb.js";
+export const ANALYTICS_DOMAIN = "openwaters.io";
+export const ANALYTICS_SCRIPT_PATH = "/js/script";
+export const ANALYTICS_EVENT_PATH = "/api/event";
+const ORIGIN = `https://${ANALYTICS_DOMAIN}`;
+
+export function isAnalyticsHost(hostname: string): boolean {
+  return (
+    hostname === ANALYTICS_DOMAIN || hostname === `www.${ANALYTICS_DOMAIN}`
+  );
+}
 
 const sources = [
   "google",
@@ -44,6 +52,10 @@ const referrers = [
 ];
 
 const resources: Record<string, { resource: string; action: string }> = {
+  "https://apps.apple.com/app/slackwater-tides-current/id6813654837": {
+    resource: "slackwater-app-store",
+    action: "download",
+  },
   "https://github.com/openwatersio/aiscast": {
     resource: "aiscast-project",
     action: "project",
@@ -61,6 +73,22 @@ const resources: Record<string, { resource: string; action: string }> = {
   "https://github.com/openwatersio/aiscast/discussions": {
     resource: "aiscast-discussions",
     action: "community",
+  },
+  "https://claude.ai/directory/open-waters-ais": {
+    resource: "ais-mcp-claude",
+    action: "install",
+  },
+  "https://claude.ai/directory/open-waters-almanac": {
+    resource: "almanac-mcp-claude",
+    action: "install",
+  },
+  "https://cursor.com/en/install-mcp": {
+    resource: "ais-mcp-cursor",
+    action: "install",
+  },
+  "https://vscode.dev/redirect/mcp/install": {
+    resource: "ais-mcp-vscode",
+    action: "install",
   },
   "https://www.npmjs.com/package/signalk-aiscast": {
     resource: "signalk-package",
@@ -118,10 +146,7 @@ const resources: Record<string, { resource: string; action: string }> = {
 };
 
 type EventName =
-  | "resource_handoff"
-  | "contact_started"
-  | "ais_token_issued"
-  | "ais_station_receiving_observed";
+  "resource_handoff" | "contact_started" | "ais_checkout_started";
 type Action = { name: EventName; props: Record<string, string> };
 type Payload = Record<string, unknown>;
 
@@ -134,18 +159,23 @@ function pageUrl(
     const url = new URL(value);
     if (
       url.protocol !== "https:" ||
-      !["openwaters.io", "www.openwaters.io"].includes(url.host) ||
+      !isAnalyticsHost(url.host) ||
       url.username ||
       url.password
     )
       return null;
     let path = url.pathname;
     if (!path.endsWith("/")) path += "/";
-    if (!pages.includes(path)) {
+    // Account pages are served by the accounts Worker and their paths can name a station, so they all count as one.
+    if (path.startsWith("/account/")) path = "/account/";
+    else if (!pages.includes(path)) {
       const group = [
         "/ais/vessels/",
         "/ais/stations/",
         "/tides/stations/",
+        // Station pages are served by the stations Worker; its own tracker groups them the same way.
+        "/tides/en/",
+        "/currents/en/",
       ].find((prefix) => path.startsWith(prefix));
       path = group ? `${group}_redacted/` : "/404/";
     }
@@ -172,8 +202,7 @@ function referrer(value: unknown, pages: readonly string[]): string | null {
       url.password
     )
       return null;
-    if (["openwaters.io", "www.openwaters.io"].includes(url.host))
-      return pageUrl(value, pages);
+    if (isAnalyticsHost(url.host)) return pageUrl(value, pages);
     const host = referrers.find(
       (host) => url.hostname === host || url.hostname.endsWith(`.${host}`),
     );
@@ -187,16 +216,22 @@ function properties(
   name: unknown,
   props: Record<string, unknown>,
 ): Record<string, string> | null {
+  // The account page sends these two through the proxy. It does not load the tracker.
   if (name === "pageview" || name === "ais_station_receiving_observed")
     return {};
+  if (name === "ais_token_issued" && props.operation === "initial")
+    return { operation: "initial" };
   if (
-    name === "ais_token_issued" &&
-    ["initial", "reissue"].includes(String(props.operation))
+    name === "ais_checkout_started" &&
+    typeof props.plan === "string" &&
+    typeof props.interval === "string" &&
+    ["fleet", "region", "world"].includes(props.plan) &&
+    ["monthly", "annual"].includes(props.interval)
   )
-    return { operation: String(props.operation) };
+    return { plan: props.plan, interval: props.interval };
   if (
     name === "contact_started" &&
-    ["ais", "ais-token", "contact", "site"].includes(String(props.context))
+    ["ais", "contact", "site"].includes(String(props.context))
   )
     return { context: String(props.context) };
   if (name === "resource_handoff") {
@@ -226,7 +261,7 @@ export function sanitizePayload(
   return {
     n: payload.n,
     v: typeof payload.v === "number" ? payload.v : 36,
-    d: "openwaters.io",
+    d: ANALYTICS_DOMAIN,
     u: url,
     r: referrer(payload.r, pages),
     ...(Object.keys(props).length ? { p: props } : {}),
@@ -238,13 +273,7 @@ export function handoff(href: string, path: string): Action | null {
     const url = new URL(href, ORIGIN);
     if (url.protocol === "mailto:" && url.pathname === "hello@openwaters.io") {
       const context =
-        path === "/ais/token/"
-          ? "ais-token"
-          : path === "/ais/"
-            ? "ais"
-            : path === "/contact/"
-              ? "contact"
-              : "site";
+        path === "/ais/" ? "ais" : path === "/contact/" ? "contact" : "site";
       return { name: "contact_started", props: { context } };
     }
     if (url.protocol !== "https:" || url.username || url.password) return null;
@@ -294,15 +323,12 @@ export function track(
 
 let started = false;
 export function startAnalytics(pages: readonly string[]): void {
-  if (
-    started ||
-    !["openwaters.io", "www.openwaters.io"].includes(window.location.hostname)
-  )
-    return;
+  if (started || !isAnalyticsHost(window.location.hostname)) return;
   started = true;
   try {
     // Configure before loading: site settings must never enable raw URL collectors.
     tracker().o = {
+      endpoint: ANALYTICS_EVENT_PATH,
       outboundLinks: false,
       fileDownloads: false,
       formSubmissions: false,
@@ -310,7 +336,7 @@ export function startAnalytics(pages: readonly string[]): void {
       transformRequest: (payload: Payload) => sanitizePayload(payload, pages),
     };
     const script = document.createElement("script");
-    script.src = TRACKER;
+    script.src = ANALYTICS_SCRIPT_PATH;
     script.async = true;
     script.referrerPolicy = "no-referrer";
     document.head.append(script);
@@ -325,6 +351,9 @@ export function startAnalytics(pages: readonly string[]): void {
           ? event.target.closest("a[href]")
           : null;
       if (!(link instanceof HTMLAnchorElement)) return;
+      const plan = link.dataset.aisPlan;
+      const interval = link.dataset.aisInterval;
+      if (plan && interval) track("ais_checkout_started", { plan, interval });
       const action = handoff(link.href, window.location.pathname);
       if (action) track(action.name, action.props);
     };

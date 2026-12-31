@@ -2,13 +2,16 @@ import {
   planetAltAz,
   planetEvents,
   planetHeliocentricPosition,
+  planetParades,
   planetPosition,
   sunAltAz,
   sunEvents,
   type Planet,
+  type PlanetParade,
 } from "@openwaters/almanac";
 import type { Place } from "./LocationPicker.tsx";
-import { DAY_MS, startOfZonedDay } from "./time.ts";
+import { twilightBands } from "./demoData.ts";
+import { DAY_MS, MINUTE_MS, startOfCivilDate, zonedDayKey } from "./time.ts";
 
 export const PLANETS = [
   { id: "mercury", name: "Mercury", color: "#c4c8d0" },
@@ -20,32 +23,68 @@ export const PLANETS = [
   { id: "neptune", name: "Neptune", color: "#7f9cf5" },
 ] as const;
 
+export function paradeTimes(
+  { startUtc, endUtc }: Pick<PlanetParade, "startUtc" | "endUtc">,
+  timeZone: string,
+  locale?: string,
+) {
+  const duration = endUtc.getTime() - startUtc.getTime();
+  const clock: Intl.DateTimeFormatOptions = {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    second: duration < MINUTE_MS ? "2-digit" : undefined,
+    fractionalSecondDigits: duration < 1000 ? 3 : undefined,
+    timeZoneName: "short",
+  };
+  const dated = { ...clock, month: "short", day: "numeric" } as const;
+  const sameDay =
+    zonedDayKey(timeZone, startUtc) === zonedDayKey(timeZone, endUtc);
+  // formatRange can label both ends with the same zone across a clock change.
+  return `${startUtc.toLocaleString(locale, dated)} – ${endUtc.toLocaleString(locale, sameDay ? clock : dated)}`;
+}
+
+export const FIRST_EVENING = "1951-01-01";
+export const LAST_EVENING = "2099-12-30";
+
 export function planetNight(date: string, place: Place) {
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-    date < "1951-01-01" ||
-    date > "2099-12-30" ||
+    date < FIRST_EVENING ||
+    date > LAST_EVENING ||
     new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) !== date
   )
-    throw new RangeError("Choose a date from 1951 through 2099.");
+    throw new RangeError(
+      `Choose an evening from ${FIRST_EVENING} through ${LAST_EVENING}.`,
+    );
   const observer = { latitudeDeg: place.lat, longitudeDeg: place.lon };
-  const seed = new Date(
-    Date.parse(`${date}T12:00:00Z`) - (place.lon / 360) * DAY_MS,
-  );
-  const midnight = startOfZonedDay(place.tz, seed);
-  const noon = new Date(midnight.getTime() + 12 * 3_600_000);
+  const day = Date.parse(date);
+  const midnight = startOfCivilDate(place.tz, day);
+  const next = startOfCivilDate(place.tz, day + DAY_MS);
+  if (+midnight === +next)
+    throw new RangeError("That date does not exist here.");
+  // In high latitudes the evening's sunset can fall before 12:00 or after
+  // midnight. Use the solar day between consecutive upper transits.
   const events = sunEvents(
-    noon,
-    new Date(noon.getTime() + 2 * DAY_MS),
+    midnight,
+    new Date(next.getTime() + 2 * DAY_MS),
     observer,
   );
+  const [noon, nextNoon] = events.filter((e) => e.kind === "transit");
+  if (!noon || noon.time >= next || !nextNoon)
+    throw new RangeError(
+      `No solar noon falls on this date in ${place.tz} at this location. Check your device time zone or choose a nearby date.`,
+    );
   const sunset = events.find(
-    (e) => e.kind === "set" && e.time.getTime() < noon.getTime() + DAY_MS,
+    (e) => e.kind === "set" && e.time >= noon.time && e.time < nextNoon.time,
   )?.time;
+  const start = sunset ?? noon.time;
+  const limit = new Date(start.getTime() + DAY_MS);
   const sunrise =
-    sunset && events.find((e) => e.kind === "rise" && e.time > sunset)?.time;
-  const start = sunset ?? noon;
-  const end = sunrise ?? new Date(start.getTime() + DAY_MS);
+    sunset &&
+    events.find((e) => e.kind === "rise" && e.time > sunset && e.time <= limit)
+      ?.time;
+  const end = sunrise ?? limit;
   const samples = Array.from({ length: 145 }, (_, i) => {
     const time = new Date(
       start.getTime() + ((end.getTime() - start.getTime()) * i) / 144,
@@ -60,10 +99,13 @@ export function planetNight(date: string, place: Place) {
     start,
     end,
     samples,
+    bands: twilightBands(start, end, observer, events),
+    parades: (minimumPlanets: number, sunAltitudeDeg = -6) =>
+      planetParades(start, end, observer, minimumPlanets, sunAltitudeDeg),
     polar: !sunset
       ? samples.every((s) => s.sun > 0)
         ? "The Sun stays above the horizon."
-        : "There is no sunset on this date. A full 24 hours is shown."
+        : "There is no sunset this evening. The chart shows 24 hours."
       : !sunrise
         ? "There is no following sunrise in this window. A full 24 hours is shown."
         : "",

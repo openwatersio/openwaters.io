@@ -16,3 +16,11 @@ updates:
       npm:
         update-types: [minor, patch]
         patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /stations
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        update-types: [minor, patch]
+        patterns: ["*"]

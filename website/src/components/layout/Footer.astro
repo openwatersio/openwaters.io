@@ -1,18 +1,22 @@
 ---
+import { aisComparisonLinks } from "../../utils/ais-comparisons";
+import { slackwaterLink } from "../../utils/slackwater-link";
 import Logo from "./Logo.astro";
 
 const columns = [
   {
     title: "Projects",
     links: [
+      { label: "Apps", href: "/apps/" },
       {
         label: "Slackwater",
-        href: "https://slackwater.xyz/",
+        href: slackwaterLink("/", "footer"),
       },
-      { label: "Tides", href: "/tides/" },
+      { label: "Tides", href: "/tides/en/" },
+      { label: "Currents", href: "/currents/en/" },
       { label: "Charts", href: "/charts/" },
       { label: "AIS", href: "/ais/" },
-      { label: "AIS live map", href: "/ais/vessels" },
+      { label: "AIS vessels", href: "/ais/vessels" },
       { label: "Sky", href: "/sky/" },
       { label: "Bathymetry", href: "/bathymetry/" },
     ],
@@ -26,6 +30,7 @@ const columns = [
       { label: "Discord", href: "https://discord.gg/HTdZ4s9unG" },
     ],
   },
+  { title: "Compare AIS", links: aisComparisonLinks },
   {
     title: "Open Waters",
     links: [
@@ -33,6 +38,7 @@ const columns = [
       { label: "Updates", href: "/updates/" },
       { label: "Contact", href: "/contact/" },
       { label: "License", href: "/license/" },
+      { label: "Terms", href: "/terms/" },
       { label: "Privacy", href: "/privacy/" },
     ],
   },
@@ -43,8 +49,8 @@ const currentYear = new Date().getFullYear();
 
 <footer class="border-line bg-well mt-auto border-t">
   <div class="container-custom py-14">
-    <div class="grid grid-cols-2 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-      <div class="col-span-2 md:col-span-1">
+    <div class="grid grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div class="col-span-full lg:col-span-1">
         <a
           href="/"
           class="text-fg-strong hover:text-fg-strong flex items-center gap-2.5 text-lg font-semibold tracking-tight"
@@ -56,32 +62,23 @@ const currentYear = new Date().getFullYear();
           Open source marine software and data.
         </p>
       </div>
-      {
-        columns.map((column) => (
-          <div>
-            <h2 class="eyebrow text-fg-faint mb-4 text-[11px]">
-              {column.title}
-            </h2>
-            <ul class="space-y-2.5 text-sm">
-              {column.links.map((link) => (
-                <li>
-                  <a
-                    href={link.href}
-                    class="text-fg-muted hover:text-fg-strong"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+      {columns.map((column) => (
+        <div>
+          <h2 class="eyebrow text-fg-faint mb-4 text-[11px]">{column.title}</h2>
+          <ul class="space-y-2.5 text-sm">
+            {column.links.map((link) => (
+              <li>
+                <a href={link.href} class="text-fg-muted hover:text-fg-strong">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
 
-    <div
-      class="border-line text-fg-faint mt-12 flex flex-col gap-3 border-t pt-6 text-sm sm:flex-row sm:items-center sm:justify-between"
-    >
+    <div class="border-line text-fg-faint mt-12 flex flex-col gap-3 border-t pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p>
         © {currentYear} Open Water Software, LLC. Some rights reserved.{" "}
         <a href="/license/" class="text-fg-muted hover:text-fg-strong">

@@ -1,0 +1,75 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import AisNav from "../../../components/ais/AisNav.astro";
+import { aisFaq } from "../_faq";
+import { faqPage } from "../../../utils/schema";
+---
+
+<MainLayout
+  title="Open Waters AIS FAQ"
+  description="Find answers about AIS access, coverage, data licensing, and integrations."
+  schema={faqPage("/ais/faq/", aisFaq)}
+>
+  <div class="container-custom max-w-3xl py-16">
+    <AisNav class="mb-8" />
+    <h1>Open Waters AIS FAQ</h1>
+    {["Access", "Coverage", "Licensing", "Integrations"].map((group) => (
+      <section class="mt-12">
+        <h2>{group}</h2>
+        {aisFaq
+          .filter((item) => item.group === group)
+          .map((item) => (
+            <section
+              id={item.id}
+              class="scroll-mt-24 border-b border-line py-5"
+            >
+              <h3 class="text-lg font-semibold">
+                <a href={`#${item.id}`}>{item.q}</a>
+              </h3>
+              <p class="my-2">
+                {item.a}{" "}
+                {item.link && <a href={item.link.href}>{item.link.label}</a>}
+              </p>
+              <a
+                class="text-sm"
+                href={`#${item.id}`}
+                aria-label={`Copy link to: ${item.q}`}
+                data-copy-answer
+              >
+                Copy link
+              </a>
+            </section>
+          ))}
+      </section>
+    ))}
+    <span class="sr-only" role="status" id="copy-status"></span>
+    <script>
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(
+        "[data-copy-answer]",
+      )) {
+        link.addEventListener("click", async (event) => {
+          if (
+            !navigator.clipboard ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+          event.preventDefault();
+          try {
+            await navigator.clipboard.writeText(link.href);
+            link.textContent = "Copied";
+            document.querySelector("#copy-status")!.textContent =
+              "Answer link copied";
+            window.setTimeout(() => {
+              link.textContent = "Copy link";
+            }, 2000);
+          } catch {
+            window.location.hash = link.hash;
+          }
+        });
+      }
+    </script>
+  </div>
+</MainLayout>

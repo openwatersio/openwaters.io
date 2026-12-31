@@ -1,4 +1,7 @@
 ---
+import { getCollection } from "astro:content";
+
+import AnnouncementChip from "../components/layout/AnnouncementChip.astro";
 import Header from "../components/layout/Header.astro";
 import Analytics from "../components/Analytics.astro";
 import Footer from "../components/layout/Footer.astro";
@@ -6,11 +9,18 @@ import "../styles/global.css";
 import { cn } from "../utils/cn";
 import { CONTACT_EMAIL } from "../utils/constants";
 import { jsonLd, organization } from "../utils/schema";
+import { promotedAnnouncement } from "../utils/announcement-chip";
 
 interface Props {
   title?: string;
   description?: string;
   image?: string; // site-relative path to a preview image for link unfurls
+  /** Override the generated card text; image replaces the card entirely. */
+  og?: {
+    title?: string;
+    description?: string;
+    background?: "bathymetry" | "ais";
+  };
   fullscreen?: boolean;
   /** Page-specific JSON-LD. Organization is emitted on every page regardless. */
   schema?: unknown;
@@ -19,20 +29,32 @@ interface Props {
 }
 
 const {
-  title = "Open Waters - Open Source Marine Software and Data",
-  description = "Open source tools and data for understanding and navigating the sea. Tide predictions, bathymetry, and more.",
-  image = "/og/openwaters.png",
+  title = "Open Source Marine Software and Data",
+  description = "Tools and data for understanding and navigating the sea. Tide predictions, AIS, bathymetry, and more.",
+  image,
+  og,
   fullscreen = false,
   schema,
   feed,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const imageURL = new URL(image, Astro.site);
-const fullTitle =
-  title === "Open Waters - Open Source Marine Software and Data"
-    ? title
-    : `${title} | Open Waters`;
+const imageURL = new URL(image ?? "/share-card", Astro.site);
+if (!image) {
+  if (og?.background) imageURL.searchParams.set("background", og.background);
+  imageURL.searchParams.set("title", og?.title ?? title);
+  imageURL.searchParams.set("description", og?.description ?? description);
+}
+const fullTitle = `${title} | Open Waters`;
+
+// Map viewers fill the screen, so they leave the announcement out.
+const announcement = fullscreen
+  ? undefined
+  : promotedAnnouncement(await getCollection("announcements"), {
+      pathname: Astro.url.pathname,
+      now: Date.now(),
+      includeUnpublished: import.meta.env.DEV,
+    });
 ---
 
 <!doctype html>
@@ -53,7 +75,7 @@ const fullTitle =
     {feed && <link rel="alternate" type="application/rss+xml" href={feed} />}
 
     <!-- Open Graph -->
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content="website" />
@@ -72,22 +94,21 @@ const fullTitle =
       is:inline
       set:html={jsonLd(organization(CONTACT_EMAIL))}
     />
-    {
-      schema && (
-        <script
-          type="application/ld+json"
-          is:inline
-          set:html={jsonLd(schema)}
-        />
-      )
-    }
+    {schema && (
+      <script type="application/ld+json" is:inline set:html={jsonLd(schema)} />
+    )}
 
     <Analytics />
   </head>
   <body
-    class={cn({ "flex min-h-screen flex-col": true, fullscreen: fullscreen })}
+    class={cn({
+      "flex min-h-screen flex-col": true,
+      fullscreen: fullscreen,
+      "has-announcement": announcement,
+    })}
   >
     <Header />
+    {announcement && <AnnouncementChip announcement={announcement} />}
     <main class="flex-1">
       <slot />
     </main>

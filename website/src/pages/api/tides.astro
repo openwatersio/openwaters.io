@@ -1,4 +1,5 @@
 ---
+import { slackwaterLink } from "../../utils/slackwater-link";
 import ApiLayout from "../../layouts/ApiLayout.astro";
 import ApiEndpoint from "../../components/api/ApiEndpoint.astro";
 import Card from "../../components/ui/Card.astro";
@@ -40,12 +41,39 @@ const sections = [
     Tide predictions from harmonic constituents, powered by the open source{" "}
     <a
       href="https://github.com/openwatersio/slackwater"
-      class="text-accent hover:text-accent-hover font-medium">Slackwater</a
-    > engine. Open and free, no authentication required, and described by an <a
+      class="text-accent hover:text-accent-hover font-medium"
+    >
+      Slackwater
+    </a>{" "}
+    engine. Free for{" "}
+    <a
+      href="/terms/commercial-use/"
+      class="text-accent hover:text-accent-hover font-medium"
+    >
+      non-commercial use
+    </a>
+    , with no authentication required, and described by an{" "}
+    <a
       href="/openapi.json"
       class="text-accent hover:text-accent-hover font-medium"
-      >OpenAPI specification</a
-    >.
+    >
+      OpenAPI specification
+    </a>
+    . Browse tide stations on the{" "}
+    <a
+      href="/tides/en/"
+      class="text-accent hover:text-accent-hover font-medium"
+    >
+      station pages
+    </a>{" "}
+    or in the{" "}
+    <a
+      href={slackwaterLink("/", "api-tides-app")}
+      class="text-accent hover:text-accent-hover font-medium"
+    >
+      Slackwater app
+    </a>
+    .
   </p>
 
   <div id="getting-started" class="mb-16 scroll-mt-24">
@@ -56,6 +84,22 @@ const sections = [
           <h3 class="mb-3 text-xl font-semibold">Authentication</h3>
           <p class="text-fg-muted">
             The tides API is open and does not require authentication.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="mb-3 text-xl font-semibold">User-Agent</h3>
+          <p class="text-fg-muted">
+            All requests require a valid <code>User-Agent</code> header that
+            names your app, version, and a URL or email address, such as{" "}
+            <code>my-app/1.2 (you@example.org)</code>. See the{" "}
+            <a
+              href="/terms/user-agent/"
+              class="text-accent hover:text-accent-hover font-medium"
+            >
+              User-Agent policy
+            </a>
+            .
           </p>
         </div>
 
@@ -78,31 +122,37 @@ const sections = [
             body:
           </p>
           <div class="bg-well text-fg-strong overflow-x-auto rounded-lg p-4">
-            <pre
-              class="text-sm"><code>{`{
-  "message": "Invalid parameters",
+            <pre class="text-sm"><code>{`{
+  "message": "latitude must be <= 90",
   "errors": [
     {
-      "path": "/latitude",
-      "message": "must be between -90 and 90",
-      "errorCode": "INVALID_NUMBER"
+      "path": "latitude",
+      "message": "latitude must be <= 90"
     }
   ]
 }`}</code></pre>
           </div>
+          <p class="text-fg-muted mt-4">
+            A Canadian Hydrographic Service tide station is found by id, with{" "}
+            <code>predictions: false</code> and the reason in{" "}
+            <code>unavailable</code>. Its <code>extremes</code> and{" "}
+            <code>timeline</code> return HTTP 451, because CHS terms forbid
+            redistributing its predictions. A request by position whose nearest port
+            is one of these uses a station within 2 km of that port that can be
+            predicted. If there is none, it returns 451 too, instead of
+            predictions for a different place.
+          </p>
         </div>
       </div>
     </Card>
   </div>
 
-  {
-    Array.from(groupedEndpoints.entries()).map(([tag, tagEndpoints]) => (
-      <div id={tagId(tag)} class="mb-16 scroll-mt-24">
-        {showGroups && <h2 class="mb-6 text-3xl font-semibold">{tag}</h2>}
-        {tagEndpoints.map((endpoint) => (
-          <ApiEndpoint endpoint={endpoint} id={endpointId(endpoint)} />
-        ))}
-      </div>
-    ))
-  }
+  {Array.from(groupedEndpoints.entries()).map(([tag, tagEndpoints]) => (
+    <div id={tagId(tag)} class="mb-16 scroll-mt-24">
+      {showGroups && <h2 class="mb-6 text-3xl font-semibold">{tag}</h2>}
+      {tagEndpoints.map((endpoint) => (
+        <ApiEndpoint endpoint={endpoint} id={endpointId(endpoint)} />
+      ))}
+    </div>
+  ))}
 </ApiLayout>

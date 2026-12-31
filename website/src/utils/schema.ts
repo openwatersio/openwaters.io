@@ -1,8 +1,9 @@
+import { aisStartingPriceUSD, aisTrialDays } from "../pages/ais/_plans.ts";
 export const SITE = "https://openwaters.io";
 const MIT = "https://opensource.org/licenses/MIT";
 
-// Station names arrive from the API, so a name containing "</script>" would close the
-// tag early. Escaping "<" is the standard mitigation and leaves the JSON valid.
+// A value containing "</script>" would close the tag early. Escaping "<" is the
+// standard mitigation and leaves the JSON valid.
 export const jsonLd = (data: unknown) =>
   JSON.stringify(data).replace(/</g, "\\u003c");
 
@@ -19,6 +20,19 @@ export const website = {
   alternateName: "openwaters.io",
   url: `${SITE}/`,
 };
+
+// Callers render the same questions and answers on the page.
+export const faqPage = (path: string, items: { q: string; a: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  url: `${SITE}${path}`,
+  publisher,
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+});
 
 // Emitted on every page by MainLayout. Takes the address rather than importing
 // constants.ts, which reads import.meta.env and so cannot be loaded by node --test.
@@ -42,7 +56,10 @@ export const organization = (email: string) => ({
   },
   description:
     "Open source tools and data for understanding and navigating the sea.",
-  sameAs: ["https://github.com/openwatersio"],
+  sameAs: [
+    "https://github.com/openwatersio",
+    "https://www.linkedin.com/company/openwatersio/",
+  ],
   makesOffer: [
     {
       "@type": "Offer",
@@ -51,7 +68,7 @@ export const organization = (email: string) => ({
       priceCurrency: "USD",
       url: `${SITE}/api/tides/`,
       description:
-        "Free tide predictions without authentication, subject to published rate limits and source data licenses.",
+        "Tide predictions without authentication, free for non-commercial use, subject to published rate limits and source data licenses.",
       itemOffered: { "@type": "Service", name: "Open Waters Tides API" },
     },
     {
@@ -61,7 +78,7 @@ export const organization = (email: string) => ({
       priceCurrency: "USD",
       url: `${SITE}/api/currents/`,
       description:
-        "Free tidal current predictions without authentication, subject to published rate limits and source data licenses.",
+        "Tidal current predictions without authentication, free for non-commercial use, subject to published rate limits and source data licenses.",
       itemOffered: { "@type": "Service", name: "Open Waters Currents API" },
     },
     {
@@ -69,9 +86,9 @@ export const organization = (email: string) => ({
       name: "Open Waters AIS free personal access",
       price: 0,
       priceCurrency: "USD",
-      url: `${SITE}/ais/#limits`,
+      url: `${SITE}/api/ais/#limits`,
       description:
-        "Real-time vessel data from coastal authorities and volunteer receivers, free for personal use through an aisstream-compatible API. Anonymous and Personal tiers have published usage limits; contributing receiver data earns the free Contributor tier. Source data terms apply.",
+        "Real-time vessel data from coastal authorities and volunteer receivers, free for personal use through an aisstream-compatible API. Anonymous and Personal tiers have published usage limits; qualifying receiver contributors get commercial access within contributor limits. Source data terms apply.",
       itemOffered: { "@type": "Service", name: "Open Waters AIS" },
     },
     {
@@ -81,15 +98,14 @@ export const organization = (email: string) => ({
       priceCurrency: "USD",
       url: `${SITE}/charts/`,
       description:
-        "Free Seamap and Seascape chart tiles with the attribution required on each chart's page. Not for navigation.",
+        "Seamap and Seascape chart tiles, free for non-commercial use with the attribution required on each chart's page. Not for navigation.",
       itemOffered: { "@type": "Service", name: "Open Waters chart tiles" },
     },
     {
       "@type": "Offer",
       name: "Open Waters AIS Commercial",
-      url: `${SITE}/contact/`,
-      description:
-        "Paid AIS access for products, fleets, or support. Pricing is arranged by email; contact us for a quote.",
+      url: `${SITE}/ais/pricing/`,
+      description: `Paid AIS plans for products and fleets: Fleet, Region, and World start at ${aisStartingPriceUSD} a month, require a card, and include a ${aisTrialDays}-day trial; Custom plans with an SLA are available by arrangement.`,
       itemOffered: {
         "@type": "Service",
         name: "Open Waters AIS Commercial tier",
@@ -98,8 +114,8 @@ export const organization = (email: string) => ({
   ],
 });
 
-// Every Open Waters project is MIT unless stated otherwise — see /license/. Projects
-// whose licensing is genuinely per-source (Seascape's tiles) don't use this.
+// For MIT projects only. /license/ lists each project's license, and a project
+// under another license needs its own schema.
 export const softwareSourceCode = (project: {
   name: string;
   description: string;
@@ -117,31 +133,4 @@ export const softwareSourceCode = (project: {
   license: MIT,
   isAccessibleForFree: true,
   author: publisher,
-});
-
-export const place = (station: {
-  name: string;
-  latitude: number;
-  longitude: number;
-  region?: string;
-  country?: string;
-}) => ({
-  "@context": "https://schema.org",
-  "@type": "Place",
-  name: station.name,
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: station.latitude,
-    longitude: station.longitude,
-  },
-  // Omitted entirely when the catalogue has neither, rather than emitting empty fields.
-  ...(station.region || station.country
-    ? {
-        address: {
-          "@type": "PostalAddress",
-          ...(station.region ? { addressRegion: station.region } : {}),
-          ...(station.country ? { addressCountry: station.country } : {}),
-        },
-      }
-    : {}),
 });

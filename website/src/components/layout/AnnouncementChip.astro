@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import Icon from "../Icon.astro";
+import { entryHref } from "../../utils/changelog-entries";
+
+interface Props {
+  announcement: CollectionEntry<"announcements">;
+}
+
+const { announcement } = Astro.props;
+---
+
+<!--
+  Floats over the top of the page, just under the fixed header, and scrolls away
+  with it. Absolute, so pages keep their layout, including heroes that run under
+  the header.
+-->
+<div class="pointer-events-none absolute inset-x-0 top-header z-40 flex justify-center px-4 pt-1.5 sm:pt-3">
+  <a
+    href={entryHref(announcement)}
+    class="group border-accent/30 bg-canvas/80 hover:border-accent/60 focus-visible:outline-accent pointer-events-auto flex max-w-full min-w-0 items-center gap-2 rounded-full border py-0.5 pr-3 pl-0.5 text-xs sm:py-1 sm:pl-1 sm:text-sm shadow-lg shadow-black/20 backdrop-blur-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <span class="bg-accent/15 text-accent flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold sm:text-xs tracking-wide uppercase">
+      <Icon name="mdi:bullhorn-outline" class="size-3.5" />
+      <span class="sr-only">Announcement:</span>
+      <span aria-hidden="true">News</span>
+    </span>
+    <span class="text-fg group-hover:text-fg-strong truncate font-medium">
+      {announcement.data.title}
+    </span>
+    <Icon
+      name="mdi:arrow-right"
+      class="text-accent size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+    />
+  </a>
+</div>

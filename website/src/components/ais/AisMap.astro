@@ -13,8 +13,7 @@ const { class: className, center, zoom } = Astro.props;
   data-ais-map
   data-center={JSON.stringify(center)}
   data-zoom={zoom}
->
-</div>
+></div>
 
 <style is:global>
   .ais-pulses {
@@ -180,7 +179,8 @@ const { class: className, center, zoom } = Astro.props;
     type?: number;
     kind?: string;
     name?: string;
-    seen: number;
+    seen: number; // last heard, by any message
+    posAt: number; // when lat and lon were reported; static messages leave it alone
     source?: string;
     station?: string;
     msg_type?: string;
@@ -262,14 +262,16 @@ const { class: className, center, zoom } = Astro.props;
         for (const f of fc.features) {
           const p = f.properties;
           const seen = Date.parse(p.seen);
-          if (!Number.isFinite(seen)) continue;
-          const v = vessels.get(p.mmsi) || { seen: 0 };
+          const posAt = Date.parse(p.position_at);
+          if (!Number.isFinite(seen) || !Number.isFinite(posAt)) continue;
+          const v = vessels.get(p.mmsi) || { seen: 0, posAt: 0 };
           // a live event may already have overtaken this snapshot row
           if (seen < v.seen) continue;
           Object.assign(v, p, {
             lon: f.geometry.coordinates[0],
             lat: f.geometry.coordinates[1],
             seen,
+            posAt,
           });
           vessels.set(p.mmsi, v);
           noteSource(p.source);
@@ -307,7 +309,11 @@ const { class: className, center, zoom } = Astro.props;
 
     function onEvent(ev: any) {
       const m = ev.message || {};
-      const v = vessels.get(ev.mmsi) || { kind: "vessel", seen: 0 };
+      const v = vessels.get(ev.mmsi) || {
+        kind: "vessel",
+        seen: 0,
+        posAt: 0,
+      };
       const t = Date.parse(ev.time);
       if (!Number.isFinite(t)) return;
       // late arrivals (AISHub lags about a minute) fold in static fields only, so the marker never jumps backwards
@@ -315,6 +321,8 @@ const { class: className, center, zoom } = Astro.props;
       if (ev.lat != null && !stale) {
         v.lat = ev.lat;
         v.lon = ev.lon;
+        // a message without its own position carries the last known one, and says when that was
+        v.posAt = ev.position_at ? Date.parse(ev.position_at) : t;
       }
       if (POSITION_TYPES.has(ev.msg_type) && !stale) {
         const lr = ev.msg_type === "LongRangeAisBroadcastMessage";
@@ -345,7 +353,7 @@ const { class: className, center, zoom } = Astro.props;
         });
       vessels.set(ev.mmsi, v);
       noteSource(ev.source);
-      if (v.lat != null && !stale) {
+      if (v.lat != null && !stale && Date.now() - v.posAt <= TTL) {
         pulse(v);
         if (calloutPending.length < 500) calloutPending.push(ev.mmsi);
       }
@@ -472,6 +480,7 @@ const { class: className, center, zoom } = Astro.props;
         !v ||
         v.lat == null ||
         v.lon == null ||
+        Date.now() - v.posAt > TTL ||
         callouts.has(mmsi) ||
         Date.now() - (carded.get(mmsi) ?? 0) < CALLOUT_COOLDOWN_MS
       )
@@ -495,7 +504,7 @@ const { class: className, center, zoom } = Astro.props;
           .join(" · ") || cls;
       el.innerHTML =
         `<strong>${esc(v.name || mmsi)}</strong>${esc(detail)}` +
-        `<small>${v.name ? `${mmsi} · ` : ""}<span data-ago="${mmsi}">${agoText(v.seen)}</span></small>`;
+        `<small>${v.name ? `${mmsi} · ` : ""}<span data-ago="${mmsi}">${agoText(v.posAt)}</span></small>`;
       calloutLayer.appendChild(el);
 
       // Try the four corners around the ship; take the first spot inside the
@@ -587,7 +596,7 @@ const { class: className, center, zoom } = Astro.props;
         .querySelectorAll<HTMLElement>("[data-ago]")
         .forEach((span) => {
           const v = vessels.get(Number(span.dataset.ago));
-          if (v) span.textContent = agoText(v.seen);
+          if (v) span.textContent = agoText(v.posAt);
         });
       // ponytail: desktop only — on phones the hero copy covers most of the map.
       // Reduced motion gets a still map: no cards appearing on a timer.
@@ -610,7 +619,7 @@ const { class: className, center, zoom } = Astro.props;
           vb = vessels.get(b);
         return (
           (vb?.name ? 1 : 0) - (va?.name ? 1 : 0) ||
-          (vb?.seen ?? 0) - (va?.seen ?? 0)
+          (vb?.posAt ?? 0) - (va?.posAt ?? 0)
         );
       };
       for (const mmsi of new Set(cands.sort(byRank)))
@@ -626,7 +635,7 @@ const { class: className, center, zoom } = Astro.props;
           vessels.delete(mmsi);
           continue;
         }
-        if (v.lat == null || v.lon == null) continue;
+        if (v.lat == null || v.lon == null || now - v.posAt > TTL) continue;
         const hdg = v.heading ?? v.cog;
         features.push({
           type: "Feature",
@@ -638,7 +647,7 @@ const { class: className, center, zoom } = Astro.props;
             hdg,
             hasHdg: hdg != null,
             cls: shipClass(v.kind, v.type),
-            age: (now - v.seen) / 60e3,
+            age: (now - v.posAt) / 60e3,
           },
         });
       }
@@ -670,6 +679,7 @@ const { class: className, center, zoom } = Astro.props;
         ${row("HDG", v.heading != null ? v.heading + "°" : null)}
         ${row("Status", v.nav_status != null ? NAV[v.nav_status] || v.nav_status : null)}
         ${row("Position", `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}`)}
+        ${row("Position at", new Date(v.posAt).toISOString().replace("T", " ").slice(0, 19) + "Z")}
         ${row("Seen", new Date(v.seen).toISOString().replace("T", " ").slice(0, 19) + "Z")}
         ${row("Source", v.source + (v.station && v.station !== v.source ? ` / ${v.station}` : ""))}
         ${row("Last", v.msg_type)}

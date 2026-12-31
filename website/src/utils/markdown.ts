@@ -12,6 +12,12 @@ turndown.remove(["script", "style", "template", "button"]);
 turndown.remove(
   (node) => node.nodeName === "SVG" || node.hasAttribute("data-nosnippet"),
 );
+// An image with empty alt is decorative, so it has nothing to say in Markdown.
+// A rule, not remove(): Turndown's own image rule is checked before remove().
+turndown.addRule("decorativeImage", {
+  filter: (node) => node.nodeName === "IMG" && node.getAttribute("alt") === "",
+  replacement: () => "",
+});
 // A link with nothing to say (a map preview, an icon-only button) is noise.
 turndown.addRule("emptyLink", {
   filter: (node) => node.nodeName === "A" && !node.textContent?.trim(),
@@ -35,9 +41,31 @@ turndown.addRule("blockLink", {
   },
 });
 
+// slackwaterLink() tags links so slackwater.xyz can tell which one a person
+// followed. An agent copies the URL, so the Markdown keeps the plain one. Other
+// hosts' links are left exactly as written.
+const untracked = (html: string) =>
+  html.replace(
+    /href="(https:\/\/slackwater\.xyz\/[^"]*\?[^"]*)"/g,
+    (attr, raw: string) => {
+      let url: URL;
+      try {
+        url = new URL(raw.replaceAll("&amp;", "&").replaceAll("&#38;", "&"));
+      } catch {
+        return attr;
+      }
+      for (const key of [...url.searchParams.keys()]) {
+        if (key.startsWith("utm_")) url.searchParams.delete(key);
+      }
+      return `href="${url.toString().replaceAll("&", "&amp;")}"`;
+    },
+  );
+
 /** The Markdown representation of a built page: its <main> content. */
 export function pageToMarkdown(html: string): string {
-  const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? html;
+  const main = untracked(
+    html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? html,
+  );
   return (
     turndown
       .turndown(main)

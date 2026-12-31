@@ -1,0 +1,12 @@
+{
+  "tiles": "https://tiles.openwaters.io/seascape/9/{x}/{y}.webp",
+  "center": [
+    -11.723002011373216,
+    36.72083793102509
+  ],
+  "zoom": 9.2,
+  "sigma": 3,
+  "contourIntervalMetres": 25,
+  "indexContourMetres": 100,
+  "note": "Smoothed for illustration; not a navigational chart. Seascape source terms apply."
+}

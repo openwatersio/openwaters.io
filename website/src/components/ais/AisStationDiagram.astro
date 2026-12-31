@@ -1,0 +1,77 @@
+---
+import Icon from "../Icon.astro";
+
+const stages = [
+  {
+    icon: "mdi:antenna",
+    name: "Marine VHF antenna",
+    detail: "High window or outdoor mount",
+    connection: "Coax",
+  },
+  {
+    icon: "mdi:usb",
+    name: "AIS receiver",
+    detail: "Receives near 162 MHz",
+    connection: "USB",
+  },
+  {
+    icon: "mdi:raspberry-pi",
+    name: "Raspberry Pi",
+    detail: "Indoors, with wall power",
+    connection: "Internet",
+    connectionDetail: "Ethernet or Wi-Fi",
+  },
+  {
+    icon: "mdi:web",
+    name: "Open Waters AIS",
+    detail: "Receives decoded reports",
+  },
+];
+---
+
+<figure class="border-line bg-well rounded-2xl border p-5 sm:p-6">
+  <ol
+    class="flex flex-col gap-3 md:flex-row"
+    aria-label="AIS station signal path"
+  >
+    {stages.map((stage) => (
+      <li
+        class:list={[
+          "flex min-w-0 flex-col gap-3 md:flex-row",
+          stage.connection ? "md:flex-1" : "md:w-[15%]",
+        ]}
+      >
+        <div class="flex items-center gap-3 md:flex-1 md:flex-col md:items-start">
+          <Icon
+            name={stage.icon}
+            class="text-accent size-7 shrink-0"
+            aria-hidden="true"
+          />
+          <div>
+            <p class="font-semibold">{stage.name}</p>
+            <p class="text-fg-muted text-sm">{stage.detail}</p>
+          </div>
+        </div>
+        {stage.connection && (
+          <div class="text-fg-muted flex items-center gap-2 pl-1.5 text-xs md:flex-col md:gap-0.5 md:pl-0 md:text-center">
+            <Icon
+              name="mdi:arrow-down"
+              class="text-accent size-4 md:-rotate-90"
+              aria-hidden="true"
+            />
+            <span>
+              {stage.connection}
+              {stage.connectionDetail && (
+                <span class="md:block"> ({stage.connectionDetail})</span>
+              )}
+            </span>
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+  <figcaption class="text-fg-muted border-line mt-5 border-t pt-4 text-sm">
+    The station is receive-only on VHF. AIS-catcher on the Pi sends decoded ship
+    reports to Open Waters over the internet.
+  </figcaption>
+</figure>

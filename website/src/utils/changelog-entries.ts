@@ -2,6 +2,7 @@ import { getImage } from "astro:assets";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 import {
+  isPublished,
   localizeImages,
   PROJECT_KEYS,
   TYPE_KEYS,
@@ -42,8 +43,7 @@ export async function getEntries({ project, type }: Filter = {}): Promise<
     // Drafts and future-dated announcements show only in dev.
     getCollection(
       "announcements",
-      (a) =>
-        import.meta.env.DEV || (!a.data.draft && +a.data.date <= Date.now()),
+      (a) => import.meta.env.DEV || isPublished(a.data, Date.now()),
     ),
   ]);
   const entries: Entry[] = [

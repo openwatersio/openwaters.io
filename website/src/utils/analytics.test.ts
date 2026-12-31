@@ -7,7 +7,7 @@ import {
   track,
 } from "./analytics.ts";
 
-const pages = ["/", "/ais/", "/ais/token/", "/api/ais/", "/contact/"];
+const pages = ["/", "/ais/", "/ais/pricing/", "/api/ais/", "/contact/"];
 
 test("analytics removes unreviewed URL, referrer, property and payload fields", () => {
   const clean = sanitizePayload(
@@ -15,7 +15,7 @@ test("analytics removes unreviewed URL, referrer, property and payload fields", 
       n: "pageview",
       v: 36,
       d: "evil.example",
-      u: "https://openwaters.io/ais/token/?key=SECRET&bbox=48,-123&source=SECRET&utm_source=github&utm_medium=referral&utm_campaign=SECRET#SECRET",
+      u: "https://openwaters.io/ais/pricing/?key=SECRET&bbox=48,-123&source=SECRET&utm_source=github&utm_medium=referral&utm_campaign=SECRET#SECRET",
       r: "https://github.com/private/SECRET?token=SECRET#SECRET",
       p: { token: "SECRET" },
       $: { amount: "SECRET" },
@@ -28,7 +28,7 @@ test("analytics removes unreviewed URL, referrer, property and payload fields", 
     n: "pageview",
     v: 36,
     d: "openwaters.io",
-    u: "https://openwaters.io/ais/token/?utm_source=github&utm_medium=referral",
+    u: "https://openwaters.io/ais/pricing/?utm_source=github&utm_medium=referral",
     r: "https://github.com/",
   });
   assert.doesNotMatch(JSON.stringify(clean), /SECRET|48|-123/);
@@ -39,6 +39,8 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
     ["/ais/vessels/123456789-private-name", "/ais/vessels/_redacted/"],
     ["/ais/stations/station:ed25519:SECRET", "/ais/stations/_redacted/"],
     ["/tides/stations/noaa/SECRET/", "/tides/stations/_redacted/"],
+    ["/tides/en/ca/bc/victoria-SECRET/", "/tides/en/_redacted/"],
+    ["/currents/en/us/wa/SECRET/", "/currents/en/_redacted/"],
     ["/SECRET/", "/404/"],
   ]) {
     const clean = sanitizePayload(
@@ -52,16 +54,28 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
     assert.equal(clean?.u, `https://openwaters.io${expected}`);
     assert.equal(clean?.r, null);
   }
+  // A referrer from the station pages is grouped the way the stations' own analytics groups it.
   assert.equal(
     sanitizePayload(
       {
         n: "pageview",
         u: "https://openwaters.io/ais/",
-        r: "https://openwaters.io/ais/token/?key=SECRET",
+        r: "https://openwaters.io/tides/en/ca/bc/victoria-SECRET/",
       },
       pages,
     )?.r,
-    "https://openwaters.io/ais/token/",
+    "https://openwaters.io/tides/en/_redacted/",
+  );
+  assert.equal(
+    sanitizePayload(
+      {
+        n: "pageview",
+        u: "https://openwaters.io/ais/",
+        r: "https://openwaters.io/ais/pricing/?key=SECRET",
+      },
+      pages,
+    )?.r,
+    "https://openwaters.io/ais/pricing/",
   );
   assert.equal(
     sanitizePayload(
@@ -76,9 +90,107 @@ test("analytics groups identifying and unknown paths and drops unapproved referr
   );
 });
 
+test("analytics takes the account page's events under one account page", () => {
+  const account = {
+    v: 36,
+    d: "openwaters.io",
+    u: "https://openwaters.io/account/ais/stations/SECRET?key=SECRET#SECRET",
+    r: "https://openwaters.io/account/ais/stations/SECRET",
+  };
+  assert.deepEqual(
+    sanitizePayload(
+      {
+        ...account,
+        n: "ais_token_issued",
+        p: { operation: "initial", token: "SECRET" },
+      },
+      pages,
+    ),
+    {
+      n: "ais_token_issued",
+      v: 36,
+      d: "openwaters.io",
+      u: "https://openwaters.io/account/",
+      r: "https://openwaters.io/account/",
+      p: { operation: "initial" },
+    },
+  );
+  assert.deepEqual(
+    sanitizePayload(
+      {
+        ...account,
+        n: "ais_station_receiving_observed",
+        p: { station: "SECRET" },
+      },
+      pages,
+    ),
+    {
+      n: "ais_station_receiving_observed",
+      v: 36,
+      d: "openwaters.io",
+      u: "https://openwaters.io/account/",
+      r: "https://openwaters.io/account/",
+    },
+  );
+  for (const operation of ["reissue", "SECRET", undefined])
+    assert.equal(
+      sanitizePayload(
+        { ...account, n: "ais_token_issued", p: { operation } },
+        pages,
+      ),
+      null,
+    );
+});
+
+test("analytics counts every account page as one page", () => {
+  const account = {
+    v: 36,
+    d: "openwaters.io",
+    u: "https://openwaters.io/account/ais/stations/SECRET?key=SECRET#SECRET",
+    r: "https://openwaters.io/account/ais/stations/SECRET",
+  };
+  assert.deepEqual(
+    sanitizePayload(
+      {
+        ...account,
+        n: "ais_token_issued",
+        p: { operation: "initial", token: "SECRET" },
+      },
+      pages,
+    ),
+    {
+      n: "ais_token_issued",
+      v: 36,
+      d: "openwaters.io",
+      u: "https://openwaters.io/account/",
+      r: "https://openwaters.io/account/",
+      p: { operation: "initial" },
+    },
+  );
+  for (const u of [
+    "https://openwaters.io/account",
+    "https://www.openwaters.io/account/ais/tokens",
+    "https://openwaters.io/account/../account/ais/stations/SECRET",
+  ])
+    assert.equal(
+      sanitizePayload(
+        { ...account, u, n: "ais_station_receiving_observed" },
+        pages,
+      )?.u,
+      "https://openwaters.io/account/",
+    );
+  assert.equal(
+    sanitizePayload(
+      { ...account, u: "https://openwaters.io/accountx/SECRET", n: "pageview" },
+      pages,
+    )?.u,
+    "https://openwaters.io/404/",
+  );
+});
+
 test("analytics only sends defined events and enumerated properties", () => {
   const base = {
-    u: "https://openwaters.io/ais/token/?token=SECRET",
+    u: "https://openwaters.io/ais/pricing/?token=SECRET",
     r: "",
     v: 36,
   };
@@ -94,31 +206,40 @@ test("analytics only sends defined events and enumerated properties", () => {
     ),
     null,
   );
-  assert.equal(
-    sanitizePayload(
-      { ...base, n: "ais_token_issued", p: { operation: "SECRET" } },
-      pages,
-    ),
-    null,
-  );
   assert.deepEqual(
     sanitizePayload(
       {
         ...base,
-        n: "ais_token_issued",
-        p: { operation: "initial", token: "SECRET" },
+        n: "ais_checkout_started",
+        p: {
+          plan: "fleet",
+          interval: "annual",
+          url: "https://buy.stripe.com/SECRET",
+        },
       },
       pages,
     ),
     {
-      n: "ais_token_issued",
+      n: "ais_checkout_started",
       v: 36,
       d: "openwaters.io",
-      u: "https://openwaters.io/ais/token/",
+      u: "https://openwaters.io/ais/pricing/",
       r: null,
-      p: { operation: "initial" },
+      p: { plan: "fleet", interval: "annual" },
     },
   );
+  for (const p of [
+    { plan: "SECRET", interval: "annual" },
+    { plan: "fleet", interval: "SECRET" },
+    { plan: ["fleet"], interval: "annual" },
+    { plan: "fleet", interval: ["annual"] },
+    { plan: 1, interval: "annual" },
+    { plan: "fleet", interval: null },
+  ])
+    assert.equal(
+      sanitizePayload({ ...base, n: "ais_checkout_started", p }, pages),
+      null,
+    );
   assert.equal(
     sanitizePayload(
       { ...base, n: "pageview", u: "https://evil.example/ais/" },
@@ -129,6 +250,16 @@ test("analytics only sends defined events and enumerated properties", () => {
 });
 
 test("resource and contact handoffs use fixed labels instead of destination strings", () => {
+  assert.deepEqual(
+    handoff(
+      "https://apps.apple.com/app/slackwater-tides-current/id6813654837?pt=128699520&ct=openwaters-app-page",
+      "/apps/slackwater/",
+    ),
+    {
+      name: "resource_handoff",
+      props: { resource: "slackwater-app-store", action: "download" },
+    },
+  );
   assert.deepEqual(
     handoff(
       "https://www.npmjs.com/package/signalk-aiscast?token=SECRET#SECRET",
@@ -160,8 +291,32 @@ test("resource and contact handoffs use fixed labels instead of destination stri
     },
   );
   assert.deepEqual(
-    handoff("mailto:hello@openwaters.io?body=SECRET", "/ais/token/"),
-    { name: "contact_started", props: { context: "ais-token" } },
+    handoff(
+      "https://cursor.com/en/install-mcp?name=open-waters-ais&config=SECRET",
+      "/ais/mcp/",
+    ),
+    {
+      name: "resource_handoff",
+      props: { resource: "ais-mcp-cursor", action: "install" },
+    },
+  );
+  assert.deepEqual(
+    handoff("https://claude.ai/directory/open-waters-ais", "/ais/mcp/"),
+    {
+      name: "resource_handoff",
+      props: { resource: "ais-mcp-claude", action: "install" },
+    },
+  );
+  assert.deepEqual(
+    handoff("https://claude.ai/directory/open-waters-almanac", "/sky/mcp/"),
+    {
+      name: "resource_handoff",
+      props: { resource: "almanac-mcp-claude", action: "install" },
+    },
+  );
+  assert.deepEqual(
+    handoff("mailto:hello@openwaters.io?body=SECRET", "/ais/pricing/"),
+    { name: "contact_started", props: { context: "site" } },
   );
   for (const href of [
     "/api/ais/",
@@ -180,15 +335,17 @@ test("deferred tracking queues early events and installs one privacy-safe set of
   const scripts: any[] = [];
   class Link {
     href: string;
-    constructor(href: string) {
+    dataset: Record<string, string>;
+    constructor(href: string, dataset: Record<string, string> = {}) {
       this.href = href;
+      this.dataset = dataset;
     }
     closest() {
       return this;
     }
   }
   const win = {
-    location: { hostname: "openwaters.io", pathname: "/ais/token/" },
+    location: { hostname: "openwaters.io", pathname: "/ais/pricing/" },
     plausible: undefined as any,
   };
   const originals = Object.getOwnPropertyDescriptors(globalThis);
@@ -209,19 +366,24 @@ test("deferred tracking queues early events and installs one privacy-safe set of
     HTMLAnchorElement: { configurable: true, value: Link },
   });
   try {
-    track("ais_token_issued", { operation: "initial" });
+    track("contact_started", { context: "contact" });
     startAnalytics(pages);
     startAnalytics(pages);
     assert.equal(scripts.length, 1);
     assert.equal(scripts[0].referrerPolicy, "no-referrer");
-    assert.match(scripts[0].src, /^https:\/\/plausible.io\/js\/pa-[\w-]+\.js$/);
+    assert.equal(scripts[0].src, "/js/script");
+    assert.equal(win.plausible.o.endpoint, "/api/event");
     assert.equal(win.plausible.o.outboundLinks, false);
     assert.equal(win.plausible.o.fileDownloads, false);
     assert.equal(win.plausible.o.formSubmissions, false);
-    const event = (href: string, extra = {}) => ({
+    const event = (
+      href: string,
+      extra = {},
+      dataset: Record<string, string> = {},
+    ) => ({
       type: "click",
       button: 0,
-      target: new Link(href),
+      target: new Link(href, dataset),
       defaultPrevented: false,
       ...extra,
     });
@@ -244,27 +406,36 @@ test("deferred tracking queues early events and installs one privacy-safe set of
       }),
     );
     listeners.get("click")!(event("/api/ais/"));
+    listeners.get("click")!(
+      event(
+        "https://buy.stripe.com/SECRET",
+        {},
+        { aisPlan: "region", aisInterval: "monthly" },
+      ),
+    );
     assert.deepEqual(win.plausible.q, [
-      ["ais_token_issued", { props: { operation: "initial" } }],
-      ["contact_started", { props: { context: "ais-token" } }],
+      ["contact_started", { props: { context: "contact" } }],
+      ["contact_started", { props: { context: "site" } }],
       [
         "resource_handoff",
         { props: { resource: "signalk-package", action: "package" } },
       ],
+      [
+        "ais_checkout_started",
+        { props: { plan: "region", interval: "monthly" } },
+      ],
     ]);
     const payload = win.plausible.o.transformRequest({
       n: "pageview",
-      u: "https://openwaters.io/ais/token/?key=SECRET",
+      u: "https://openwaters.io/ais/pricing/?key=SECRET",
       r: "https://SECRET.example/",
     });
-    assert.equal(payload.u, "https://openwaters.io/ais/token/");
+    assert.equal(payload.u, "https://openwaters.io/ais/pricing/");
     assert.equal(payload.r, null);
     win.plausible = () => {
       throw Error("tracker blocked");
     };
-    assert.doesNotThrow(() =>
-      track("ais_token_issued", { operation: "initial" }),
-    );
+    assert.doesNotThrow(() => track("contact_started", { context: "contact" }));
   } finally {
     for (const name of ["window", "document", "Element", "HTMLAnchorElement"]) {
       if (originals[name])

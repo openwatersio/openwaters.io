@@ -1,0 +1,65 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import Container from "../../../components/ui/Container.astro";
+import Icon from "../../../components/Icon.astro";
+import MoonOrbit from "../../../components/sky/MoonOrbit";
+---
+
+<MainLayout
+  title="The Moon's orbit · Almanac"
+  description="See the Moon's path around the Earth for any dates from 1950 through 2100, with each perigee and apogee and how far away the Moon is."
+  image="/og/moon.png"
+>
+  <Container class="py-16">
+    <div class="mx-auto max-w-4xl">
+      <a
+        href="/sky/moon/"
+        class="text-accent hover:text-accent-hover inline-flex items-center gap-1 font-medium"
+      >
+        <Icon name="mdi:chevron-left" class="size-5" />
+        Moon
+      </a>
+      <h1 class="mt-4 mb-4">The Moon's orbit</h1>
+      <p class="text-lead mb-8">
+        The Moon's path is close to a circle, but the Earth sits off to one
+        side. Once each orbit the Moon passes its closest point, perigee, and
+        its farthest, apogee. Drag the Moon, or slide along the chart, to move
+        through time.
+      </p>
+
+      <MoonOrbit client:only="react">
+        <p slot="fallback" class="text-fg-muted">
+          Drawing the orbit…
+        </p>
+      </MoonOrbit>
+      <noscript>
+        <p>The drawing is computed in your browser and needs JavaScript.</p>
+      </noscript>
+
+      <div class="prose prose-lg mt-12 max-w-none">
+        <h2>Reading the drawing</h2>
+        <p>
+          You are looking down from the north, and the Moon travels
+          counterclockwise. The orbit and the Earth's place inside it are to
+          scale. The Earth and Moon are both drawn three times their size so you
+          can see them, and the ring only marks where the Moon is. The dashed
+          circle is the Moon's average distance, 384,400 km.
+        </p>
+        <h2>Why some perigees are closer</h2>
+        <p>
+          The Sun pulls on the Moon as well, so the orbit's shape changes from
+          month to month. The closest perigees come when the Moon is also new or
+          full. These swings repeat, and each one can be worked out years ahead.
+          A very close Moon is part of the pattern, not a sign that the orbit is
+          coming apart.
+        </p>
+        <p>
+          <a href="/sky/">Almanac</a> computes all of this in your browser. It
+          is tested against figures from NASA's Jet Propulsion Laboratory, to
+          within 70 km for distances and 20 minutes for perigee and apogee
+          times.
+        </p>
+      </div>
+    </div>
+  </Container>
+</MainLayout>

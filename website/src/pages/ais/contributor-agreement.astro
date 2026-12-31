@@ -1,0 +1,42 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import AisNav from "../../components/ais/AisNav.astro";
+import { md } from "../../utils/render-markdown";
+
+// The agreement says that its text lives in the aiscast repository and changes
+// only there, so every build publishes that file instead of keeping a copy.
+const FILE = "openwatersio/aiscast/blob/main/docs/contributor-agreement.md";
+const RAW = `https://raw.githubusercontent.com/${FILE.replace("/blob", "")}`;
+
+const get = () => fetch(RAW, { signal: AbortSignal.timeout(10_000) });
+const res = await get().catch(get);
+if (!res.ok) throw new Error(`AIS contributor agreement: HTTP ${res.status}`);
+const text = await res.text();
+
+// The document's own h1 is the page heading.
+const heading = text.match(/^# (.+)$/m);
+if (!heading) throw new Error("AIS contributor agreement: no title");
+---
+
+<MainLayout
+  title={heading[1]}
+  description="The agreement for anyone who shares AIS receptions with Open Waters: what you release, what we commit to, and how to stop."
+>
+  <Container class="py-12 lg:py-16">
+    <div class="mx-auto max-w-3xl">
+      <AisNav class="mb-8" />
+      <h1 class="mb-8">{heading[1]}</h1>
+      <div
+        class="prose prose-lg max-w-none"
+        set:html={md(text.replace(heading[0], ""))}
+      />
+      <p class="text-fg-muted mt-12 text-sm">
+        <a href={`https://github.com/${FILE}`}>
+          See the agreement’s source and history
+        </a>{" "}
+        on GitHub.
+      </p>
+    </div>
+  </Container>
+</MainLayout>

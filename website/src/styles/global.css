@@ -4,9 +4,6 @@
 
 @plugin "@tailwindcss/typography";
 
-/* Scan @slackwater/react source so Tailwind generates its utility classes */
-@source "../../../node_modules/@slackwater/react/dist/index.js";
-
 /*
  * The site is always dark. Ground and ink are Slackwater's palette; the accents
  * are the Slackwater chart colors, each with one job:
@@ -63,23 +60,6 @@
 
 :root {
   color-scheme: dark;
-}
-
-/* @slackwater/react ships its own :root defaults and loads after this file, so these
-   sit on body and win by inheritance. Its light-dark() values follow color-scheme. */
-body {
-  color-scheme: dark;
-  --slackwater-primary: var(--color-accent);
-  --slackwater-bg: var(--color-canvas);
-  --slackwater-bg-subtle: var(--color-well);
-  --slackwater-text: var(--color-fg);
-  --slackwater-text-muted: var(--color-fg-muted);
-  --slackwater-border: var(--color-line-strong);
-  --slackwater-night: color-mix(in srgb, var(--color-black) 45%, transparent);
-
-  /* Map overlay colors; the satellite base is always dark */
-  --slackwater-map-text: #ffffff;
-  --slackwater-map-bg: #000000;
 }
 
 @layer base {
@@ -167,7 +147,7 @@ body {
   }
 
   header.scrolled,
-  header:has([aria-expanded="true"]),
+  header:has(details[open]),
   .fullscreen header {
     background-color: color-mix(in srgb, var(--color-canvas) 75%, transparent);
     border-color: var(--color-line);
@@ -176,8 +156,21 @@ body {
 
   main,
   .header-padding {
-    @apply pt-header;
+    padding-top: calc(var(--spacing-header) + var(--announcement-space, 0px));
   }
+
+  /* Extra room under the header while the floating announcement chip shows;
+     pages' own top padding makes up the rest. */
+  .has-announcement {
+    --announcement-space: --spacing(6);
+  }
+}
+
+/* Pulls a full-bleed hero up under the header and any announcement space. */
+@utility under-header {
+  margin-top: calc(
+    -1 * (var(--spacing-header) + var(--announcement-space, 0px))
+  );
 }
 
 @utility eyebrow {
@@ -187,7 +180,7 @@ body {
 
 @utility text-lead {
   color: var(--color-fg-muted);
-  @apply text-xl leading-snug text-pretty md:text-2xl;
+  @apply text-xl leading-snug text-balance md:text-2xl;
 }
 
 @utility btn {
@@ -253,7 +246,13 @@ body {
   content: none;
 }
 
+/* Shiki sets the theme's gray as an inline style; use the site's well, like the API snippets. */
+.prose pre.astro-code {
+  background-color: var(--tw-prose-pre-bg) !important;
+}
+
 .prose {
+  text-wrap: pretty;
   --tw-prose-body: var(--color-fg);
   --tw-prose-headings: var(--color-fg-strong);
   --tw-prose-lead: var(--color-fg-muted);
