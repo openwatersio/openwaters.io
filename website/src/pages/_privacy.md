@@ -18,6 +18,8 @@ Last updated January 1, 2027.
 
 **When you pay.** A payment processor takes your payment on its own pages. We see your name, email address, and plan. We do not see your card number.
 
+**When you ask for email updates.** If you say yes to product news in your account, we keep your answer and pass your email address to [Resend](https://resend.com/legal/privacy-policy), which sends the emails for us. If you contribute data, we may also pass details of your contribution, such as your station's name and message counts, so the email can include them. Every update has a link to unsubscribe.
+
 **When you contribute data.** We keep what you send, when it arrived, and which contributor it came from. The service may show a public name, an approximate area, and how and when you send. If your equipment sends without an API credential, we may name it by a code made from its IP address. The code is public, and we hold the key to it. Contributed data can show where your equipment is, or where your boat is and has been. The service's pages and its contributor agreement explain what is shared and what you can turn off.
 
 **When you write to us.** We keep the message and notes about it, and use them to answer you and follow up. We use software to sort mail and draft replies, including AI tools. A person reads your message and sends the reply.
@@ -88,6 +90,7 @@ These companies process data for us:
 - **Hetzner** hosts servers in Finland.
 - **Google** runs our email, and **Anthropic** provides the AI tools we use with it.
 - **Stripe** takes payments.
+- **Resend** sends our email updates and holds the list of people who asked for them.
 - **Plausible** counts visits, and **Grafana** stores counts and timings that name no visitor.
 
 We also share data in these cases:
