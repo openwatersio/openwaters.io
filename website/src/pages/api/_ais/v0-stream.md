@@ -18,7 +18,7 @@ Send one subscribe message within 3 seconds of connecting:
 
 - `APIKey` and `BoundingBoxes` are required. Keys are case-insensitive.
 - Each box is two `[lat, lon]` corners in any order, and several boxes are ORed together.
-- `FiltersShipMMSI` takes up to 50 nine-digit strings (more if the token allows). With a list present, the boxes are not counted against the token's area cap, so a world box plus an MMSI list is fine on a personal token.
+- `FiltersShipMMSI` takes up to 50 nine-digit strings (more if the token allows) and narrows `BoundingBoxes` with AND, matching aisstream.io. With a list present, the boxes are not counted against the token's area cap, so to follow listed vessels anywhere send a world box with the list, or move to `/v1/stream` (where `bbox` and `mmsi` are ORed).
 - `FilterMessageTypes` takes any of the 24 aisstream.io type names.
 - Sending another subscribe message replaces the subscription.
 
