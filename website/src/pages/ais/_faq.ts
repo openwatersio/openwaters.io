@@ -30,7 +30,7 @@ export const aisFaq = [
     featured: true,
     link: { href: "/account/ais/tokens", label: "Get a token" },
     q: "Do I need an account or an API key?",
-    a: "Not to read the live stream. The /v1/stream WebSocket accepts anonymous subscriptions without a token. The aisstream-compatible /v0/stream endpoint requires an Open Waters token as APIKey. Create one in a free Open Waters account. It never expires.",
+    a: "Not to read the live stream. The /v1/stream WebSocket accepts anonymous subscriptions without a token. The aisstream-compatible /v0/stream endpoint requires an Open Waters token as APIKey. Create one in a free Open Waters account. It never expires. Vessel tracks that start more than 7 days ago need one too.",
   },
   {
     id: "aisstream-shutdown",
@@ -54,7 +54,7 @@ export const aisFaq = [
     group: "Integrations",
     link: { href: "/ais/mcp/", label: "Connect an AI assistant" },
     q: "Can I ask Claude or ChatGPT about ship traffic?",
-    a: "Yes. The Open Waters AIS MCP server at https://ais.openwaters.io/mcp works with Claude, Cursor, other MCP clients, and paid ChatGPT plans, with no account or key. Claude lists it in its connector directory.",
+    a: "Yes. The Open Waters AIS MCP server at https://ais.openwaters.io/mcp works with Claude, Cursor, other MCP clients, and paid ChatGPT plans. You only need an account for tracks that start more than 7 days ago. Claude lists it in its connector directory.",
   },
   {
     id: "commercial-use",

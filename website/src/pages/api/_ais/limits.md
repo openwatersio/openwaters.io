@@ -4,17 +4,19 @@ To keep the service sustainable, we have limits on how much data you can request
 
 Anonymous and Personal access are free for non-commercial use. When load is high, we may tighten free limits, starting with anonymous access. [Get a free personal token](/account/ais/tokens) for higher limits. For commercial use or higher limits, [compare AIS plans](/ais/pricing/). You can start a Fleet, Region, or World trial online or contact us about a Custom plan.
 
-|                                        | Anonymous     | Personal | Contributor | Partner / admin |
-| -------------------------------------- | ------------- | -------- | ----------- | --------------- |
-| Concurrent streams                     | 2 per address | 2        | 5           | as issued       |
-| Messages/s per stream (excess thinned) | 20            | 50       | 200         | as issued       |
-| Subscribed area (sq °)                 | 100           | 400      | unlimited   | as issued       |
-| Vessels followed by MMSI per stream    | 10            | 50       | 200         | as issued       |
-| Vessel lookup by IMO number            | no            | no       | yes         | yes             |
-| Vessel lookup by ENI                   | yes           | yes      | yes         | yes             |
-| Area and list queries per minute       | 20            | 60       | shared 120  | as issued       |
-| Raw NMEA feed                          | no            | no       | yes         | yes             |
-| Publish                                | no            | yes      | yes         | admin only      |
+|                                                               | Anonymous     | Personal             | Contributor | Partner / admin |
+| ------------------------------------------------------------- | ------------- | -------------------- | ----------- | --------------- |
+| Concurrent streams                                            | 2 per address | 2                    | 5           | as issued       |
+| Messages/s per stream (excess thinned)                        | 20            | 50                   | 200         | as issued       |
+| Subscribed area (sq °)                                        | 100           | 400                  | unlimited   | as issued       |
+| Vessels followed by MMSI per stream                           | 10            | 50                   | 200         | as issued       |
+| Vessel lookup by IMO number                                   | no            | no                   | yes         | yes             |
+| Vessel lookup by ENI                                          | yes           | yes                  | yes         | yes             |
+| Area and list queries per minute                              | 20            | 60                   | shared 120  | as issued       |
+| Track history                                                 | 7 days        | all, with an account | all         | all             |
+| Vessels opened for [older tracks](#older-tracks), per 30 days | 100           | 100                  | unlimited   | unlimited       |
+| Raw NMEA feed                                                 | no            | no                   | yes         | yes             |
+| Publish                                                       | no            | yes                  | yes         | admin only      |
 
 The vessel cap also bounds a list on [`/v1/vessels`](#get-v1-vessels) and the MCP `get_vessels` tool, where each MMSI, IMO number, or [ENI](#inland-vessels-by-eni) counts once. Every tier sees the IMO number and ENI in the vessels it gets back.
 
@@ -24,7 +26,7 @@ Paid plans add a shared allowance to account tokens. Fleet follows specific vess
 - 20 stream connects per minute per token, and 10 per minute per address without a token. [`/v0/stream`](#stream-v0) counts 20 per address, because its token arrives after the connection opens. A working client connects once and waits between reconnects.
 - 120 requests per minute per address on the HTTP endpoints and `/mcp`. This is the shared limit.
 - 20 area and list queries per minute per address on `/v1/vessels` without a token, and 60 with a personal token, apart from the shared 120. A personal token's 60 also counts per token, so a token used from several addresses has 60 a minute in all. These are requests that name a `bbox`, an `around`, or a list of vessels. For continuous updates, subscribe to the [stream](#stream-v1) instead of polling. A search with `q` counts toward the shared limit. From the contributor tier up, area and list queries count toward the shared limit too.
-- 12 track requests per minute per address without a token, apart from the shared 120. With a token, tracks count toward the shared limit.
+- 12 track requests per minute per address without a token, apart from the shared 120. With a token, tracks count toward the shared limit. [Older tracks](#older-tracks) have limits of their own.
 - An [MCP](#mcp) tool call that answers an area, a list of vessels, or a track counts against the same area or track budget as the HTTP endpoint, as well as the shared limit.
 - 10 requests per minute per address on `POST /v1/keys` and in-band `register`, and tokens for at most 5 new keys an hour per address. A key that has held a token before does not count, so renewing a token is never refused for this. One token is all a client needs.
 - 600 requests per minute per address on `/v1/vessels/tiles/{z}/{x}/{y}`, apart from the shared 120. A map view is about 20 tiles. `/v1/vessels/tiles.json` counts toward the shared 120. The subscribed area limit does not apply to tiles.
@@ -33,6 +35,21 @@ Paid plans add a shared allowance to account tokens. Fleet follows specific vess
 - A request past a per-minute or per-hour limit gets a `429` with a `Retry-After` header in seconds. The body names the limit and says what to do instead. A client that keeps sending past its refusals earns a [penalty](#penalties). A stream refused for the concurrent stream cap gets a `429` without `Retry-After`: close another stream before connecting again.
 - A client that falls 1,024 events behind is disconnected.
 - Publishing: 6,000 sentences a minute per token on MQTT and the WebSocket (1,000 per WebSocket frame, 1 MB per MQTT packet), 600 posts a minute and 1 MB per post on `/v1/receive`.
+
+### Older tracks
+
+These limits apply to Anonymous and Personal access, over HTTP and [MCP](#mcp) together. Contributor, partner, and paid access don't have them. An MCP call that is refused gets a tool error that says why, in place of the HTTP status and headers below.
+
+A track that starts **more than 7 days ago** needs a token from a free [Open Waters account](/account/ais/tokens). Without one, the request gets a `403` that says how to get it. Asking for exactly 7 days works, since the server allows an hour of slack. A new account usually works within a minute. A personal token made with [`POST /v1/keys`](#post-v1-keys) and not linked to an account reaches 7 days.
+
+A track that starts **more than 48 hours ago** has these limits:
+
+- 100 different vessels in any 30 days. A vessel counts from the first answer that holds a position older than 48 hours, and stays open for 30 days, so asking for it again is free. The count is for your whole account. Without an account, it is per address, shared by everyone behind that address, and per token if you send one. The next vessel gets a `429` whose body starts with `history limit:`, and its `Retry-After` can be days.
+- 12 requests per minute per address, and per token. One request covers up to 366 days, so ask for a long range once, not in pieces.
+- One request at a time per address, and per token. A second one waits up to 5 seconds for the first, then gets a `429`.
+- A small number of reads at once, shared by everyone on free access. When the server is busy, a request waits up to 5 seconds, then gets a `503` with a `Retry-After` header.
+
+Of these limits, only the 12 a minute can lead to a [penalty](#penalties). A refused request doesn't open a vessel.
 
 ### Penalties
 
