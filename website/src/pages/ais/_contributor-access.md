@@ -12,7 +12,7 @@ Yes. The tier counts new messages credited to your station during the current UT
 
 ### Does a position from my phone's GPS count?
 
-The tier is for receptions. The [contributor agreement](/ais/contributor-agreement/) asks you to send only data your station received over the air, and a GPS fix is not a reception. The server can count authenticated GPS-based reports toward the threshold, but that does not make them eligible under the agreement. In Signal K, turn off “Fallback to self-reported AIS position”, which is on by default. A station on the shared UDP port that sends its own vessel's position with `!AIVDO` does not earn the tier on that address either, because the position is self-reported.
+No. You are welcome to share your own boat's position, and the [contributor agreement](/ais/contributor-agreement/) allows it. The tier is for receptions, and a GPS fix is not a reception. The server can count authenticated GPS-based reports toward the threshold, but that does not make them eligible for the tier. A station on the shared UDP port that sends its own vessel's position with `!AIVDO` does not earn the tier on that address either, because the position is self-reported.
 
 ### Can a receiver run by someone else count toward my account?
 
