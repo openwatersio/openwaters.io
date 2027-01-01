@@ -1,4 +1,4 @@
-You can read without a token. See [Limits](#limits) for anonymous access and the contributor limits earned when reading from a qualifying UDP network. A personal token raises the anonymous limits and lets you send data in.
+You can read without a token. See [Limits](#limits) for anonymous access and the contributor limits earned when reading from a qualifying UDP network. A personal token raises the anonymous limits and lets you send data in. One from an account also reads [tracks older than 7 days](#older-tracks).
 
 **Send a `User-Agent`.** All requests require a valid `User-Agent` header that names your app, version, and a URL or email address, such as `my-app/1.2 (you@example.org)`. See the [User-Agent policy](/terms/user-agent/).
 

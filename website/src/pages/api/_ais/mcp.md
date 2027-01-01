@@ -1,4 +1,4 @@
-Ask Claude, ChatGPT, or an agent of your own about ship traffic. `https://ais.openwaters.io/mcp` is an MCP (Model Context Protocol) server with six read-only tools: vessels by MMSI, IMO number, or ENI, vessels in an area, vessels near a point or another vessel, search by name, a vessel's track, and coverage. It uses Streamable HTTP, with no account and no key, and a [token](#authentication) in an `Authorization: Bearer` header raises the anonymous limits.
+Ask Claude, ChatGPT, or an agent of your own about ship traffic. `https://ais.openwaters.io/mcp` is an MCP (Model Context Protocol) server with six read-only tools: vessels by MMSI, IMO number, or ENI, vessels in an area, vessels near a point or another vessel, search by name, a vessel's track, and coverage. It uses Streamable HTTP and needs no account or key, except for tracks that start more than 7 days ago. A [token](#authentication) in an `Authorization: Bearer` header raises the anonymous limits, and one from a free account reads [older tracks](#older-tracks).
 
 Claude has it in its [connector directory](https://claude.ai/directory/open-waters-ais). In Claude Code:
 

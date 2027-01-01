@@ -69,7 +69,7 @@ const alternatives: {
       },
       {
         label: "Historical analysis",
-        html: "<a href='/api/ais/#get-v1-vessels-mmsi-track'>Vessel tracks</a> return recorded positions for a requested time range as GeoJSON or GPX. Each request can span up to 366 days; that is a query limit, not a guarantee of a year of coverage. Available dates and detail depend on the vessel, source, and access tier. For a historical project, <a href='/contact/'>send us your vessels, area, and dates</a> to check the fit.",
+        html: "<a href='/api/ais/#get-v1-vessels-mmsi-track'>Vessel tracks</a> return recorded positions for a requested time range as GeoJSON or GPX. Each request can span up to 366 days; that is a query limit, not a guarantee of a year of coverage. Free access needs an account to go back more than 7 days, and has <a href='/api/ais/#older-tracks'>limits on older tracks</a>. Available dates and detail depend on the vessel, source, and access tier. For a historical project, <a href='/contact/'>send us your vessels, area, and dates</a> to check the fit.",
       },
       {
         label: "Coverage",
@@ -232,7 +232,7 @@ const glanceRows: [string, ...string[]][] = [
     "yes, aisstream-compatible",
     "vessel tracks, subject to recorded coverage",
     "Norway and Finland live, volunteer receivers",
-    "yes, no account",
+    "yes, no account for live data",
     "yes, per-source license published",
     "yes",
   ],
@@ -322,7 +322,7 @@ const faq = [
   },
   {
     q: "Can I get historical AIS data from Open Waters AIS?",
-    a: "Yes. The vessel-track REST endpoint returns recorded positions over a requested time range as GeoJSON or GPX. A request can span up to 366 days, but available history depends on the vessel and source. Paid plans include historical data for commercial use. Check coverage for your dates; contact us about bulk datasets.",
+    a: "Yes. The vessel-track REST endpoint returns recorded positions over a requested time range as GeoJSON or GPX. A request can span up to 366 days, but available history depends on the vessel and source. Free access needs an account to go back more than 7 days, and covers tracks older than 48 hours for 100 different vessels in any 30 days. Paid plans include historical data for commercial use. Check coverage for your dates; contact us about bulk datasets.",
     pricing: true,
   },
   {
@@ -331,7 +331,7 @@ const faq = [
   },
   {
     q: "Is there a free alternative to aisstream.io?",
-    a: "Open Waters AIS is free to read without an account, and a free account gives you a token for its aisstream-compatible endpoint. AISHub is free if you run a receiver. The Finnish and Norwegian government feeds are free and open.",
+    a: "Open Waters AIS live data is free to read without an account, and a free account gives you a token for its aisstream-compatible endpoint and for tracks older than 7 days. AISHub is free if you run a receiver. The Finnish and Norwegian government feeds are free and open.",
   },
   {
     q: "Can I use aisstream.io data commercially?",

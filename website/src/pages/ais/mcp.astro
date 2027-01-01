@@ -11,7 +11,7 @@ const CLAUDE_DIRECTORY = "https://claude.ai/directory/open-waters-ais";
 const REPO = "https://github.com/openwatersio/aiscast";
 
 const description =
-  "Ask Claude, ChatGPT, Cursor, or your own agent where a ship is, what is in a port, or where a vessel has been. A free MCP server for live AIS vessel data, with no account and no key.";
+  "Ask Claude, ChatGPT, Cursor, or your own agent where a ship is, what is in a port, or where a vessel has been. A free MCP server for live AIS vessel data. Start without an account or a key.";
 
 const faq = [
   {
@@ -24,7 +24,7 @@ const faq = [
   },
   {
     q: "Do I need an account or an API key?",
-    a: "No. The MCP server answers anonymous calls. A free personal token raises the area and vessel limits.",
+    a: "Not to start. The MCP server answers anonymous calls. Tracks that start more than 7 days ago need a token from a free account, which also raises the area and vessel limits.",
   },
   {
     q: "Is it free?",
@@ -73,7 +73,8 @@ const schema = {
         Ask Claude, ChatGPT, or an agent of your own about ship traffic. The
         Open Waters AIS MCP (Model Context Protocol) server looks up a vessel’s
         last report, lists what is in a harbor, traces where a ship has been,
-        and says which receivers cover an area. No account, no key.
+        and says which receivers cover an area. Start without an account or a
+        key.
       </p>
       <p class="text-fg-muted mb-3 text-sm">Server URL</p>
       <pre class="mb-8"><code>{ENDPOINT}</code></pre>

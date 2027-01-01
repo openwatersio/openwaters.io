@@ -1,6 +1,6 @@
 Open Water Software, LLC ("we", "us") runs Open Waters. This policy covers everything we host at openwaters.io and its subdomains.
 
-Last updated December 31, 2026.
+Last updated January 1, 2027.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Last updated December 31, 2026.
 
 ## What we collect
 
-**When you use a service.** Our servers log each request or a sample of them. A log entry can hold your IP address, a location estimated from it, what you asked for, the time, the result, the site that sent you, and the name of your browser or app, with any contact details it sends. We use those contact details to reach an app's author about a change or about traffic that causes trouble. We do not use them for marketing. What you asked for can include a place, such as the position you want a prediction for or the area on your map. It can also include a vessel you looked up. If you subscribe to a live vessel stream, the log we keep for 90 days holds the areas you asked for, how many vessels you named, and roughly where those vessels were, but not which vessels they were. Entries from before 2027 may still name them until we delete them. If you named them in the web address, the log we delete within two weeks keeps that address. The logs we write ourselves leave out the body of any other request. If you use an API credential, they record its ID and not the credential, so we can connect those requests to your account or station. We also count requests, and we keep a record of clients that repeatedly break our limits.
+**When you use a service.** Our servers log each request or a sample of them. A log entry can hold your IP address, a location estimated from it, what you asked for, the time, the result, the site that sent you, and the name of your browser or app, with any contact details it sends. We use those contact details to reach an app's author about a change or about traffic that causes trouble. We do not use them for marketing. What you asked for can include a place, such as the position you want a prediction for or the area on your map. It can also include a vessel you looked up. If you subscribe to a live vessel stream, the log we keep for 90 days holds the areas you asked for, how many vessels you named, and roughly where those vessels were, but not which vessels they were. Entries from before 2027 may still name them until we delete them. If you named them in the web address, the log we delete within two weeks keeps that address. The logs we write ourselves leave out the body of any other request. If you use an API credential, they record its ID and not the credential, so we can connect those requests to your account or station. We also count requests, and we keep a record of clients that repeatedly break our limits. If you open older vessel tracks on free access, we keep a list of those vessels to apply the limit on them.
 
 **When you have an account.** We keep your email address, what you store in or link to the account, and a record that you accepted the [terms of use](/terms/). If you sign in through another service, we also keep the name and picture it gives us. We encrypt any private key or token saved in your account.
 
@@ -66,6 +66,7 @@ If the GDPR applies to you, our legal basis is our contract with you for account
 
 - **Request logs:** logs that hold your full IP address are deleted within two weeks. One log is kept for 90 days. It holds a shortened address and a code made from the full address. We hold the key to that code, so we could work out the address.
 - **Error messages and limit records:** these can also hold an IP address. We keep them only as long as we need them to fix the fault or enforce the limit.
+- **Older vessel tracks you open on free access:** 30 days, plus up to an hour until the next cleanup. We keep the vessel's number, the time, and a code made from your account. If you have no account, the code is made from your IP address, and a second one from your token if you use one. We hold the key to these codes.
 - **Accounts:** until you close your account. To close it, email us.
 - **Payment records:** as long as tax and accounting law requires.
 - **Vessel data and contributed data:** indefinitely, except as the vessel opt-out says.

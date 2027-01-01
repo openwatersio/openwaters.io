@@ -32,7 +32,7 @@ const glance: [string, string, string][] = [
   ["Token", "free with an account, never expires", "closed, all keys inactive"],
   [
     "Read without an account",
-    "yes: /v1/stream and /v1/vessels need nothing",
+    "yes: /v1/stream and /v1/vessels need nothing, except for tracks older than 7 days",
     "service unavailable",
   ],
   [
@@ -241,7 +241,8 @@ const article = {
           code stays as it is. The native{" "}
           <code class="bg-surface rounded px-1">/v1/stream</code> and{" "}
           <code class="bg-surface rounded px-1">/v1/vessels</code> endpoints
-          need no token at all.
+          need no token, except for vessel tracks that start more than 7 days
+          ago.
         </p>
 
         <h2 id="protocol" class="mb-4 scroll-mt-24 text-3xl font-semibold">
@@ -346,8 +347,10 @@ const article = {
           . It returns GeoJSON or GPX for a requested time range, with up to 366
           days per request. That limit does not promise a year of observations:
           check the recorded dates, gaps, and sampling for the vessels you need.
-          IMO lookup is available to contributor and commercial tokens, but
-          tracks under earlier MMSIs are not automatically joined.
+          Free access needs an account to go back more than 7 days, and has{" "}
+          <a href="/api/ais/#older-tracks">limits on older tracks</a>. IMO
+          lookup is available to contributor and commercial tokens, but tracks
+          under earlier MMSIs are not automatically joined.
         </p>
         <p class="text-fg-muted mb-12">
           <a href="/account/ais/tokens">Try personal access</a> or{" "}

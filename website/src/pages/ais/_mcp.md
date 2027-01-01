@@ -78,26 +78,26 @@ Send the token as an `Authorization: Bearer` header. Where to put it depends on 
 - **Claude Code:** add `--header "Authorization: Bearer <token>"` to the `claude mcp add` command.
 - **Cursor, VS Code, and Gemini CLI:** add `"headers": { "Authorization": "Bearer <token>" }` to the server entry.
 - **Claude.ai and Claude Desktop:** if your custom connector has a **Request headers** section, choose **No sign-in** and set `Authorization` to `Bearer <token>`. Otherwise, use anonymous access.
-- **ChatGPT:** use anonymous access.
+- **ChatGPT:** use anonymous access, which reads tracks from the last 7 days.
 
 Never put the token in the URL. A credential in a query string ends up in logs and browser history, and the MCP specification forbids it.
 
-Each tool call counts toward the HTTP limit of 120 requests per minute. Calls that answer an area, a radius, a list of vessels, or a track also count against the [area and track limits](/api/ais/#limits): 20 area and list calls and 12 track calls a minute without a token, and 60 area and list calls with a personal token. For contributors and partners, these calls count toward the 120 only. Area, radius, and name searches return up to 50 vessels by default. Set `limit` to request up to 200 vessels.
+Each tool call counts toward the HTTP limit of 120 requests per minute. Calls that answer an area, a radius, a list of vessels, or a track also count against the [area and track limits](/api/ais/#limits): 20 area and list calls and 12 track calls a minute without a token, and 60 area and list calls with a personal token. Tracks that start more than 48 hours ago have [limits of their own](/api/ais/#older-tracks) on free access. For contributors and partners, these calls count toward the 120 only. Area, radius, and name searches return up to 50 vessels by default. Set `limit` to request up to 200 vessels.
 
 ## Tools
 
 The server provides six read-only tools.
 
-| Tool                     | Answers                                                                                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_vessels`            | Last report and available particulars by MMSI, including destination and ETA. Lists identifiers the network has never heard. Accepts ENIs from every tier, and IMO numbers if you have raw-feed access. |
-| `find_vessels_in_area`   | What is inside a bounding box, newest report first, with optional kind and ship-type filters.                                                                                                           |
-| `find_vessels_near`      | What is within a radius of up to 50 NM of a point or of another vessel, nearest first, with distance and bearing.                                                                                       |
-| `search_vessels_by_name` | MMSIs and last known positions for vessels whose names contain the search text, regardless of when they last reported. `ENI 02103547` finds the vessels reporting that ENI.                             |
-| `get_vessel_track`       | Positions heard from one vessel, oldest first, with gaps marked in the default track. Covers the last 24 hours by default or a requested span of up to 366 days.                                        |
-| `get_coverage`           | Reporting sources and stations, feed delays, and vessel counts for an area. Counts cover the last 30 minutes by default. Use `max_age` to include older reports.                                        |
+| Tool                     | Answers                                                                                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_vessels`            | Last report and available particulars by MMSI, including destination and ETA. Lists identifiers the network has never heard. Accepts ENIs from every tier, and IMO numbers if you have raw-feed access.              |
+| `find_vessels_in_area`   | What is inside a bounding box, newest report first, with optional kind and ship-type filters.                                                                                                                        |
+| `find_vessels_near`      | What is within a radius of up to 50 NM of a point or of another vessel, nearest first, with distance and bearing.                                                                                                    |
+| `search_vessels_by_name` | MMSIs and last known positions for vessels whose names contain the search text, regardless of when they last reported. `ENI 02103547` finds the vessels reporting that ENI.                                          |
+| `get_vessel_track`       | Positions heard from one vessel, oldest first, with gaps marked in the default track. Covers the last 24 hours by default or a requested span of up to 366 days. Going back more than 7 days needs an account token. |
+| `get_coverage`           | Reporting sources and stations, feed delays, and vessel counts for an area. Counts cover the last 30 minutes by default. Use `max_age` to include older reports.                                                     |
 
-Track history by MMSI is available without a token. The 366-day limit is the maximum span of one request. The returned track covers only the positions the network recorded for that vessel and can have gaps. For anonymous and personal calls with evenly spaced intervals, requests reaching back more than 48 hours have their sampling interval rounded up to whole minutes.
+Tracks by MMSI that start in the last 7 days need no token. To go back further, send a token from a [free account](/account/ais/tokens). On free access, tracks that start more than 48 hours ago cover 100 different vessels in any 30 days. Contributors and paid plans have neither limit. The 366-day limit is the maximum span of one request. The returned track covers only the positions the network recorded for that vessel and can have gaps. For anonymous and personal calls with evenly spaced intervals, requests reaching back more than 48 hours have their sampling interval rounded up to whole minutes.
 
 A track returns up to 50 positions by default. Set `limit` to request up to 200 positions per call, even for a 366-day range. The default track keeps the points that show the shape of the route. If the server simplifies it further or leaves out older positions to stay within its limits, it sets `truncated`. With `interval_minutes`, it keeps the newest positions when more match than the limit. Request a shorter time range for more detail.
 
