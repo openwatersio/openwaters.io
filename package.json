@@ -20,7 +20,7 @@
   "devDependencies": {
     "concurrently": "^10.1.0",
     "typescript": "^6.0.3",
-    "wrangler": "^4.176.2"
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
     "@slackwater/api": "2.0.1",
