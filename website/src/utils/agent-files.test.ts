@@ -238,6 +238,10 @@ for (const route of ["ais/vs/aisstream", "ais/alternatives/aisstream"]) {
         html,
         /id="(?:as-status|vs-live)"|until it shuts down/,
       );
+      assert.doesNotMatch(
+        copy,
+        /(via|from) (the )?AISHub|AISHub snapshots|uses its aggregate|AISHub and its contributors/,
+      );
     },
   );
 }

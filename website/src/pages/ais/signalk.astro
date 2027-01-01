@@ -12,7 +12,7 @@ const NPM = "https://www.npmjs.com/package/signalk-aiscast";
 const MAP = "/ais/vessels";
 
 const DESCRIPTION =
-  "Put worldwide AIS traffic on your Signal K boat, and on the chartplotter already wired to it, without an AIS receiver and without an account. One plugin, both directions.";
+  "Put live AIS traffic from the Open Waters network on your Signal K boat, and on the chartplotter already wired to it, without an AIS receiver and without an account. One plugin, both directions.";
 
 const sections = [
   { id: "install", label: "Install" },
@@ -171,7 +171,7 @@ const faqSchema = {
     background: "ais",
     title: "AIS for Signal K",
     description:
-      "Worldwide traffic without a receiver, on your chartplotter too.",
+      "Network traffic without a receiver, on your chartplotter too.",
   }}
   description={DESCRIPTION}
   schema={faqSchema}
@@ -189,8 +189,8 @@ const faqSchema = {
       <h1 class="mb-4">AIS for Signal K</h1>
 
       <p class="text-lead mb-8">
-        <code class="bg-surface rounded px-1">signalk-aiscast</code> puts
-        worldwide AIS traffic on a Signal K boat that has no AIS receiver, and
+        <code class="bg-surface rounded px-1">signalk-aiscast</code> puts the
+        network’s AIS traffic on a Signal K boat that has no AIS receiver, and
         on the chartplotter already wired to it. It also sends what your
         receiver hears to{" "}
         <a href="/ais/">aiscast, the Open Waters AIS network</a>, so the water
@@ -281,9 +281,9 @@ const faqSchema = {
           anything misleading off the wire: only aiscast-sourced targets go out
           (what your receiver hears already reaches the plotter through its own
           connection), and only events from the last two minutes. The snapshot
-          replayed on subscribe and the slower upstream aggregates stay in the
-          Signal K data model, where they are timestamped and attributed. That
-          also keeps the replay burst off a 4800-baud serial line.
+          replayed on subscribe and older reports stay in the Signal K data
+          model, where they are timestamped and attributed. That also keeps the
+          replay burst off a 4800-baud serial line.
         </p>
       </div>
 
@@ -313,7 +313,7 @@ const faqSchema = {
         </p>
         <p>
           A buddy only appears when some station or satellite feed hears them.
-          Coastal coverage is good, mid-ocean gaps are real, and the more boats
+          There are gaps in mid-ocean and along some coasts, and the more boats
           running this plugin the fewer of them there are.
         </p>
       </div>

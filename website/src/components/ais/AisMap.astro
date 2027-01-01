@@ -316,7 +316,7 @@ const { class: className, center, zoom } = Astro.props;
       };
       const t = Date.parse(ev.time);
       if (!Number.isFinite(t)) return;
-      // late arrivals (AISHub lags about a minute) fold in static fields only, so the marker never jumps backwards
+      // late arrivals fold in static fields only, so the marker never jumps backwards
       const stale = v.lat != null && t < v.seen - 1000;
       if (ev.lat != null && !stale) {
         v.lat = ev.lat;

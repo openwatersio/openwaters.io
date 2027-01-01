@@ -42,13 +42,15 @@ Internal storage alone does not trigger ODbL share-alike. If you redistribute th
 
 ### AISHub (`aishub`)
 
+Open Waters AIS stopped receiving AISHub data on 1 January 2027. Historical tracks and records you stored earlier can still include AISHub positions, which need this credit:
+
 > Data: [AISHub contributors](https://www.aishub.net).
 
 The [AISHub terms](https://www.aishub.net/terms) allow credited displays and derived products such as statistics and port calls. Those terms prohibit passing raw AIS messages or vessel positions, including historical tracks, to others for free or for money. They apply to new members when they join and to existing members from 1 January 2027. AISHub positions that Open Waters AIS received from AISHub before 1 January 2027 stay under the agreement in force when they were received, so what you already stored keeps the terms it came with. For Open Waters AIS, the new terms apply to AISHub data received from 1 January 2027 onward. The report time and the time you received a position do not establish when Open Waters received it. The stream and historical tracks do not give you that receipt time. Do not redistribute a record unless you can confirm which terms apply and that they permit it.
 
 ### aisstream.io (`aisstream`)
 
-The upstream service [has closed](/ais/alternatives/aisstream/). There are no published reuse terms for this source. Confirm permission before relying on its records for display, ongoing storage, or redistribution.
+The upstream service [has closed](/ais/alternatives/aisstream/). Historical tracks and records you stored earlier can still include positions received from it, credited to aisstream.io. There are no published reuse terms for this source. Confirm permission before relying on its records for display, ongoing storage, or redistribution.
 
 For archived sources and vessel registry details, see the [AIS data policy](https://github.com/openwatersio/aiscast/blob/main/docs/policy.md#licensing-is-per-source).
 

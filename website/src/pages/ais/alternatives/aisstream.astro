@@ -73,7 +73,7 @@ const alternatives: {
       },
       {
         label: "Coverage",
-        html: "live from the Norwegian and Finnish coastal authorities and from volunteer receivers; worldwide terrestrial via the AISHub snapshot until 1 January 2027, which runs about a minute behind (<a href='https://ais.openwaters.io/v1/stats' target='_blank' rel='noopener noreferrer'><code>/v1/stats</code></a> reports each source's current delay). Every event names its source and station, and <code>/v1/stats</code> shows each source's message rate and age, so you can tell a gap from a fault.",
+        html: "live from the Norwegian and Finnish coastal authorities and from volunteer receivers. AISHub is no longer a source, so expect fewer vessels in some places (<a href='/updates/ais-coverage-is-changing/'>why</a>). <a href='https://ais.openwaters.io/v1/stats' target='_blank' rel='noopener noreferrer'><code>/v1/stats</code></a> reports each source's current delay. Every <code>/v1</code> event names its source and station, and <code>/v1/stats</code> shows each source's message rate and age, so you can tell a gap from a fault.",
       },
       {
         label: "Price",
@@ -81,7 +81,7 @@ const alternatives: {
       },
       {
         label: "License",
-        html: "per source, published, with the attribution string you must carry. Norway NLOD, Finland CC BY 4.0, volunteer receptions CC0 with the aggregate under ODbL, AISHub with attribution. Code is AGPL-3.0.",
+        html: "per source, published, with the attribution string you must carry. Norway NLOD, Finland CC BY 4.0, volunteer receptions CC0 with the aggregate under ODbL. <a href='/ais/faq/license/'>Historical records from former sources</a> keep their own terms. Code is AGPL-3.0.",
       },
       {
         label: "Operations",
@@ -89,7 +89,7 @@ const alternatives: {
       },
       {
         label: "Honest limits",
-        html: "standard access is best effort. Coverage and latency vary by source; AISHub positions are typically about a minute behind. Historical tracks only contain positions the network holds, and gaps remain gaps. Check the required vessels and dates before relying on the data; contact us about bulk datasets or contractual requirements. This is not a global satellite feed or a service for safety of navigation.",
+        html: "standard access is best effort. Coverage and latency vary by source. Historical tracks only contain positions the network holds, and gaps remain gaps. Check the required vessels and dates before relying on the data; contact us about bulk datasets or contractual requirements. This is not a global satellite feed or a service for safety of navigation.",
       },
     ],
     best: "developers building vessel tracking, fleet monitoring, and marine apps; analysts and researchers reconstructing vessel movements over time.",
@@ -97,7 +97,7 @@ const alternatives: {
   {
     name: "AISHub",
     intro:
-      "A community AIS network built by receiver operators. Contribute your station’s receptions and get access to the combined data. Open Waters AIS uses its aggregate for much of our worldwide terrestrial coverage.",
+      "A community AIS network built by receiver operators. Contribute your station’s receptions and get access to the combined data.",
     bullets: [
       {
         label: "Protocol",
@@ -105,7 +105,7 @@ const alternatives: {
       },
       {
         label: "Coverage",
-        html: "worldwide terrestrial coverage contributed by receiver operators. Their shared receptions are an important part of the coverage available through Open Waters AIS.",
+        html: "worldwide terrestrial coverage contributed by receiver operators.",
       },
       {
         label: "Price",
@@ -231,7 +231,7 @@ const glanceRows: [string, ...string[]][] = [
     "Open Waters AIS",
     "yes, aisstream-compatible",
     "vessel tracks, subject to recorded coverage",
-    "Nordic live, world via AISHub (~1 min behind), volunteers",
+    "Norway and Finland live, volunteer receivers",
     "yes, no account",
     "yes, per-source license published",
     "yes",
@@ -290,7 +290,7 @@ const which: { when: string; then: string }[] = [
   },
   {
     when: "You run a receiver and want the world:",
-    then: "AISHub offers aggregate access to qualifying receiver operators. Open Waters AIS combines its coverage with other sources through streaming and snapshot APIs. You can contribute to both; choose the access that fits your project.",
+    then: "AISHub offers aggregate access to qualifying receiver operators. Open Waters AIS offers streaming and snapshot APIs over volunteer receivers and government feeds. You can contribute to both; choose the access that fits your project.",
   },
   {
     when: "Finland or Norway only:",
@@ -340,7 +340,7 @@ const faq = [
   },
   {
     q: "Does Open Waters AIS have the same coverage as aisstream.io?",
-    a: "Coverage differs. Open Waters AIS is live in Norway, Finland, and wherever volunteer receivers are, and carries worldwide terrestrial positions from AISHub about a minute behind until 1 January 2027. You may lose positions that only aisstream.io supplied. Compare your actual vessels and regions before switching.",
+    a: "Coverage differs. Open Waters AIS is live in Norway, Finland, and wherever volunteer receivers are. You may lose positions that only aisstream.io supplied. Compare your actual vessels and regions before switching.",
   },
 ];
 
