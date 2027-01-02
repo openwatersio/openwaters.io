@@ -108,7 +108,6 @@ The first frame on a WebSocket connection reports the token’s own `limits`. Wh
   "type": "welcome",
   "sub": "ed25519:abc...",
   "role": "personal",
-  "feeder": false,
   "terms": "https://openwaters.io/terms/",
   "limits": {
     "conns": 2,
@@ -123,7 +122,7 @@ The first frame on a WebSocket connection reports the token’s own `limits`. Wh
 }
 ```
 
-`conns` is concurrent streams, `rate` is messages a second per stream (excess events are thinned, and the stream stays up), `mmsis` is vessels followed by MMSI per subscription, and `area` is the total subscribed box area in square degrees (a 20°×20° box is 400, and MMSI-only subscriptions do not count). An absent limit is unlimited, and a `bbox` list, when present, names the boxes every subscription must fit inside. `feeder: true` means a personal token is currently earning the contributor tier. On an anonymous socket, `conns` and `connects_per_min` are shared by everyone behind your address.
+`conns` is concurrent streams, `rate` is messages a second per stream (excess events are thinned, and the stream stays up), `mmsis` is vessels followed by MMSI per subscription, and `area` is the total subscribed box area in square degrees (a 20°×20° box is 400, and MMSI-only subscriptions do not count). An absent limit is unlimited, and a `bbox` list, when present, names the boxes every subscription must fit inside. `feeder` is sent only as `true`, while the token's own station, or a UDP station on your network, is earning the contributor tier. It is left out otherwise, never sent as `false`. Contributor access earned by another station in your account appears in `allowances` as `allowance: "feeder"` instead. On an anonymous socket, `conns` and `connects_per_min` are shared by everyone behind your address.
 
 #### `event`
 
